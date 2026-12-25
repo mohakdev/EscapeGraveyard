@@ -1,0 +1,36 @@
+using UnityEngine; using UnityEditor; using System.IO; using System.Linq; using UnityEngine.Rendering; using UnityEditor.SceneManagement;
+public static class Setup {
+  const string D = "Assets/Models/Graveyard";
+  public static void Run() {
+    Directory.CreateDirectory(D + "/Materials"); AssetDatabase.Refresh();
+    foreach (var f in Directory.GetFiles(D + "/Textures", "*_Normal.png")) { var t = (TextureImporter)AssetImporter.GetAtPath(f); t.textureType = TextureImporterType.NormalMap; t.SaveAndReimport(); }
+    foreach (var f in Directory.GetFiles(D + "/Textures", "*_BaseColor.png")) {
+      var n = Path.GetFileName(f).Replace("_BaseColor.png", ""); var m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+      m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(f)); m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(D + "/Textures/" + n + "_Normal.png")); m.EnableKeyword("_NORMALMAP");
+      m.SetFloat("_Smoothness", n == "StainedGlass" ? .7f : n == "Iron" ? .4f : .1f); m.SetFloat("_Metallic", n == "Iron" ? .4f : 0); m.enableInstancing = true;
+      AssetDatabase.CreateAsset(m, D + "/Materials/" + n + ".mat"); }
+    AssetDatabase.SaveAssets();
+    foreach (var f in Directory.GetFiles(D, "*.fbx")) {
+      var i = (ModelImporter)AssetImporter.GetAtPath(f); i.importAnimation = false; i.animationType = ModelImporterAnimationType.None; i.importCameras = i.importLights = false;
+      foreach (var m in AssetDatabase.LoadAllAssetsAtPath(f).OfType<Material>()) i.AddRemap(new AssetImporter.SourceAssetIdentifier(m), AssetDatabase.LoadAssetAtPath<Material>(D + "/Materials/" + m.name + ".mat"));
+      i.SaveAndReimport(); }
+    foreach (var f in Directory.GetFiles(D, "*.fbx")) {
+      var g = AssetDatabase.LoadAssetAtPath<GameObject>(f); var rs = g.GetComponentsInChildren<MeshRenderer>(); var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+      bool ok = rs.All(r => r.sharedMaterials.All(m => m && AssetDatabase.GetAssetPath(m).EndsWith(".mat")));
+      Debug.Log($"CHK {g.name} min{b.min:F2} max{b.max:F2} rootRot{g.transform.eulerAngles} scale{g.transform.localScale} r={rs.Length} meshes={rs.Select(r => r.GetComponent<MeshFilter>().sharedMesh).Distinct().Count()} childScaleOK={rs.All(r => (r.transform.lossyScale - Vector3.one).magnitude < .001f)} mats={ok}"); }
+    foreach (Transform t in AssetDatabase.LoadAssetAtPath<GameObject>(D + "/Church.fbx").transform) Debug.Log($"CHK part {t.name} pos{t.localPosition:F2} rot{t.localEulerAngles}");
+    Scene();
+  }
+  public static void Scene() {
+    EditorSceneManager.NewScene(NewSceneSetup.EmptyScene); PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(D + "/Graveyard.fbx"));
+    var l = new GameObject("sun").AddComponent<Light>(); l.type = LightType.Directional; l.intensity = 1.6f; l.shadows = LightShadows.Soft; l.color = new Color(.8f, .87f, 1); l.transform.eulerAngles = new Vector3(40, 215, 0);
+    RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(.32f, .36f, .47f); RenderSettings.fog = true; RenderSettings.fogColor = new Color(.2f, .24f, .33f); RenderSettings.fogDensity = .012f; RenderSettings.fogMode = FogMode.Exponential;
+    var c = new GameObject("cam").AddComponent<Camera>(); c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = RenderSettings.fogColor; c.fieldOfView = 65;
+    Shot(c, "u_warm", new Vector3(0, 1.8f, 23), new Vector3(0, 3.2f, 0)); Shot(c, "u_gate", new Vector3(0, 1.8f, 23), new Vector3(0, 3.2f, 0)); Shot(c, "u_graves", new Vector3(9, 1.7f, 9), new Vector3(-1, 3.5f, -2));
+    Shot(c, "u_leaning", new Vector3(-9, 1.7f, 16.8f), new Vector3(-5, .3f, 11)); Shot(c, "u_door", new Vector3(0, 1.9f, -13), new Vector3(0, 2.2f, 0));
+  }
+  static void Shot(Camera c, string n, Vector3 p, Vector3 l) {
+    c.transform.position = p; c.transform.LookAt(l); var rt = new RenderTexture(1200, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); c.targetTexture = rt;
+    var q = new UniversalRequest(rt).Go(c); RenderTexture.active = rt; var t = new Texture2D(1200, 720, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 1200, 720), 0, 0); File.WriteAllBytes("../" + n + ".png", t.EncodeToPNG()); }
+  struct UniversalRequest { RenderTexture r; public UniversalRequest(RenderTexture t) { r = t; } public bool Go(Camera c) { var q = new RenderPipeline.StandardRequest { destination = r }; RenderPipeline.SubmitRenderRequest(c, q); return true; } }
+}

@@ -1,0 +1,5 @@
+Crow_Caw_01-03   Cut from "Corvus cornix.ogg", Wikimedia Commons, public domain.
+                 https://commons.wikimedia.org/wiki/File:Corvus_cornix.ogg
+Crow_WingFlap    Generated for this project.
+Wind_Loop        Epic Stock Media, "Synthesized Nature Loops and Sounds", from the Sonniss GDC 2026 Game Audio Bundle
+                 (your local SFX library). Covered by the Sonniss GDC bundle licence.
