@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Forms, class and id, and semantic tags"> <!-- used by search engines -->
+  <title>Chapter 3 Example</title>
+  <style>
+    .note { color: green; }       /* class selector: any number of elements */
+    #intro { font-size: 20px; }   /* id selector: one element only */
+  </style>
+</head>
+<body>
+
+  <header>  <!-- top of the page -->
+    <h1>College Club Registration</h1>
+    <nav>   <!-- main links; each one jumps to an id -->
+      <a href="#about">About</a> | <a href="#register">Register</a> | <a href="chapter2.html">Chapter 2</a>
+    </nav>
+  </header>
+
+  <main>    <!-- the main content, only one per page -->
+
+    <section id="about">
+      <h2>About</h2>
+      <p id="intro" class="note">This paragraph has an id and a class.</p>
+      <p class="note">This one reuses the class.</p>
+      <p data-club-id="7">This has a custom data attribute. <span class="note">A span styles part of a line.</span></p>
+      <div class="note">A div is a plain block container.</div>
+
+      <article>  <!-- content that makes sense on its own -->
+        <h3>Club news</h3>
+        <p>Meetings are every Friday.</p>
+      </article>
+
+      <details>  <!-- click to open -->
+        <summary>Is there a fee?</summary>
+        <p>No, it is free.</p>
+      </details>
+    </section>
+
+    <section id="register">
+      <h2>Register</h2>
+      <!-- get shows the data in the address bar, so you can see what is sent.
+           Real sign-ups use method="post". The password has no name,
+           so it is not sent. -->
+      <form action="" method="get">
+
+        <fieldset>  <!-- groups related fields -->
+          <legend>Your details</legend>
+          <!-- "for" matches the input's id; "name" is the key that gets sent -->
+          <p><label for="name">Name:</label>
+             <input type="text" id="name" name="name" required minlength="3" placeholder="Full name"></p>
+          <p><label for="email">Email:</label>
+             <input type="email" id="email" name="email" required></p>
+          <p><label for="pass">Password:</label>
+             <input type="password" id="pass" minlength="8"></p>
+          <p><label for="phone">Phone:</label>
+             <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" title="10 digits"></p>
+          <p><label for="age">Age:</label>
+             <input type="number" id="age" name="age" min="16" max="60"></p>
+          <p><label for="date">Joining date:</label>
+             <input type="date" id="date" name="date"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Year (pick one)</legend>   <!-- radios share the same name -->
+          <label><input type="radio" name="year" value="1" checked> First</label>
+          <label><input type="radio" name="year" value="2"> Second</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Interests (pick any)</legend>
+          <label><input type="checkbox" name="interest" value="web"> Web</label>
+          <label><input type="checkbox" name="interest" value="ai"> AI</label>
+        </fieldset>
+
+        <p><label for="branch">Branch:</label>
+          <select id="branch" name="branch">          <!-- drop-down -->
+            <option value="cse">CSE</option>
+            <option value="ece">ECE</option>
+          </select></p>
+
+        <p><label for="lang">Favourite language:</label>
+          <input list="langs" id="lang" name="lang">  <!-- suggestions -->
+          <datalist id="langs"><option value="Java"><option value="Python"></datalist></p>
+
+        <p><label for="level">Skill level:</label>
+          <input type="range" id="level" name="level" min="1" max="10"></p>
+
+        <p><label for="colour">T-shirt colour:</label>
+          <input type="color" id="colour" name="colour"></p>
+
+        <p><label for="msg">Message:</label><br>
+          <textarea id="msg" name="msg" rows="3" cols="30"></textarea></p>
+
+        <input type="hidden" name="source" value="website">  <!-- sent but not shown -->
+
+        <button type="submit">Submit</button>
+        <button type="reset">Clear</button>
+      </form>
+    </section>
+
+    <aside>  <!-- related side information -->
+      <p>Profile completion: <progress value="60" max="100">60%</progress></p>
+    </aside>
+  </main>
+
+  <footer>  <!-- bottom of the page -->
+    <address>Contact: <a href="mailto:club@example.com">club@example.com</a></address>
+    <p>&copy; 2026</p>
+  </footer>
+
+</body>
+</html>
