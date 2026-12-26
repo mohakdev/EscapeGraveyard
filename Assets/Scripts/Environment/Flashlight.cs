@@ -12,6 +12,9 @@ public class Flashlight : MonoBehaviour
     [SerializeField] float fullPowerDistance = 7f;
     [SerializeField, Range(0.01f, 1f)] float minimumPower = 0.05f;
 
+    static readonly RaycastHit[] hits = new RaycastHit[16];
+    static Flashlight current;
+
     Light lamp;
     float baseIntensity, power = 1f;
     Quaternion rotation;
@@ -21,6 +24,37 @@ public class Flashlight : MonoBehaviour
         lamp = GetComponent<Light>();
         baseIntensity = lamp.intensity;
         rotation = transform.parent.rotation;
+    }
+
+    void OnEnable() => current = this;
+
+    void OnDisable()
+    {
+        if (current == this)
+            current = null;
+    }
+
+    /// <summary>True when the torch is on and its beam reaches the point with nothing solid in between.</summary>
+    public static bool IsLighting(Vector3 point, float maxDistance)
+    {
+        if (current == null || !current.lamp.enabled)
+            return false;
+        Transform beam = current.transform;
+        Vector3 toPoint = point - beam.position;
+        float distance = toPoint.magnitude;
+        // The outer rim of the cone is too faint to count.
+        if (distance > Mathf.Min(maxDistance, current.lamp.range) || Vector3.Angle(beam.forward, toPoint) > current.lamp.spotAngle * 0.4f)
+            return false;
+        // Stop just short of the point so the target's own perch or collider doesn't block it.
+        int count = Physics.RaycastNonAlloc(beam.position, toPoint, hits, Mathf.Max(distance - 0.4f, 0f), ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            // Railings and gates have solid colliders but light shines between the bars.
+            string blocker = hits[i].collider.name;
+            if (!blocker.StartsWith("Fence_Panel") && !blocker.StartsWith("Gate"))
+                return false;
+        }
+        return true;
     }
 
     void LateUpdate()

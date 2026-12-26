@@ -446,28 +446,92 @@ def lot():                                      # 48 x 28 m, near edge (gate sid
 
 # ---------------------------------------------------------------- buildings
 def arcdoor(w, z0, zs, rise, n=6): return [(-w, z0), (-w, zs)]+[(-w*cos(pi*i/n), zs+rise*sin(pi*i/n)) for i in range(1, n)]+[(w, zs), (w, z0)]
-def mortuary():                                 # the dead house: front faces -Y, 9.6 x 8 m, walk-in
-    W, H, T, F, K, FL = 4.8, 5.2, .5, -4., 4., .24; m = M(); BR = 'StoneBrick'; door = arcdoor(1.2, 0, 3.0, .7)
+def run(a, b, h, doors=()):                     # wall outline from a to b, h high; doors: (centre, width, height)
+    p = [(a, 0)]
+    for c, w, z in sorted(doors): p += [(c-w/2, 0), (c-w/2, z), (c+w/2, z), (c+w/2, 0)]
+    return p+[(b, 0), (b, h), (a, h)]
+def rect(c, w, z0, z1): return [(c-w/2, z0), (c+w/2, z0), (c+w/2, z1), (c-w/2, z1)]
+def mortuary():                                 # the dead house: gabled front (door at x 0, facing -Y) + long wing to +X, 17.6 x 13 m
+    W, H, T, F, K, FL = 4.8, 5.2, .5, -9., 4., .24; m = M(); BR = 'StoneBrick'; door = arcdoor(1.2, 0, 3.0, .7)
+    E, WF, WH, WR, YM = 12.8, -8., 4.4, 2.9, -2.; CG, CW = 5.0, 4.0            # wing: end x, front y, wall height, roof rise, ridge y; ceiling heights
+    C0, C1, P = -3.6, -1.9, .25                                             # corridor between C0 and C1, partition thickness
+    B = lambda x0, x1, y0, y1, z0, z1, k, sw=False: m.box(*sorted((x0, x1)), *sorted((y0, y1)), z0, z1, k, sw)
+    # ---- gabled front block
     gab = lambda mid: [(-W, 0)]+mid+[(W, 0), (W, H), (0, H+3.6), (-W, H)]; rnd = [(.55*cos(2*pi*i/10), H+1.35+.55*sin(2*pi*i/10)) for i in range(10)]
     m.prism(gab(door), F, F+T, 'Y', BR, [rnd]); m.prism(gab([]), K-T, K, 'Y', BR)
     m.prism([(x*1.32, H+1.35+(z-H-1.35)*1.32) for x, z in rnd], F-.1, F+.1, 'Y', 'Stone', [rnd])
     for q in (-.25, 0, .25): m.box(q-.025, q+.025, F+.2, F+.25, H+.8, H+1.9, 'Iron')
     D = door+[(x*1.3, max(z, 0) if z < 3 else 3+(z-3)*1.5) for x, z in door[::-1]]; m.prism(D, F-.14, F+.1, 'Y', 'Stone')
-    for sx in (-1, 1):                          # side walls: high barred slits only
-        a, b = sorted((sx*W, sx*(W-T))); ys = (-2.2, 0, 2.2); m.prism([(F+T, 0), (K-T, 0), (K-T, H), (F+T, H)], a, b, 'X', BR, [[(y-.4, 3.6), (y+.4, 3.6), (y+.4, 4.4), (y-.4, 4.4)] for y in ys])
-        for y in ys:
-            for q in (-.2, 0, .2): m.box(*sorted((sx*(W-.2), sx*(W-.24))), y+q-.02, y+q+.02, 3.55, 4.45, 'Iron')
-            m.box(*sorted((sx*(W-.1), sx*(W+.12))), y-.55, y+.55, 3.45, 3.6, 'Stone')
-        for y in (F+.3, -1.1, 1.1, K-.3): m.prism([(sx*(W-.05), -.2), (sx*(W+.6), -.2), (sx*(W+.6), 2.6), (sx*(W+.25), 3.2), (sx*(W+.25), 4.3), (sx*(W-.05), 4.8)], y-.28, y+.28, 'Y', BR)
-        m.box(*sorted((sx*(W-.7), sx*(W+.18))), F-.25, F+.4, -.2, H+.1, BR); m.box(*sorted((sx*(W-.78), sx*(W+.26))), F-.33, F+.48, H+.1, H+.35, 'Stone')
+    ys = (-7, -5, -2.75, -.2, 1.4); m.prism(run(F+T, K-T, H), -W, -W+T, 'X', BR, [rect(y, .8, 3.6, 4.4) for y in ys])
+    for y in ys:                                # high barred slits
+        for q in (-.2, 0, .2): B(-W+.2, -W+.24, y+q-.02, y+q+.02, 3.55, 4.45, 'Iron')
+        B(-W+.1, -W-.12, y-.55, y+.55, 3.45, 3.6, 'Stone')
+    but = lambda s, d: [(s, -.2), (s+d*.6, -.2), (s+d*.6, 2.6), (s+d*.25, 3.2), (s+d*.25, 4.0), (s, 4.3)]
+    for y in (F+.3, -6, -3.9, -1.5, K-.3): m.prism([(x, z) for x, z in but(-W+.05, -1)], y-.28, y+.28, 'Y', BR)
+    for sx in (-1, 1): B(sx*(W-.7), sx*(W+.18), F-.25, F+.4, -.2, H+.1, BR); B(sx*(W-.78), sx*(W+.26), F-.33, F+.48, H+.1, H+.35, 'Stone')
     e = W+.5; k = 3.6/W; u = lambda x: H+3.6-k*x
     m.prism([(-e, u(e)), (0, H+3.6), (e, u(e)), (e, u(e)+.3), (0, H+4.0), (-e, u(e)+.3)], F-.15, K+.35, 'Y', 'RoofSlate'); m.box(-.12, .12, F-.2, K+.4, H+3.88, H+4.1, 'Stone')
     m.box(2.4, 3.5, 1.9, 3.0, H+.6, 11.2, BR); m.box(2.28, 3.62, 1.78, 3.12, 11.2, 11.45, 'Stone'); m.box(2.65, 3.25, 2.15, 2.75, 11.4, 11.9, 'Iron')
-    m.box(-W+T, W-T, F+T, K-T, 0, FL, 'Pavement'); m.box(-1.2, 1.2, F, F+T, 0, FL, 'Pavement'); m.box(-1.9, 1.9, F-1.0, F, -.2, FL-.1, 'Stone')
-    m.box(-2.2, 2.2, F-.2, F+.05, 4.35, 5.0, 'Stone'); text(m, 'MORTUARY', .52, 0, F-.2, 4.5, .02)
-    for y in (-2.0, 0.6): m.box(-W+.3, W-.3, y-.12, y+.12, H-.15, H+.12, 'Wood', True); m.box(-.1, .1, y-.1, y+.1, H+.1, H+3.5, 'Wood')
-    X0, cw, ch = -4.2, 1.68, 1.0                # cold drawers along the back wall: 5 x 3, one left open
-    m.box(X0, 4.2, 2.62, K-T, FL, FL+3.3, 'Iron')
+    m.box(-1.5, 1.5, F-1.35, F, -.2, FL-.1, 'Stone'); m.box(-2.2, 2.2, F-.2, F+.05, 4.35, 5.0, 'Stone'); text(m, 'MORTUARY', .52, 0, F-.2, 4.5, .02)
+    # ---- wing
+    CX, OX, BX = 10.4, 6.5, (6.0, 7.8, 10.7)      # chapel and office window centres, back windows
+    glass = arch(1.5, 1.3, 2.2, CX); m.prism(run(W, E, WH), WF, WF+T, 'Y', BR, [rect(OX, 1.3, 1.4, 2.8), glass]); m.prism(run(W, E, WH), K-T, K, 'Y', BR, [rect(x, .8, 2.9, 3.6) for x in BX])
+    m.prism([(WF+T, 0), (K-T, 0), (K-T, WH+T*WR/6), (YM, WH+WR), (WF+T, WH+T*WR/6)], E-T, E, 'X', BR, [rect(-2.75, .8, 1.5, 2.9)])
+    m.prism(glass, WF+.2, WF+.27, 'Y', 'StainedGlass'); rim = arch(1.86, 1.12, 2.2, CX); m.prism(rim, WF-.08, WF+.1, 'Y', 'Stone', [glass])
+    for q in (-.25, .25): m.box(CX+q-.02, CX+q+.02, WF+.17, WF+.3, 1.3, 3.2, 'Iron')
+    for z in (1.8, 2.3): m.box(CX-.75, CX+.75, WF+.17, WF+.3, z-.02, z+.02, 'Iron')
+    for q in range(-2, 3): m.box(OX+q*.24-.02, OX+q*.24+.02, WF+.18, WF+.22, 1.35, 2.85, 'Iron')
+    m.box(OX-.8, OX+.8, WF-.12, WF+.12, 1.25, 1.4, 'Stone'); m.box(OX-.8, OX+.8, WF-.08, WF+.1, 2.8, 3.02, 'Stone')
+    for x in BX:
+        for q in (-.2, 0, .2): m.box(x+q-.02, x+q+.02, K-.24, K-.2, 2.85, 3.65, 'Iron')
+        m.box(x-.55, x+.55, K-.1, K+.12, 2.75, 2.9, 'Stone')
+    for q in (-.2, 0, .2): m.box(E-.24, E-.2, -2.75+q-.02, -2.75+q+.02, 1.45, 2.95, 'Iron')
+    m.box(E-.1, E+.12, -3.3, -2.2, 1.35, 1.5, 'Stone')
+    low = lambda s, d: [(s, -.2), (s+d*.42, -.2), (s+d*.42, 2.2), (s+d*.18, 2.7), (s+d*.18, 3.3), (s, 3.6)]
+    for x in (8.42, E-.3): m.prism(low(WF+.05, -1), x-.25, x+.25, 'X', BR)
+    for y in (WF+.3, -4.6, -.6, K-.3): m.prism(low(E-.05, 1), y-.25, y+.25, 'Y', BR)
+    s = WR/6; zr = WH+WR                          # two slate slopes, cut along the valley where they meet the main roof
+    yv = (zr-u(W))/s
+    for sg, ov in ((-1, 6.4), (1, 6.06)):         # short eave at the back: the fence is right behind it
+        q = [(W-.02, ov), (E+.4, ov), (E+.4, 0), ((H+3.6-zr)/k-.1, 0), (W-.12, yv)]; n = len(q)
+        vs = [(x, YM+sg*d, zr-s*d+o) for o in (0, .28) for x, d in q]; m.add(vs, [list(range(n)), [n+i for i in reversed(range(n))]]+[[i, (i+1) % n, (i+1) % n+n, i+n] for i in range(n)], 'RoofSlate')
+    m.box(2.2, E+.45, YM-.12, YM+.12, zr+.2, zr+.42, 'Stone')
+    # ---- floors, ceilings, inner walls
+    m.box(-W+T, W-T, F+T, K-T, 0, FL, 'Pavement'); m.box(-1.2, 1.2, F, F+T, 0, FL, 'Pavement'); m.box(W-T, W, C0+.1, C1-.1, 0, FL, 'Pavement'); m.box(W, E-T, WF+T, K-T, 0, FL, 'Pavement')
+    m.box(-W+T, W-T, F+T, K-T, CG, CG+.1, 'Wood'); m.box(W, E-T, WF+T, K-T, CW, CW+.1, 'Wood')
+    for y in (-7.3, -5.4, -.6, 1.4): m.box(-W+T, W-T, y-.12, y+.12, CG-.25, CG+.02, 'Wood', True)
+    for x in (6.2, 7.9, 9.7, 11.2): m.box(x-.09, x+.09, WF+T, K-T, CW-.18, CW+.02, 'Wood', True)
+    def frame(ax, c, w, h, a, b):               # timber door frame, open doorway
+        def P(u0, u1, z0, z1): m.box(*((u0, u1, a-.04, b+.04) if ax == 'Y' else (a-.04, b+.04, u0, u1)), z0, z1, 'Wood')
+        P(c-w/2-.05, c-w/2+.06, FL, h+.05); P(c+w/2-.06, c+w/2+.05, FL, h+.05); P(c-w/2-.05, c+w/2+.05, h-.05, h+.1)
+    def inner(a, b, h, y0, y1, ds):
+        m.prism(run(a, b, h, ds), y0, y1, 'Y', BR)
+        for c, w, z in ds: frame('Y', c, w, z, y0, y1)
+    AX, KX = 6.9, 10.7
+    inner(-W+T, W-T, CG, C0-P, C0, [(0, 1.9, 3.0)]); inner(-W+T, W-T, CG, C1, C1+P, [(0, 1.7, 2.9)])
+    inner(W, E-T, CW, C0-P, C0, [(OX, 1.35, 2.7), (CX, 1.35, 2.7)]); inner(W, E-T, CW, C1, C1+P, [(AX, 1.45, 2.7), (KX, 1.45, 2.7)])
+    m.prism(run(F+T, K-T, H, [(-2.75, 1.5, 2.9)]), W-T, W, 'X', BR); frame('X', -2.75, 1.5, 2.9, W-T, W)
+    O1, A1 = 8.3, 8.9; m.box(O1, O1+P, WF+T, C0-P, 0, CW, BR); m.box(A1, A1+P, C1+P, K-T, 0, CW, BR)
+    bulbs = []
+    def pend(n, x, y, zc, z, r=.34):            # the bulb is its own object so its glow can flicker with that room's light
+        m.tube([(x, y, zc), (x, y, z+.2)], [.012, .012], 4, 'Iron'); m.lathe([(.05, z+.25), (r, z+.02), (r-.02, z), (.04, z+.2)], 10, 'Iron', (x, y))
+        g = M(); g.lathe([(.03, .1), (.09, 0), (.07, -.1), (.01, -.13)], 7, 'LampGlass'); bulbs.append(obj(g.mesh('Mortuary_Bulb_'+n), loc=(x, y, z+.08)))
+    pend('Hall', 0, -6.2, CG, 3.8); pend('Cold', 0, .4, CG, 3.7); pend('Corridor', 8.7, -2.75, CW, 3.2, .26); pend('Autopsy', AX, 1.0, CW, 2.75, .5); pend('Office', OX, -5.3, CW, 3.0); pend('Coffins', KX, .9, CW, 3.0)
+    # ---- entrance hall
+    m.box(-.85, .85, -8.2, -4.1, FL, FL+.015, 'Cloth')
+    m.box(2.0, 2.65, -6.9, -4.7, FL, 1.2, 'Wood', True); m.box(1.92, 2.75, -7.0, -4.6, 1.2, 1.27, 'Wood'); m.box(2.12, 2.5, -6.1, -5.6, 1.27, 1.33, 'Leather'); m.box(2.14, 2.48, -6.08, -5.62, 1.325, 1.338, 'Paper'); m.lathe([(.07, 1.27), (.06, 1.31), (.015, 1.34), (.01, 1.36)], 8, 'Chrome', (2.2, -5.1))
+    for i in range(4): B(4.02, 4.3, -6.9+i*.56, -6.42+i*.56, .9, 1.0, 'Wood'); m.box(4.05, 4.28, -6.8+i*.56, -6.55+i*.56, 1.0, 1.22+.04*(i % 3), ('Leather', 'ToyRed', 'ToyBlue', 'Leather')[i])
+    def bench(x0, x1, y0, y1, back):            # back: which side carries the backrest
+        m.box(x0, x1, y0, y1, FL+.42, FL+.48, 'Wood', x1-x0 < y1-y0)
+        ln = x1-x0 > y1-y0
+        for t in (0, 1): m.box(*((x0+.05 if not t else x1-.13, x0+.13 if not t else x1-.05, y0+.04, y1-.04) if ln else (x0+.04, x1-.04, y0+.05 if not t else y1-.13, y0+.13 if not t else y1-.05)), FL, FL+.42, 'Wood')
+        m.box(*{'-x': (x0, x0+.05, y0, y1), '+y': (x0, x1, y1-.05, y1)}[back], FL+.48, FL+.98, 'Wood')
+    bench(-4.22, -3.75, -7.9, -5.7, '-x')
+    m.box(-4.25, -3.75, -4.5, -3.9, FL, 2.5, 'Wood', True); m.box(-3.76, -3.72, -4.42, -3.98, 1.85, 2.35, 'Porcelain'); m.box(-3.73, -3.71, -4.21, -4.19, 2.1, 2.3, 'Iron'); m.box(-3.73, -3.71, -4.2, -4.05, 2.09, 2.11, 'Iron'); m.box(-4.3, -3.7, -4.55, -3.87, 2.5, 2.6, 'Wood')
+    m.box(-3.2, -1.7, C0-P-.05, C0-P, 1.5, 2.5, 'Wood', True)
+    for i, (x, z) in enumerate(((-3.1, 1.95), (-2.7, 1.65), (-2.65, 2.08), (-2.2, 1.8), (-2.05, 2.12))): m.box(x, x+.28, C0-P-.06-.002*i, C0-P-.05, z, z+.34, 'Paper')
+    # ---- cold storage: 5 x 3 drawers along the back wall, one left open
+    X0, cw = -4.2, 1.68; m.box(X0, 4.2, 2.62, K-T, FL, FL+3.3, 'Iron')
     for c in range(5):
         for q in range(3):
             x = X0+c*cw; z = FL+.18+q*1.02
@@ -478,7 +542,60 @@ def mortuary():                                 # the dead house: front faces -Y
             m.box(x+.06, x+cw-.06, 2.55, 2.64, z+.02, z+.94, 'Chrome'); m.box(x+cw/2-.18, x+cw/2+.18, 2.49, 2.52, z+.42, z+.47, 'Iron')
             for a in (-.17, .15): m.box(x+cw/2+a, x+cw/2+a+.03, 2.5, 2.56, z+.42, z+.47, 'Iron')
             m.box(x+.2, x+.5, 2.535, 2.56, z+.7, z+.84, 'Paper')
-    m.tube([(0, -.7, H-.1), (0, -.7, 4.0)], [.012, .012], 4, 'Iron'); m.lathe([(.05, 4.05), (.34, 3.82), (.32, 3.8), (.04, 4.0)], 10, 'Iron', (0, -.7)); m.lathe([(.03, 3.98), (.09, 3.88), (.07, 3.78), (.01, 3.75)], 7, 'LampGlass', (0, -.7))
+    for i in range(7): m.box(-.3+i*.09, -.26+i*.09, .1, .7, FL, FL+.012, 'Iron')                             # floor drain
+    # ---- gurney left in the corridor
+    m.box(8.0, 9.8, C1-.68, C1-.06, .92, .98, 'Chrome'); m.box(8.05, 9.75, C1-.64, C1-.1, .98, 1.06, 'Cloth'); m.box(8.1, 9.7, C1-.6, C1-.14, .5, .53, 'Chrome')
+    for x in (8.08, 9.68):
+        for y in (C1-.64, C1-.14): m.box(x, x+.04, y, y+.04, FL+.1, .92, 'Chrome'); m.box(x-.03, x+.07, y+.005, y+.035, FL, FL+.1, 'Rubber')
+    # ---- autopsy room: tiled walls, drain table, sink counter, instruments
+    for a in ((W, W+.03, C1+P, K-T), (A1-.03, A1, C1+P, K-T), (W, A1, K-T-.03, K-T), (W, AX-.79, C1+P, C1+P+.03), (AX+.79, A1, C1+P, C1+P+.03)): m.box(*a, FL, 1.75, 'Porcelain')
+    m.box(AX-.2, AX+.2, .5, 1.5, FL, .84, 'Porcelain'); m.box(AX-.45, AX+.45, -.1, 2.1, .84, .92, 'Chrome')
+    for a in ((AX-.45, AX-.4, -.1, 2.1), (AX+.4, AX+.45, -.1, 2.1), (AX-.45, AX+.45, -.1, -.05), (AX-.45, AX+.45, 2.05, 2.1)): m.box(*a, .9, .98, 'Chrome')
+    m.box(W+.05, 8.3, 2.92, K-T-.03, FL, 1.08, 'Wood'); m.box(W+.03, 8.35, 2.86, K-T-.03, 1.08, 1.14, 'Chrome'); m.box(5.3, 6.1, 2.95, 3.38, 1.135, 1.15, 'Rubber'); m.tube([(5.7, 3.42, 1.14), (5.7, 3.42, 1.5), (5.7, 3.3, 1.56), (5.7, 3.18, 1.48)], [.02]*4, 6, 'Chrome')
+    m.box(6.4, 8.3, 3.22, K-T-.03, 1.9, 1.95, 'Wood')
+    for i in range(7): x = 6.55+i*.26; r = (.07, .09, .06, .08)[i % 4]; h = (.24, .2, .3)[i % 3]; m.lathe([(r, 1.95), (r, 1.95+h*.75), (r*.5, 1.95+h*.85), (r*.5, 1.95+h)], 8, 'BottleGlass', (x, 3.34)); m.lathe([(r*.55, 1.95+h), (r*.5, 1.98+h)], 8, 'Leather', (x, 3.34))
+    m.box(8.0, 8.5, .3, 1.1, 1.0, 1.03, 'Chrome'); m.box(8.02, 8.48, .32, 1.08, .55, .57, 'Chrome'); m.box(8.04, 8.44, .36, 1.04, 1.03, 1.036, 'Cloth')
+    for x in (8.0, 8.47):
+        for y in (.3, 1.07): m.box(x, x+.03, y, y+.03, FL, 1.03, 'Chrome')
+    for i in range(6): m.box(8.1, 8.3+.03*(i % 3), .42+i*.1, .435+i*.1, 1.036, 1.048, 'Iron' if i % 2 else 'Chrome')
+    # ---- coffin store: racks on the end wall (coffins are separate models), workbench, planks
+    for y in (.85, 3.35):
+        for x in (11.32, 12.2): m.box(x, x+.09, y, y+.09, FL, 2.65, 'Wood')
+    for z in (1.0, 1.85): m.box(11.32, 12.29, .85, 3.44, z, z+.07, 'Wood', True)
+    m.box(9.2, 9.85, .1, 2.6, 1.02, 1.1, 'Wood', True); m.box(9.25, 9.8, .2, 2.5, .5, .54, 'Wood', True)
+    for x in (9.22, 9.75):
+        for y in (.15, 2.47): m.box(x, x+.08, y, y+.08, FL, 1.02, 'Wood')
+    m.box(9.4, 9.5, .5, .95, 1.1, 1.13, 'Chrome'); m.box(9.38, 9.52, .38, .52, 1.1, 1.15, 'Wood'); m.box(9.45, 9.49, 1.4, 1.75, 1.1, 1.14, 'Wood'); m.box(9.38, 9.56, 1.72, 1.8, 1.1, 1.17, 'Iron')
+    for i in range(4): m.prism([(3.42-.5+i*.02, FL), (3.46-.5+i*.02, FL), (3.49, 2.5-.12*i), (3.45, 2.5-.12*i)], 9.95+i*.2, 10.12+i*.2, 'X', 'Wood', swap=True)
+    # ---- office and records
+    m.box(OX-.9, OX+.9, -6.55, -5.85, .96, 1.03, 'Wood'); m.box(OX-.85, OX-.35, -6.5, -5.9, FL, .96, 'Wood', True); m.box(OX+.35, OX+.85, -6.5, -5.9, FL, .96, 'Wood', True)
+    m.box(OX-.25, OX+.2, -6.4, -6.08, 1.03, 1.045, 'Paper'); m.box(OX+.35, OX+.65, -6.4, -6.0, 1.03, 1.09, 'Leather'); m.box(OX+.37, OX+.66, -6.38, -6.02, 1.09, 1.14, 'ToyBlue'); m.lathe([(.05, 1.03), (.05, 1.1), (.02, 1.12)], 7, 'BottleGlass', (OX-.5, -6.2))
+    m.xf = Matrix.Translation((OX+.1, -6.95, FL))@Matrix.Rotation(pi-.25, 4, 'Z'); m.box(-.23, .23, -.23, .23, .46, .51, 'Wood'); m.box(-.2, .2, .165, .2, .72, 1.0, 'Wood', True)
+    for x in (-.2, .16):
+        for y in (-.2, .16): m.box(x, x+.045, y, y+.045, 0, .46 if y < 0 else 1.05, 'Wood')
+    m.xf = Matrix()
+    for i in range(3):                          # filing cabinets, one drawer hanging open
+        y = -6.6+i*.72; m.box(O1-.6, O1, y, y+.68, FL, 1.75, 'Iron')
+        for q in range(3): d = .32 if (i, q) == (1, 2) else 0; z = FL+.06+q*.48; m.box(O1-.63-d, O1-.55, y+.04, y+.64, z, z+.43, 'Chrome'); m.box(O1-.66-d, O1-.62-d, y+.24, y+.44, z+.2, z+.24, 'Iron')
+        if i == 1: m.box(O1-.9, O1-.6, y+.1, y+.58, FL+1.2, FL+1.52, 'Paper')
+    R = random.Random(11); m.box(W, W+.06, -7.1, -4.3, FL, 2.5, 'Wood')
+    for y in (-7.1, -5.72, -4.36): m.box(W, W+.38, y, y+.06, FL, 2.5, 'Wood')
+    for q in range(5):
+        z = FL+.06+q*.53; m.box(W, W+.38, -7.1, -4.3, z, z+.05, 'Wood', True)
+        if q == 4: continue
+        for y0 in (-7.02, -5.64):
+            y = y0
+            while y < y0+1.12:
+                w = R.uniform(.04, .1)
+                if R.random() > .14: m.box(W+.08, W+R.uniform(.27, .34), y, y+w-.006, z+.05, z+R.uniform(.3, .43), R.choice(('Leather', 'Leather', 'ToyRed', 'ToyBlue', 'Paper', 'PetalDead')))
+                y += w
+    # ---- viewing chapel: bier under the coloured window (coffin is a separate model), pews, candles
+    m.box(CX-1.0, CX+1.0, -6.85, -6.25, FL, .8, 'Wood', True); m.box(CX-1.15, CX+1.15, -6.98, -6.12, .8, .88, 'Wood'); m.box(CX-1.18, CX+1.18, -7.0, -6.1, .5, .82, 'Cloth')
+    for x0, x1 in ((8.65, 9.8), (11.0, 12.2)):
+        for y in (-5.35, -4.45): bench(x0, x1, y-.4, y, '+y')
+    for x in (8.95, 11.88):
+        m.lathe([(.16, FL), (.14, FL+.05), (.025, FL+.1), (.025, 1.45), (.1, 1.5), (.1, 1.53)], 8, 'Iron', (x, -6.7)); m.lathe([(.035, 1.53), (.032, 1.78), (.005, 1.8)], 7, 'Porcelain', (x, -6.7))
+    m.box(E-T-.06, E-T, -5.95, -5.83, 1.7, 3.1, 'Wood'); m.box(E-T-.06, E-T, -6.25, -5.53, 2.58, 2.7, 'Wood')
     body = m.mesh('Mortuary_Body')
     def leaf(sg):
         m = M(); w = 1.17; P = [(0, FL+.02), (0, 2.98)]+[(1.2-1.2*cos(pi*i/6), 2.98+.7*sin(pi*i/6)) for i in range(1, 4)]+[(w, 3.67), (w, FL+.02)]
@@ -486,7 +603,7 @@ def mortuary():                                 # the dead house: front faces -Y
         for z in (.55, 1.6, 2.65): m.box(*sorted((0, sg*w)), -.075, .075, z, z+.12, 'Chrome')
         for x in (.12, 1.05): m.box(*sorted((sg*(x-.05), sg*(x+.05))), -.07, .07, .3, 2.95, 'Iron')
         m.box(*sorted((sg*.92, sg*1.0)), -.14, .14, 1.25, 1.55, 'Chrome'); return m.mesh('Mortuary_Door_'+('L' if sg > 0 else 'R'))
-    export('Mortuary', [obj(body), obj(leaf(1), loc=(-1.19, F+.25, 0)), obj(leaf(-1), loc=(1.19, F+.25, 0))])
+    export('Mortuary', bulbs+[obj(body), obj(leaf(1), loc=(-1.19, F+.25, 0)), obj(leaf(-1), loc=(1.19, F+.25, 0))])
     m = M(); m.box(-.3, .3, -.75, .75, -.02, .12, 'Stone'); m.box(-.22, .22, -.65, .65, .1, .82, 'StoneBrick'); m.box(-.5, .5, -1.1, 1.1, .8, .93, 'Stone')
     for sx in (-1, 1): m.box(*sorted((sx*.5, sx*.44)), -1.1, 1.1, .92, .97, 'Stone'); m.box(-.44, .44, *sorted((sx*1.1, sx*1.04)), .92, .97, 'Stone')
     export('Mortuary_Slab', [obj(m.mesh('Mortuary_Slab', .012))])
@@ -501,39 +618,56 @@ def mortuary():                                 # the dead house: front faces -Y
     for sx in (-1, 1):
         for y in (-.55, .15): m.box(*sorted((sx*(.27+.07*(y > 0)), sx*(.34+.05*(y > 0)))), y-.1, y+.1, .17, .2, 'Iron')
     export('Coffin', [obj(m.mesh('Coffin', .01))])
-def guardroom():                                # 4.6 x 4.6 m hut, door and serving window face -Y
-    W, H, T, FL = 2.3, 3.7, .32, .16; m = M(); BR = 'StoneBrick'; win = lambda a, b: [(a, 1.25), (b, 1.25), (b, 2.65), (a, 2.65)]
-    m.prism([(-W, 0), (-1.75, 0), (-1.75, 2.75), (-.65, 2.75), (-.65, 0), (W, 0), (W, H), (-W, H)], -W, -W+T, 'Y', BR, [win(.1, 1.8)])
-    m.prism([(-W, 0), (W, 0), (W, H), (-W, H)], W-T, W, 'Y', BR)
-    for sx in (-1, 1): m.prism([(-W+T, 0), (W-T, 0), (W-T, H), (-W+T, H)], *sorted((sx*W, sx*(W-T))), 'X', BR, [win(-.8, .8)])
+def guardroom():                                # 5.5 x 7.7 m, door and serving window face -Y
+    W, L, H, T, FL = 2.75, 3.85, 3.7, .32, .16; m = M(); BR = 'StoneBrick'; win = lambda a, b: [(a, 1.25), (b, 1.25), (b, 2.65), (a, 2.65)]; dx = -W+.6
+    m.prism(run(-W, W, H, [(dx+.55, 1.1, 2.75)]), -L, -L+T, 'Y', BR, [win(.2, 2.1)]); m.prism(run(-W, W, H), L-T, L, 'Y', BR)
+    sw = ((-2.45, -.95), (.75, 2.25))
+    for sx in (-1, 1): m.prism(run(-L+T, L-T, H), *sorted((sx*W, sx*(W-T))), 'X', BR, [win(*q) for q in sw])
     def frame(a, b, P):                         # timber frame with cross bars, no glass left in it
         for x in (a, (a+b)/2-.03, b-.06): P(x, x+.06, 1.25, 2.65)
         for z in (1.25, 1.95, 2.59): P(a, b, z, z+.06)
-    frame(.1, 1.8, lambda a, b, c, d: m.box(a, b, -W+.1, -W+.18, c, d, 'Wood'))
+    frame(.2, 2.1, lambda a, b, c, d: m.box(a, b, -L+.1, -L+.18, c, d, 'Wood'))
     for sx in (-1, 1):
-        frame(-.8, .8, lambda a, b, c, d: m.box(*sorted((sx*(W-.1), sx*(W-.18))), a, b, c, d, 'Wood')); m.box(*sorted((sx*(W-.1), sx*(W+.12))), -.95, .95, 1.12, 1.25, 'Stone')
-        for sy in (-1, 1): m.box(*sorted((sx*(W-.35), sx*(W+.12))), *sorted((sy*(W-.35), sy*(W+.12))), -.2, H, 'StoneBrick')
-    m.box(-.05, 1.95, -W-.3, -W+.1, 1.12, 1.25, 'Stone'); m.box(-1.95, -.45, -W-.08, -W+.1, 2.75, 3.0, 'Stone')
-    s = lambda h, z, d=0: [(d+a*h, b*h, z) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    m.rings([s(W+.22, H-.02), s(W+.22, H+.16)], 'Stone'); m.rings([s(W+.55, H+.12), s(W+.57, H+.22), s(W-.2, H+1.1), s(.12, H+3.4, .1)], 'RoofSlate'); m.lathe([(.05, H+3.3), (.03, H+3.8), (.08, H+3.88), (.001, H+4.3)], 5, 'Iron', (.1, 0))
-    m.box(-W+T, W-T, -W+T, W-T, -.1, FL, 'Wood'); m.box(-1.75, -.65, -W, -W+T, -.1, FL, 'Stone'); m.box(-1.95, -.45, -W-.6, -W, -.2, FL-.06, 'Stone')
-    m.box(.0, 1.95, -W-.12, -W-.02, 2.95, 3.4, 'Wood', True); text(m, 'GUARD', .36, .98, -W-.12, 3.05, .015, 'Porcelain')
-    m.box(.05, 1.9, -1.9, -1.15, .98, 1.05, 'Wood', True)                                                    # desk
-    for x in (.12, 1.76): m.box(x, x+.08, -1.85, -1.2, FL, .98, 'Wood')
-    m.box(1.25, 1.75, -1.8, -1.2, .62, .98, 'Wood'); m.box(.45, .8, -1.72, -1.45, 1.05, 1.1, 'Leather'); m.box(.47, .78, -1.7, -1.47, 1.095, 1.107, 'Paper')
-    m.xf = Matrix.Translation((.75, -.55, FL))@Matrix.Rotation(.5, 4, 'Z'); m.box(-.23, .23, -.23, .23, .46, .51, 'Wood')   # chair
-    for x in (-.2, .16):
-        for y in (-.2, .16): m.box(x, x+.045, y, y+.045, 0, .46 if y < 0 else 1.05, 'Wood')
-    m.box(-.2, .2, .165, .2, .72, 1.0, 'Wood', True); m.xf = Matrix()
-    m.box(-.9, .5, W-T-.05, W-T, 1.55, 2.25, 'Wood', True)                                                  # key board
-    for i in range(6): x = -.75+i*.22; m.box(x, x+.02, W-T-.1, W-T-.04, 2.05, 2.07, 'Iron'); (i != 3) and m.box(x-.02, x+.04, W-T-.085, W-T-.07, 1.85-.03*(i % 2), 2.06, 'Chrome')
-    m.lathe([(.24, FL), (.26, FL+.1), (.26, .85), (.2, .95), (.07, .98), (.07, H+2.6), (.12, H+2.62), (.1, H+2.8)], 8, 'Iron', (1.5, 1.45)); m.box(1.4, 1.6, 1.17, 1.22, .4, .65, 'Rubber')  # stove
-    m.box(-1.9, -.95, .2, 1.95, .5, .58, 'Wood'); m.box(-1.88, -.97, .22, 1.93, .58, .72, 'Cloth'); m.box(-1.8, -1.05, 1.5, 1.88, .72, .82, 'Cloth')                                       # cot
-    for x in (-1.88, -1.03):
-        for y in (.22, 1.86): m.box(x, x+.06, y, y+.06, FL, .9, 'Iron')
+        for q in sw: frame(*q, lambda a, b, c, d: m.box(*sorted((sx*(W-.1), sx*(W-.18))), a, b, c, d, 'Wood')); m.box(*sorted((sx*(W-.1), sx*(W+.1))), q[0]-.15, q[1]+.15, 1.12, 1.25, 'Stone')
+        for sy in (-1, 1): m.box(*sorted((sx*(W-.35), sx*(W+.1))), *sorted((sy*(L-.35), sy*(L+.1))), -.2, H, 'StoneBrick')
+    m.box(.05, 2.25, -L-.3, -L+.1, 1.12, 1.25, 'Stone'); m.box(dx-.2, dx+1.3, -L-.08, -L+.1, 2.75, 3.0, 'Stone')
+    s = lambda x, y, z, d=0: [(d+a*x, b*y, z) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    m.rings([s(W+.14, L+.14, H-.02), s(W+.14, L+.14, H+.16)], 'Stone'); m.rings([s(W+.2, L+.35, H+.12), s(W+.21, L+.36, H+.22), s(W-.55, L-.6, H+1.25), s(.12, .7, H+3.6, .1)], 'RoofSlate')
+    for y in (-.6, .6): m.lathe([(.05, H+3.5), (.03, H+4.0), (.08, H+4.08), (.001, H+4.5)], 5, 'Iron', (.1, y))
+    m.box(-W+T, W-T, -L+T, L-T, -.1, FL, 'Wood'); m.box(dx, dx+1.1, -L, -L+T, -.1, FL, 'Stone'); m.box(dx-.2, dx+1.3, -L-.6, -L, -.2, FL-.06, 'Stone')
+    m.box(-W+T, W-T, -L+T, L-T, H-.12, H-.04, 'Wood')
+    for y in (-2.0, 0, 2.0): m.box(-W+T, W-T, y-.09, y+.09, H-.32, H-.1, 'Wood', True)
+    m.box(.2, 2.15, -L-.12, -L-.02, 2.95, 3.4, 'Wood', True); text(m, 'GUARD', .36, 1.18, -L-.12, 3.05, .015, 'Porcelain')
+    y0 = -L+.4; m.box(.15, 2.15, y0, y0+.75, .98, 1.05, 'Wood', True)                                       # desk
+    for x in (.22, 2.0): m.box(x, x+.08, y0+.05, y0+.7, FL, .98, 'Wood')
+    m.box(1.5, 2.0, y0+.1, y0+.7, .62, .98, 'Wood'); m.box(1.1, 1.45, y0+.18, y0+.45, 1.05, 1.1, 'Leather'); m.box(1.12, 1.43, y0+.2, y0+.43, 1.095, 1.107, 'Paper')
+    def chair(x, y, a):
+        m.xf = Matrix.Translation((x, y, FL))@Matrix.Rotation(a, 4, 'Z'); m.box(-.23, .23, -.23, .23, .46, .51, 'Wood')
+        for i in (-.2, .16):
+            for j in (-.2, .16): m.box(i, i+.045, j, j+.045, 0, .46 if j < 0 else 1.05, 'Wood')
+        m.box(-.2, .2, .165, .2, .72, 1.0, 'Wood', True); m.xf = Matrix()
+    chair(1.0, -2.25, .4)
+    m.box(-.9, .9, .0, 2.4, FL, FL+.012, 'Cloth'); m.box(-.45, .45, .75, 1.65, .86, .92, 'Wood', True)       # table, cards
+    for x in (-.42, .36):
+        for y in (.78, 1.56): m.box(x, x+.06, y, y+.06, FL, .86, 'Wood')
+    for i, (x, y) in enumerate(((-.3, .9), (-.18, .98), (-.05, .88), (.2, 1.4), (.1, 1.48))): m.box(x, x+.07, y, y+.1, .92, .924+.001*i, 'Paper')
+    m.lathe([(.04, .92), (.04, 1.1), (.015, 1.16), (.015, 1.24)], 8, 'BottleGlass', (.32, .88)); chair(-.05, 2.0, .15); chair(.1, .35, pi+.3)
+    m.box(-.8, .8, L-T-.05, L-T, 1.55, 2.25, 'Wood', True)                                                  # key board
+    for i in range(6): x = -.62+i*.24; m.box(x, x+.02, L-T-.1, L-T-.04, 2.05, 2.07, 'Iron'); (i != 3) and m.box(x-.02, x+.04, L-T-.085, L-T-.07, 1.85-.03*(i % 2), 2.06, 'Chrome')
+    px, py = 1.95, 3.0; m.lathe([(.24, FL), (.26, FL+.1), (.26, .85), (.2, .95), (.07, .98), (.07, H+2.6), (.12, H+2.62), (.1, H+2.8)], 8, 'Iron', (px, py)); m.box(px-.1, px+.1, py-.28, py-.23, .4, .65, 'Rubber')  # stove
+    for i in range(5): m.box(1.05+.13*(i % 3), 1.16+.13*(i % 3), 2.85, 3.4, FL+.12*(i//3), FL+.11+.12*(i//3), 'Bark')   # firewood
+    x0, c0 = -W+T+.03, 1.2; m.box(x0, x0+.95, c0, c0+2.1, .5, .58, 'Wood'); m.box(x0+.02, x0+.93, c0+.02, c0+2.08, .58, .72, 'Cloth'); m.box(x0+.1, x0+.85, c0+1.62, c0+2.0, .72, .82, 'Cloth')   # cot
+    for x in (x0+.02, x0+.87):
+        for y in (c0+.02, c0+2.02): m.box(x, x+.06, y, y+.06, FL, .9, 'Iron')
+    for i in range(2):                          # lockers
+        y = -.7+i*.62; X = W-T; m.box(X-.5, X, y, y+.6, FL, 2.05, 'Iron'); m.box(X-.53, X-.49, y+.04, y+.56, FL+.08, 1.98, 'CarPaintCream'); m.box(X-.56, X-.52, y+.46, y+.5, 1.05, 1.2, 'Chrome')
+        for q in range(3): m.box(X-.535, X-.525, y+.16, y+.42, 1.65+q*.07, 1.67+q*.07, 'Rubber')
+    m.box(-W+T, -W+T+.05, -.75, .55, 1.75, 1.87, 'Wood', True)                                              # coat hooks and an old coat
+    for i in range(4): m.box(-W+T+.05, -W+T+.13, -.6+i*.33, -.575+i*.33, 1.78, 1.8, 'Iron')
+    m.rings([[(-W+T+.02+d*a, -.27+w*b, z) for a, b in ((0, -1), (1, -1), (1, 1), (0, 1))] for z, w, d in ((.75, .27, .2), (1.4, .2, .16), (1.68, .2, .14), (1.8, .05, .08))], 'Rubber')
     body = m.mesh('Guardroom_Body'); d = M(); d.box(.02, 1.08, -.035, .035, FL+.02, 2.73, 'Wood')
     for z in (.5, 1.4, 2.3): d.box(.02, .9, -.05, .05, z, z+.08, 'Iron')
-    d.box(.94, 1.0, -.1, .1, 1.3, 1.36, 'Chrome'); export('Guardroom', [obj(body), obj(d.mesh('Guardroom_Door'), loc=(-1.75, -W+.16, 0))])
+    d.box(.94, 1.0, -.1, .1, 1.3, 1.36, 'Chrome'); export('Guardroom', [obj(body), obj(d.mesh('Guardroom_Door'), loc=(dx, -L+.16, 0))])
 
 # ---------------------------------------------------------------- grave keepsakes: small, faded, each one different (pivot: ground centre)
 def keepsakes():

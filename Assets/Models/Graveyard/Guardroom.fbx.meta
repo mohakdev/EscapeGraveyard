@@ -7,6 +7,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Bark
+    second: {fileID: 2100000, guid: 54172bca850ad419898ffa13ec02c03b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BottleGlass
+    second: {fileID: 2100000, guid: e300aab6e9f2e422780cce07c10c8a25, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CarPaintCream
+    second: {fileID: 2100000, guid: 3d2bb40f1f5984f7891aa3500471f9af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Chrome
     second: {fileID: 2100000, guid: 7f674d8ad97064696be593cf5a6d5e46, type: 2}
   - first:

@@ -1,6 +1,7 @@
 using UnityEngine;
 
-/// <summary>A crow that perches, fidgets and caws, then takes off when the player gets too close and lands somewhere else.</summary>
+/// <summary>A crow that perches and fidgets, then takes off when the player gets too close and lands somewhere else.
+/// The flock shares one timer for its occasional caws; a crow also caws when the flashlight catches it.</summary>
 [RequireComponent(typeof(AudioSource))]
 public class Crow : MonoBehaviour
 {
@@ -19,11 +20,21 @@ public class Crow : MonoBehaviour
     [Header("Sound")]
     [SerializeField] AudioClip[] caws;
     [SerializeField] AudioClip wingFlap;
-    [SerializeField] Vector2 cawInterval = new Vector2(9f, 32f);
+    [Tooltip("Seconds of quiet between random caws, shared by the whole flock (shortest, longest).")]
+    [SerializeField] Vector2 flockCawGap = new Vector2(35f, 90f);
+    [Tooltip("How far away a crow still reacts to the flashlight.")]
+    [SerializeField] float lightReactDistance = 22f;
+    [Tooltip("Seconds before the same crow reacts to the flashlight again.")]
+    [SerializeField] float lightCawCooldown = 8f;
 
     enum State { Perched, Circling, Landing }
 
+    // Keeps a beam swept across several crows from setting them all off at once.
+    const float MinGapBetweenCrows = 1.2f;
+
     static readonly System.Collections.Generic.HashSet<Transform> taken = new System.Collections.Generic.HashSet<Transform>();
+    static readonly System.Collections.Generic.List<Crow> flock = new System.Collections.Generic.List<Crow>();
+    static float nextFlockCaw, lastCaw;
 
     AudioSource source;
     Transform player;
@@ -34,13 +45,23 @@ public class Crow : MonoBehaviour
     float circleRadius, circleHeight, circleAngle, circleDirection;
     float circleUntil, nextCaw, nextFidget, landingStarted;
     int cawsLeft;
+    float nextLightCaw;
+    bool wasLit;
     float yaw, targetYaw, bob;
 
     // Static state survives between Play sessions when domain reload is off.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => taken.Clear();
+    static void ResetStatics()
+    {
+        taken.Clear();
+        flock.Clear();
+        nextFlockCaw = 0f;
+        lastCaw = float.NegativeInfinity;
+    }
 
     void Awake() => source = GetComponent<AudioSource>();
+
+    void OnEnable() => flock.Add(this);
 
     void Start()
     {
@@ -48,7 +69,8 @@ public class Crow : MonoBehaviour
         if (playerObject != null)
             player = playerObject.transform;
         yaw = targetYaw = transform.eulerAngles.y;
-        nextCaw = Time.time + Random.Range(1f, cawInterval.y);
+        if (nextFlockCaw <= 0f)
+            nextFlockCaw = Time.time + Random.Range(flockCawGap.x, flockCawGap.y);
         perch = NearestFreePerch(transform.position, 0.5f);
         if (perch != null)
             taken.Add(perch);
@@ -57,6 +79,7 @@ public class Crow : MonoBehaviour
 
     void OnDisable()
     {
+        flock.Remove(this);
         if (perch != null)
             taken.Remove(perch);
     }
@@ -68,8 +91,36 @@ public class Crow : MonoBehaviour
         else
             UpdateFlight();
 
-        if (Time.time >= nextCaw)
+        UpdateVoice();
+    }
+
+    void UpdateVoice()
+    {
+        if (Time.time >= nextFlockCaw)
+        {
+            nextFlockCaw = Time.time + Random.Range(flockCawGap.x, flockCawGap.y);
+            flock[Random.Range(0, flock.Count)].StartCawing(Random.Range(1, 3), 0f);
+        }
+
+        bool lit = Flashlight.IsLighting(transform.position + Vector3.up * 0.2f, lightReactDistance);
+        if (!lit)
+            wasLit = false;
+        else if (!wasLit && Time.time >= nextLightCaw && Time.time - lastCaw > MinGapBetweenCrows)
+        {
+            wasLit = true;
+            nextLightCaw = Time.time + lightCawCooldown;
+            StartCawing(Random.Range(1, 4), Random.Range(0.1f, 0.35f));
+        }
+
+        if (cawsLeft > 0 && Time.time >= nextCaw)
             Caw();
+    }
+
+    void StartCawing(int count, float delay)
+    {
+        cawsLeft = count;
+        nextCaw = Time.time + delay;
+        lastCaw = nextCaw;
     }
 
     void UpdatePerched()
@@ -109,8 +160,6 @@ public class Crow : MonoBehaviour
         source.pitch = Random.Range(0.9f, 1.15f);
         if (wingFlap != null)
             source.PlayOneShot(wingFlap, 0.9f);
-        cawsLeft = Random.Range(2, 4);
-        nextCaw = Time.time + Random.Range(0.05f, 0.3f);
     }
 
     void UpdateFlight()
@@ -189,11 +238,9 @@ public class Crow : MonoBehaviour
             if (state == State.Perched)
                 bob = 1f;
         }
-        if (cawsLeft <= 0 && Random.value < 0.55f)
-            cawsLeft = Random.Range(1, 4);
-        else
-            cawsLeft--;
-        nextCaw = Time.time + (cawsLeft > 0 ? Random.Range(0.75f, 1.2f) : Random.Range(cawInterval.x, cawInterval.y));
+        cawsLeft--;
+        lastCaw = Time.time;
+        nextCaw = Time.time + Random.Range(0.75f, 1.2f);
     }
 
     Transform FindSafePerch()
