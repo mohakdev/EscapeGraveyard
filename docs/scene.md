@@ -1,8 +1,9 @@
 # The Graveyard scene
 
 `Assets/Scenes/Graveyard.unity`. One unit is one metre. The yard spans -58 to 26 on X and -78 to 26 on Z,
-with the main gate at +Z and the parking lot beyond it. The church stands in the original yard (X above -26, Z above
--46); the rest is the [lost part of the map](#the-lost-part-of-the-map) to the west and back.
+with the main gate at +Z and the parking lot beyond it. The original yard is X above -26 and Z above -46; the
+rest is the [lost part of the map](#the-lost-part-of-the-map) to the west and back. The church and burial store stand at the
+back, and a sealed tomb among graves marks where the church used to be (0, -15).
 
 ## Top-level objects
 
@@ -11,6 +12,7 @@ with the main gate at +Z and the parking lot beyond it. The church stands in the
 | Player | `CharacterController`, first-person controller, camera, flashlight |
 | Paths, Ground, Fences, Graves, Trees, Pines | Placed models. Ground tile names must start with `Ground` for grass to grow |
 | Church | The church, its furniture, the crypt, their lights, and `Marks` |
+| Burial Room | The burial store beside the church, its lamps and `Marks` |
 | Cult Basement | The open grave and everything under it |
 | Ruined Walls | Broken walls and pillars that block the view |
 | Mortuary, Guardroom | Buildings with their props and lights |
@@ -36,13 +38,35 @@ The scene uses exponential squared fog (density 0.045) and the `HorrorSky` skybo
 **Getting in:** the panel is in the back wall, behind the altar. "HE IS BELOW" is painted beside it and a blood smear
 runs under it. Look at it and press E.
 
-The crypt is 9 x 11 m, about 4.4 m under the back yard (Z -31.7 to -42.7). It holds a ring of hooded figures round a
-floor sigil, walls of skulls, a hanging cage, an altar and a horned idol.
+The crypt is 9 x 11 m, about 4.4 m underground (Z -71.7 to -82.7, reaching past the back fence). It holds a ring of
+hooded figures round a floor sigil, walls of skulls, a hanging cage, an altar and a horned idol.
 
-- `Church`, `Church_Props` and `Church_Crypt` share one position, (0, 0, -15.3). Move them together.
+- To move the church, move the top-level `Church` object, which carries the crypt, lights and marks. Move these by the same
+  amount: `Nave_Candlelight` and `Doorway_Glow` in `Lighting`, `Ground/Ground_ChurchCrypt`, and `Perch_1` to `Perch_3`.
+  Move in steps of 10 m, or the ground tile with the stair hole won't line up with the others.
 - The stairs go through a hole in `Ground_ChurchCrypt`, one 20 x 10 m tile that replaces two normal ones. It must move
   with the church too.
 - One crypt aisle is blocked by the cage. The other is the way round, so keep it clear.
+
+## Burial store
+
+18.8 x 16.8 m, beside the church on the west side, centred on X -28, Z -60. The front door faces the main gate; a side door
+in the tool store faces the church.
+
+```
+             back
++-----------+  s  +-----------+
+| PREPARATION  k  |  COFFIN   |
+| ROOM      |  e  |  STORE    |
++-----------+  l  +-----------+
+| EARTH        e     TOOL     |
+| STORE     |  t  |  STORE  [side door]  -> church
++-----------+-[door]----------+
+```
+
+- `BurialRoom` holds the building. Everything is under the `Burial Room` object, so move that.
+- Each lamp dims its own glass, `BurialRoom_Lamp_1` to `_6`. All six room lamps cast shadows; `Entrance Lanterns` doesn't.
+- The ground under it must be flat tiles, because the floor is only 7 cm above the grass.
 
 ## Open grave and cult basement
 
@@ -79,11 +103,12 @@ The new ground is laid out in 8 m lanes. Pavement sits on a 2 m grid.
 |---|---|
 | North-west (Z above -6) | Walled lanes |
 | West (Z -46 to -6) | The wood. Many path pieces are missing on purpose |
-| Back (Z below -46) | Walled lanes and most of the family tombs |
+| Back (Z below -46) | Church and burial store in the middle, walled lanes and tombs on both sides |
 
-- **Ways in:** three gaps in the old west fence (Z 4, -24, -44) and two in the old back fence (X -12, 12).
+- **Ways in:** three gaps in the old west fence (Z 4, -24, -44), one in the old back fence (X 12), and one on each side of the
+  church tower, which stands in the middle of that fence.
 - **Dead ends** outside the wood finish at a `Mausoleum`, which can't be opened.
-- **Look-alike junctions:** six share the same obelisk, lantern and dead tree, always on the same sides.
+- **Look-alike junctions:** four share the same obelisk, lantern and dead tree, always on the same sides.
 - Trees inside the walls are `Pine_Tall`, whose branches start above head height. Don't use `Pine_A` or `Pine_B` there:
   their branches reach the ground and cover the paths.
 - Walls and tombs use box colliders 3 m or taller, so nobody can jump over the low parts of a ruined wall.
@@ -91,13 +116,13 @@ The new ground is laid out in 8 m lanes. Pavement sits on a 2 m grid.
 
 ## Names on graves
 
-92 of the 287 headstones carry a name. Each is a child of its headstone called `Name_<headstone>_<number>`, at local
+92 of the 271 headstones carry a name. Each is a child of its headstone called `Name_<headstone>_<number>`, at local
 position zero. To move one, drag it under another headstone of the same kind and zero its position. Cross, leaning and
 broken stones have no flat face, so they have no names.
 
 ## Mortuary
 
-9.6 x 29 m, on the left as you face the church, running back from its front doors. The model's pivot is at X = 20,
+9.6 x 29 m, along the east fence, with its front doors facing the main gate. The model's pivot is at X = 20,
 Z = -21.4.
 
 ```

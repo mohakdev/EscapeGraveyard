@@ -94,6 +94,7 @@ What builds what:
 | `skull_stake` | Goat skull on a pole |
 | `ruins` | `Wall_Ruined_A`, `_B` (4 m, for lanes), `_C` (4 m) and `_Short` (2 m, both stand alone), and `Mausoleum` |
 | `basement` | `Cult_Basement`, `Grave_Open` and the ground tile with the hole, `Ground_OpenGrave` |
+| `burial_room` | `BurialRoom`, from the supplied `Source/BurialRoom.glb`: merges its 1,800 pieces and gives them this project's textures. Replace that file and run again to update it |
 | `names` | `Grave_Names`: one mesh per name, each sharing its headstone's pivot. Must be built at the headstones' scale, as at the bottom of the file |
 
 ## Object names Unity depends on
@@ -104,6 +105,7 @@ Scene links and code rely on these, so keep them the same:
 - `Mortuary_Body`, `Mortuary_Door_L`, `Mortuary_Door_R`
 - `Mortuary_Bulb_` + `Hall`, `Cold`, `Corridor`, `Autopsy`, `Office`, `Coffins`
 - `Guardroom_Body`, `Guardroom_Door`
+- `BurialRoom_Lamp_1` to `BurialRoom_Lamp_6`
 - `Name_Rounded_`, `Name_Square_` and `Name_Obelisk_` + number
 - names starting with `Ground`, `Fence_Panel` or `Gate`
 

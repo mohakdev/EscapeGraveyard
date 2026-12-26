@@ -1027,6 +1027,23 @@ def names():                                    # Name_<headstone>_<number>
             O.append(obj(m.mesh(f'Name_{kind}_{k+1:02}')))
     export('Grave_Names', O)
 
+# ---------------------------------------------------------------- burial store: supplied model, rebuilt with this project's textures (pivot: ground, centre; door faces -Y)
+def burial_room(src=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Source', 'BurialRoom.glb')):
+    old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=src); new = [o for o in bpy.data.objects if o not in old]; bpy.context.view_layer.update()
+    body, props, lamps = M(), M(), []
+    for o in new:
+        if o.type != 'MESH': continue
+        mat = o.data.materials[0].name.split('.')[0].replace('_Lit', '')
+        if mat.startswith('Mark_'): continue                    # blood and writing are flat marks in the scene, as in the other buildings
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.verts.index_update(); vs = [o.matrix_world@v.co for v in bm.verts]; fs = [[v.index for v in f.verts] for f in bm.faces]; bm.free()
+        if o.name.startswith('Gable boarding'): vs = [V((max(-w, min(w, v.x)), v.y, v.z)) for v in vs for w in [max(.05, 4.45+(4.93-v.z)/.327)]]     # keep the board ends under the slates
+        if o.name.startswith('Lamp glass'): m = M(); lamps.append((o.matrix_world.translation.copy(), m))
+        else: m = body if o.parent and o.parent.name.startswith('01') else props
+        m.add(vs, fs, mat, mat == 'Wood' and o.dimensions.z < max(o.dimensions.x, o.dimensions.y))
+    for o in new: bpy.data.objects.remove(o)
+    lamps.sort(key=lambda l: (round(l[0].y, 1), l[0].x))
+    export('BurialRoom', [obj(body.mesh('BurialRoom_Body')), obj(props.mesh('BurialRoom_Props'))]+[obj(m.mesh(f'BurialRoom_Lamp_{i+1}')) for i, (_, m) in enumerate(lamps)])
+
 grounds(); yard(); church(); graveyard()
 
 crow(); pine('Pine_A', 5, 9.5); pine('Pine_B', 9, 8.0); pine('Pine_Tall', 14, 11.5, 3.4); cars(); lamp(); lot()
@@ -1035,3 +1052,4 @@ mortuary(); guardroom(); clean_cars(); keepsakes()
 church_props(); crypt(); skull_stake()
 ruins(); basement()
 SC = (1.15, 1.15, 1.4); names(); SC = (1, 1, 1)     # same scale as the headstones
+burial_room()
