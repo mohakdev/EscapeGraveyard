@@ -8,7 +8,7 @@ next time it is generated.
 |---|---|
 | `make_textures.py` | Writes a colour and a normal map for each surface |
 | `make_models.py` | Builds the models and exports FBX files |
-| `make_sounds.py` | Writes `Stone_Grind.wav`. Run it like the textures, with `Assets/Audio` as the output folder |
+| `make_sounds.py` | Writes `Stone_Grind.wav` and `Cult_Drone.wav`. Run it like the textures, with `Assets/Audio` as the output folder |
 | `render_previews.py` | Renders preview pictures of some of the models |
 | `UnitySetup.cs.txt` | First-time import helper. A `.txt` file, so Unity does not compile it |
 
@@ -83,7 +83,7 @@ What builds what:
 | `yard` | Fences, gate, grave plot, tomb chest, dead trees |
 | `church` | Church |
 | `graveyard` | The assembled `Graveyard.fbx` |
-| `crow`, `pine` | Crow, pine trees |
+| `crow`, `pine` | Crow, pine trees. `bare` sets how much trunk shows below the branches, as in `Pine_Tall` |
 | `cars`, `clean_cars` | Vehicles |
 | `lamp`, `lot` | Street lamp, parking lot |
 | `mortuary` | Mortuary, slab, shrouded body, coffin |
@@ -92,6 +92,9 @@ What builds what:
 | `church_props` | Church furniture: pews, altar, hanging cross |
 | `crypt` | Stair house, stairs and crypt, plus the ground tile with the stair hole |
 | `skull_stake` | Goat skull on a pole |
+| `ruins` | `Wall_Ruined_A`, `_B` (4 m, for lanes), `_C` (4 m) and `_Short` (2 m, both stand alone), and `Mausoleum` |
+| `basement` | `Cult_Basement`, `Grave_Open` and the ground tile with the hole, `Ground_OpenGrave` |
+| `names` | `Grave_Names`: one mesh per name, each sharing its headstone's pivot. Must be built at the headstones' scale, as at the bottom of the file |
 
 ## Object names Unity depends on
 
@@ -101,6 +104,7 @@ Scene links and code rely on these, so keep them the same:
 - `Mortuary_Body`, `Mortuary_Door_L`, `Mortuary_Door_R`
 - `Mortuary_Bulb_` + `Hall`, `Cold`, `Corridor`, `Autopsy`, `Office`, `Coffins`
 - `Guardroom_Body`, `Guardroom_Door`
+- `Name_Rounded_`, `Name_Square_` and `Name_Obelisk_` + number
 - names starting with `Ground`, `Fence_Panel` or `Gate`
 
 ## Surfaces and marks

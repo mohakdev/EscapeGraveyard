@@ -6,7 +6,7 @@ from mathutils import Vector as V, Matrix, noise
 from mathutils.geometry import tessellate_polygon
 OUT = sys.argv[sys.argv.index('--')+1]; TEX = OUT+'/Textures'
 TILE = dict(Stone=2, StoneBrick=2, RoofSlate=2, Wood=1.5, Iron=1, Bark=1, Grass=5, Gravel=1.5, Pavement=2, StainedGlass=1, Asphalt=4, CarPaintRed=2, CarPaintBlue=2, CarPaintGreen=2, CarPaintCream=2, CarGlass=1.5, Rubber=.5, Needles=1.2, Feather=.4, LinePaint=1.5, LampGlass=1, CarPaintCleanRed=2, CarPaintCleanBlue=2, CarPaintCleanSilver=2, CarPaintCleanBlack=2, CarGlassClean=1.5, Chrome=1, Cloth=1.2,
-            PetalDead=.2, PetalPale=.2, StemDead=.2, Plush=.4, ToyRed=.4, ToyBlue=.4, ToyYellow=.4, Porcelain=.4, Paper=.3, Leather=.3, BottleGlass=.4, ChurchBrick=4, Bone=.4, Embers=.6, Eyes=1)  # metres per repeat
+            PetalDead=.2, PetalPale=.2, StemDead=.2, Plush=.4, ToyRed=.4, ToyBlue=.4, ToyYellow=.4, Porcelain=.4, Paper=.3, Leather=.3, BottleGlass=.4, ChurchBrick=4, Bone=.4, Embers=.6, Eyes=1, Dirt=2)  # metres per repeat
 bpy.ops.wm.read_factory_settings(use_empty=True)
 MATS = {}
 for n in TILE:
@@ -359,13 +359,14 @@ def crow():                                     # beak faces -Y; feet at z 0
         m = M(); P = [(0, -.055), (.16, -.085), (.33, -.05), (.44, .02), (.40, .035), (.40, .075), (.34, .06), (.33, .11), (.26, .085), (.24, .13), (.17, .10), (.14, .135), (.07, .11), (0, .10)]
         m.prism([(sx*x, y) for x, y in P], -.004, .005, 'Z', 'Feather'); return m.mesh('Crow_Wing_'+('L' if sx > 0 else 'R'))
     export('Crow', [obj(body), obj(fold), obj(wing(1), loc=(.045, -.03, .22)), obj(wing(-1), loc=(-.045, -.03, .22))])
-def pine(name, seed, H):
-    R = random.Random(seed); m = M(); m.lathe([(.26, -.3), (.2, .5), (.12, H*.5), (.02, H*.93)], 6, 'Bark'); n = 14; T = 9; z = H*.10
+def pine(name, seed, H, bare=0):                # bare: height of trunk below the lowest branches
+    R = random.Random(seed); m = M(); m.lathe([(.26, -.3), (.2, .5), (.12, H*.5), (.02, H*.93)], 6, 'Bark'); n = 14; T = 9; z = bare+.6 if bare else H*.10
     for t in range(T):
         f = t/T; r = (1-f)**.85*H*.235+.22; h = H*.27*(1-f*.45); a0 = R.uniform(0, 6.28); ox, oy = R.uniform(-.08, .08), R.uniform(-.08, .08); lo = []; mid = []
         for i in range(n):
             a = a0+2*pi*i/n; k = r*(R.uniform(.92, 1.15) if i % 2 else R.uniform(.55, .7)); lo.append((ox+k*cos(a), oy+k*sin(a), z-(.28 if i % 2 else 0)*r*.5+R.uniform(-.08, .08))); mid.append((ox+k*.42*cos(a), oy+k*.42*sin(a), z+h*.5))
         m.rings([[(ox+.1*cos(a0+2*pi*i/n), oy+.1*sin(a0+2*pi*i/n), z+.18*r) for i in range(n)], lo, mid, [(ox+.02*cos(a0+2*pi*i/n), oy+.02*sin(a0+2*pi*i/n), z+h) for i in range(n)]], 'Needles'); z += (H-z)*.2 if t < T-2 else (H*.97-z)*.35
+    for i in range(int(bare*2.5)): a = R.uniform(0, 6.28); y = R.uniform(2.2, bare); l = R.uniform(.25, .6); m.tube([(.1*cos(a), .1*sin(a), y), (l*cos(a), l*sin(a), y+R.uniform(-.05, .2))], [.035, .006], 4, 'Bark')     # snapped-off twigs
     export(name, [obj(m.mesh(name))])
 def wheel(m, x, y, r, flat=0):
     s = 1 if x > 0 else -1; n = 12; w = .2; ring = lambda k, xx: [(xx, y+k*cos(2*pi*i/n), max(r+k*sin(2*pi*i/n)-flat, .0)) for i in range(n)]
@@ -891,9 +892,146 @@ def skull_stake():                              # goat skull on a pole, for the 
     for x, l in ((-.28, .4), (-.1, .25), (.2, .5)): m.tube([(x, -.03, 1.32), (x+.02, -.04, 1.32-l)], [.008, .006], 4, 'Leather'); m.box(x-.02, x+.05, -.055, -.03, 1.22-l, 1.33-l, 'Bone')
     export('Skull_Stake', [obj(m.mesh('Skull_Stake'))])
 
+# ---------------------------------------------------------------- ruined walls, family tomb (pivot: ground, centre; run along X)
+def ruins():
+    for name, seed, prof in (('Wall_Ruined_A', 21, (2.6, 2.6, 2.4, 2.6, 2.6, 2.2, 2.4, 2.6)), ('Wall_Ruined_B', 22, (2.6, 2.4, 2.0, 1.7, 1.5, 1.8, 2.2, 2.6)),
+                             ('Wall_Ruined_C', 23, (1.5, 2.0, 2.4, 2.6, 2.6, 2.4, 2.1, 1.6)), ('Wall_Ruined_Short', 24, (1.8, 2.5, 2.6, 2.0))):      # A, B: between lanes. C, Short: stand alone, crumbling at the ends
+        R = random.Random(seed); m = M(); top = []; e = len(prof)*.2525
+        for i, h in enumerate(prof): x = -e+i*.505; top += [(x, h+R.uniform(-.06, .06)), (x+.505, h+R.uniform(-.06, .06))]
+        m.prism([(-e, -.4), (e, -.4)]+top[::-1], -.21, .21, 'Y', 'StoneBrick'); m.box(-e, e, -.29, .29, -.4, .24, 'Stone')
+        for i, h in enumerate(prof):
+            if h >= 2.55: x = -e+i*.505; m.box(x+.01, x+.49, -.28, .28, h-.02, h+.12, 'Stone')
+        for _ in range(5 if name[-1] == 'A' else len(prof)*2):
+            m.xf = Matrix.Translation((R.uniform(-e+.3, e-.3), R.choice((-1, 1))*R.uniform(.3, .62), R.uniform(.02, .1)))@Matrix.Rotation(R.uniform(0, 3), 4, 'Z')@Matrix.Rotation(R.uniform(-.4, .4), 4, 'X'); a, b, c = R.uniform(.09, .2), R.uniform(.07, .13), R.uniform(.05, .1); m.box(-a, a, -b, b, -c, c, 'Stone')
+        m.xf = Matrix(); export(name, [obj(m.mesh(name, .012))])
+    m = M(); W, L, H = 1.6, 2.1, 2.75           # sealed family tomb, 3.6 x 4.8 m, door faces -Y
+    m.box(-W-.2, W+.2, -L-.55, L+.2, -.4, .22, 'Stone'); m.box(-.95, .95, -L-.95, -L-.5, -.4, .1, 'Stone'); m.box(-W, W, -L, L, .2, H, 'StoneBrick'); m.box(-W-.14, W+.14, -L-.42, L+.14, H, H+.24, 'Stone')
+    for sx in (-1, 1):
+        m.lathe([(.23, .2), (.23, .34), (.16, .42), (.145, H-.3), (.2, H-.18), (.23, H)], 10, 'Stone', (sx*1.22, -L-.22))
+        for sy in (-1, 1): m.box(*sorted((sx*(W-.12), sx*(W+.09))), *sorted((sy*(L-.24), sy*(L+.08))), .2, H, 'Stone')
+        m.box(*sorted((sx*.66, sx*.86)), -L-.1, -L+.02, .2, 2.12, 'Stone')
+    m.box(-.98, .98, -L-.13, -L+.02, 2.08, 2.34, 'Stone')
+    m.prism([(-W-.2, H+.24), (W+.2, H+.24), (0, H+1.2)], -L-.36, L+.08, 'Y', 'Stone')
+    for sx in (-1, 1): m.prism([(0, H+1.22), (sx*(W+.34), H+.16), (sx*(W+.34), H+.27), (0, H+1.36)], -L-.52, L+.24, 'Y', 'RoofSlate')
+    m.box(-.09, .09, -L-.4, -L-.24, H+1.25, H+2.15, 'Stone'); m.box(-.3, .3, -L-.39, -L-.25, H+1.68, H+1.86, 'Stone')
+    m.box(-.66, .66, -L-.03, -L+.02, .2, 2.1, 'Rubber')
+    for sx in (-1, 1):
+        for x in (.02, .60): m.box(*sorted((sx*x, sx*(x+.05))), -L-.09, -L-.04, .22, 2.08, 'Iron')
+        for z in (.24, .95, 1.98): m.box(*sorted((sx*.02, sx*.65)), -L-.085, -L-.045, z, z+.06, 'Iron')
+        for i in range(4): x = sx*(.14+i*.13); m.box(x-.013, x+.013, -L-.08, -L-.05, .24, 2.04, 'Iron')
+        m.box(*sorted((sx*.04, sx*.64)), -L-.075, -L-.055, .28, .95, 'Iron')
+    chain(m, .06, -L-.13, .82, 1.25); chain(m, -.06, -L-.13, .9, 1.25); m.box(-.09, .09, -L-.17, -L-.1, .7, .88, 'Iron')
+    export('Mausoleum', [obj(m.mesh('Mausoleum', .015))])
+# ---------------------------------------------------------------- the open grave and what is under it (one shared pivot: ground, middle of the grave's shallow end)
+def basement():                                 # steps go down along +Y; passages turn towards +X; real metres
+    m = M(); R = random.Random(66); D, n, tread, w, gl = -4.2, 18, .28, .65, 3.5; rise = -D/n; ye = n*tread; C = D+2.15; BR, CB = 'StoneBrick', 'ChurchBrick'; T = .3
+    # ---- grave and steps: bare earth held up with planks
+    for sx in (-1, 1): m.box(*sorted((sx*w, sx*(w+T))), -.3, ye-T, D-.2, -.02, 'Dirt'); m.box(*sorted((sx*(w+.02), sx*(w+T))), ye-T, ye+.3, D-.2, -.1, 'Dirt')
+    m.box(-w, w, -.3, 0, D-.2, -.02, 'Dirt')
+    for i in range(n): z = (i+1)*-rise; m.box(-w, w, i*tread, (i+1)*tread, D-.2, z, 'Dirt'); m.box(-w+.02, w-.02, (i+1)*tread-.05, (i+1)*tread+.012, z-rise+.02, z+.004, 'Wood', True)
+    m.prism([(gl, -.35), (ye+.1, -1.69), (ye+.3, -1.69), (ye+.3, -.1), (gl, -.1)], -w-.02, w+.02, 'X', 'Dirt')
+    def frame(y, z0, z1, x=0, ax='Y'):          # crooked pit prop across the passage
+        o = m.xf; m.xf = o@Matrix.Translation((x, y, 0))@Matrix.Rotation((0 if ax == 'Y' else pi/2)+R.uniform(-.03, .03), 4, 'Z')
+        for sx in (-1, 1): m.box(*sorted((sx*w, sx*(w-.085))), -.07, .07, z0, z1, 'Wood')
+        m.box(-w-.03, w+.03, -.085, .085, z1-.1, z1+.02, 'Wood', True); m.xf = o
+    frame(gl+.02, -(gl/tread+1)*rise, -.33)
+    for i in range(9): x = R.uniform(-.6, .6); y = R.uniform(gl+.1, ye+.6); z = -.32-max(0, y-gl)*.84; m.tube([(x, y, z+.1), (x+R.uniform(-.06, .06), y, z-.08), (x+R.uniform(-.12, .12), y+.03, z-R.uniform(.14, .3))], [.022, .014, .003], 4, 'Bark')
+    # ---- passages, cell, shelves, ritual room and the closed-off hollow: solid walls round these empty spaces
+    X0, X1, Y0, Y1 = 5.2, 10.4, 14.9, 20.1; CR = D+2.75
+    space = [(-w, w, ye, 5.6, -1.7, BR), (-w, w, 5.6, 8.0, C, BR), (-w, 4.6, 6.7, 8.0, C, BR), (3.3, 4.6, 6.7, 13.0, C, BR), (.9, 3.0, 8.9, 11.3, C, BR), (3.0, 3.3, 9.2, 11.0, C, BR), (4.6, 5.4, 10.2, 11.4, C, BR), (3.3, 8.4, 11.7, 13.0, C, BR), (7.1, 8.4, 11.7, Y0, C, CB),
+             (X0, X1, Y0, Y1, CR, CB), (X1, X1+.4, 16.9, 18.3, C, CB), (X1+.4, 13.0, 16.2, 19.0, CR, CB)]
+    stairs = (-w, w, -.3, ye, 0, '')
+    xs = sorted({round(q+d, 4) for s in space for q in s[:2] for d in (-T, 0, T)}); ys = sorted({round(q+d, 4) for s in space for q in s[2:4] for d in (-T, 0, T)})
+    for x0, x1 in zip(xs, xs[1:]):
+        for y0, y1 in zip(ys, ys[1:]):
+            cx, cy = (x0+x1)/2, (y0+y1)/2; inside = lambda s, g=0: s[0]-g < cx < s[1]+g and s[2]-g < cy < s[3]+g
+            if any(inside(s) for s in space+[stairs]): continue
+            near = [s for s in space if inside(s, T)]
+            if near: m.box(x0, x1, y0, y1, D-.2, max(s[4] for s in near)+.25, near[-1][5])
+    for x0, x1, y0, y1, c, _ in space: m.box(x0-.02, x1+.02, y0-.02, y1+.02, c+R.uniform(0, .004), c+.25, 'Stone')
+    m.box(-w-T, 13.3, ye-.02, Y1+T, D-.25, D, 'Pavement')
+    m.box(X1, X1+.4, 16.88, 18.32, C+.2, CR+.2, CB); m.box(7.08, 8.42, Y0-.3, Y0, C+.2, CR+.2, CB); m.box(-w-.02, w+.02, 5.6, 5.75, C+.1, -1.5, 'Stone')     # close the gaps where a low ceiling meets a high one
+    for y in (5.85, 6.55): frame(y, D, C)
+    for x in (1.0, 2.6, 5.9): frame(7.35 if x < 3 else 12.35, D, C, x, 'X')
+    frame(9.0, D, C, 3.95); frame(Y0-.15, D, C, 7.75)
+    # ---- the cell
+    for i in range(14): y = 9.2+1.8*(i+.5)/14; m.tube([(3.15, y, D-.02), (3.15+R.uniform(-.008, .008), y, C+.02)], [.017, .017], 5, 'Iron')
+    for z in (.35, 1.1, 1.85): m.box(3.12, 3.18, 9.2, 11.0, D+z, D+z+.05, 'Iron')
+    m.box(3.18, 3.24, 9.95, 10.13, D+1.0, D+1.22, 'Iron'); chain(m, 3.24, 10.04, D+.55, D+1.0)
+    for y in (9.5, 10.6): chain(m, .95, y, D+.75, D+1.6); m.box(.9, .99, y-.07, y+.07, D+1.58, D+1.7, 'Iron'); m.lathe([(.05, D+.68), (.065, D+.72), (.05, D+.76)], 7, 'Iron', (.96, y))
+    m.lathe([(.12, D), (.16, D+.28), (.145, D+.28), (.11, D+.04)], 9, 'Wood', (2.6, 9.15)); skull(m, 1.15, 11.05, D, 1, .8, .2)
+    for i in range(6): t = R.uniform(0, 3.1); x, y = 1.35+R.uniform(-.2, .2), 10.95+R.uniform(-.15, .15); m.tube([(x-.16*cos(t), y-.16*sin(t), D+.03), (x+.16*cos(t), y+.16*sin(t), D+.035)], [.018, .018], 5, 'Bone')
+    # ---- shelves for what the victims carried (the things themselves are scene objects)
+    for z in (.45, 1.02, 1.56): m.box(4.78, 5.4, 10.2, 11.4, D+z-.045, D+z, 'Wood', True)
+    for y in (10.24, 11.36): m.box(4.8, 4.86, y-.035, y+.035, D, D+1.9, 'Wood')
+    # ---- pinned papers joined with red thread, far wall of the last passage
+    pins = []
+    for i in range(11): x, z = 3.75+R.uniform(0, 3.0), D+R.uniform(.95, 1.75); a, b = R.uniform(.07, .11), R.uniform(.09, .14); m.xf = Matrix.Translation((x, 12.985, z))@Matrix.Rotation(R.uniform(-.25, .25), 4, 'Y'); m.box(-a, a, -.004, .012, -b, b, 'Paper'); m.xf = Matrix(); pins.append((x, 12.972, z+b*.7))
+    for a, b in zip(pins, pins[1:]+pins[:1]): m.tube([a, ((a[0]+b[0])/2, 12.97, (a[2]+b[2])/2-.03), b], [.005]*3, 3, 'ToyRed')
+    # ---- ritual room
+    cx, cy = (X0+X1)/2, 17.3
+    for i in range(7): t = 2*pi*i/7-pi/2; candles(m, cx+1.18*cos(t), cy+1.18*sin(t), D, 3, .06, R)
+    for i in range(7):
+        t = 2*pi*(i+.5)/7-pi/2
+        if i % 2: skull(m, cx+1.2*cos(t), cy+1.2*sin(t), D, 1.05, t-pi/2)
+    y = Y1-.62; m.box(cx-1.0, cx+1.0, y-.5, y+.5, D, D+.14, 'Stone'); m.box(cx-.75, cx+.75, y-.3, y+.3, D+.14, D+.82, CB); m.box(cx-.92, cx+.92, y-.42, y+.42, D+.82, D+.95, 'Stone'); z = D+.95
+    m.box(cx-.4, cx+.4, y-.44, y+.3, z, z+.012, 'Cloth'); m.box(cx-.4, cx+.4, y-.445, y-.42, z-.4, z+.012, 'Cloth'); m.lathe([(.06, z+.01), (.03, z+.05), (.13, z+.11), (.16, z+.19), (.145, z+.19), (.03, z+.12)], 10, 'Iron', (cx, y)); m.box(cx+.24, cx+.275, y-.3, y+.02, z+.012, z+.03, 'Chrome'); m.box(cx+.2, cx+.315, y-.33, y-.3, z+.012, z+.035, 'Wood')
+    m.box(cx-.36, cx-.18, y-.24, y+.02, z+.012, z+.045, 'Paper'); m.box(cx-.375, cx-.165, y-.255, y+.035, z+.01, z+.03, 'Leather')
+    for sx in (-1, 1): skull(m, cx+sx*.68, y-.05, z, 1.1, -sx*.3); candles(m, cx+sx*.7, y+.22, z, 4, .1, R)
+    invcross(m, cx, Y1-.07, D+1.18, 1.25, .11)
+    for sx, sy in ((-1, 1), (1, 1), (-1, -1)):  # bone piles in the corners
+        bx, by = cx+sx*2.2, (Y1-.4 if sy > 0 else Y0+.4)
+        for i in range(8): skull(m, bx+R.uniform(-.3, .3), by+R.uniform(-.25, .25), D+(0 if i < 5 else .15), R.uniform(.9, 1.1), R.uniform(-3, 3), R.uniform(-.3, .3))
+        for i in range(12): t = R.uniform(0, 3.1); x, q = bx+R.uniform(-.35, .35), by+R.uniform(-.28, .28); m.tube([(x-.2*cos(t), q-.2*sin(t), D+R.uniform(.02, .12)), (x+.2*cos(t), q+.2*sin(t), D+R.uniform(.02, .12))], [.02, .017], 5, 'Bone')
+        candles(m, bx-sx*.5, by-sy*.35, D, 3, .1, R)
+    for i in range(15):                         # charms of bone and twig on strings
+        x, y = R.uniform(X0+.3, X1-.3), R.uniform(Y0+.5, Y1-1.2); l = R.uniform(.25, .62); z = CR-l; m.tube([(x, y, CR), (x, y, z)], [.005, .005], 3, 'Leather')
+        for t in (0, 2.1, 4.2): m.tube([(x+.11*cos(t+i), y+.03, z-.02+.11*sin(t+i)), (x+.11*cos(t+i+2.1), y+.03, z-.02+.11*sin(t+i+2.1))], [.009, .009], 4, 'Bone' if i % 3 else 'Bark')
+    for x, y in ((X0+.7, 16.4), (X1-.8, 19.0)): chain(m, x, y, CR-1.0, CR)
+    # ---- the hollow behind the bars, and who kneels in it
+    for i in range(11): y = 16.9+1.4*(i+.5)/11; m.tube([(X1+.2, y, D-.02), (X1+.2, y, C+.02)], [.02, .02], 5, 'Iron')
+    for z in (.3, 1.2, 1.95): m.box(X1+.165, X1+.235, 16.9, 18.3, D+z, D+z+.05, 'Iron')
+    acolyte(m, 12.05, 17.6, D, -pi/2, 1.45)
+    for sy in (-1, 1): m.lathe([(.001, D+1.545), (.024, D+1.56), (.024, D+1.58), (.001, D+1.592)], 6, 'Eyes', (11.50, 17.6+sy*.055))
+    for i in range(6): candles(m, R.uniform(11.1, 12.8), R.choice((16.45, 18.75)), D, 2, .08, R)
+    export('Cult_Basement', [obj(m.mesh('Cult_Basement'))])
+    # ---- on the surface
+    m = M()
+    for sx in (-1, 1):                          # planks round the edge and thrown-up earth
+        m.box(*sorted((sx*(w-.03), sx*(w+.13))), .05, gl+.1, -.1, .045, 'Wood', True); rs = []
+        for i in range(9): y = .1+gl*i/8; h = (.05 if i in (0, 8) else R.uniform(.16, .3)); c = sx*(w+.33); rs.append([(c+q*R.uniform(.9, 1.1), y, k*h-.04) for q, k in ((-.24, 0), (-.13, .8), (.02, 1), (.15, .7), (.26, 0))])
+        m.rings(rs, 'Dirt')
+    m.box(-w-.13, w+.13, gl-.02, gl+.14, -.12, .06, 'Wood', True)
+    n_ = 11; m.rings([[(-1.85+a*R.uniform(.88, 1.12)*cos(2*pi*i/n_)+o, 1.75+b*R.uniform(.88, 1.12)*sin(2*pi*i/n_), h+R.uniform(-.03, .03)) for i in range(n_)] for a, b, h, o in ((.72, 1.35, -.08, 0), (.62, 1.15, .28, 0), (.42, .8, .62, .04), (.16, .3, .86, .06))], 'Dirt')
+    for _ in range(9): x, y = -1.85+R.uniform(-.8, .8), 1.75+R.uniform(-1.4, 1.4); m.lathe([(.001, 0), (R.uniform(.05, .11), .03), (.001, .1)], 5, 'Dirt', (x, y))
+    m.tube([(-1.7, 1.5, .55), (-1.5, 1.35, 1.62)], [.022, .02], 6, 'Wood'); m.xf = Matrix.Translation((-1.72, 1.52, .5))@Matrix.Rotation(.18, 4, 'Y'); m.box(-.11, .11, -.012, .012, -.16, .16, 'Iron'); m.xf = Matrix()
+    m.xf = Matrix.Translation((-1.12, 3.35, .03))@Matrix.Rotation(.9, 4, 'Z')@Matrix.Rotation(.1, 4, 'X'); m.prism([(-.3, 0), (.3, 0), (.36, .75), (.2, .95), (.05, .82), (-.1, 1.0), (-.36, .8)], 0, .05, 'Z', 'Wood', swap=True); m.xf = Matrix()
+    m.xf = Matrix.Translation((-1.35, -.75, .02))@Matrix.Rotation(-.7, 4, 'Z')@Matrix.Rotation(-.06, 4, 'Y'); m.prism([(-.33, 0), (-.18, .12), (0, -.03), (.2, .1), (.34, 0), (.24, .72), (-.24, .72)], 0, .05, 'Z', 'Wood', swap=True); m.xf = Matrix()
+    m.xf = Matrix.Translation((.04, gl+.62, 0))@Matrix.Rotation(radians(4), 4, 'Y')@Matrix.Rotation(radians(7), 4, 'X'); m.prism([(-.5, -.3), (.5, -.3), (.5, .95), (.38, 1.12), (.3, 1.3), (.12, 1.42), (0, 1.38), (-.14, 1.44), (-.33, 1.28), (-.4, 1.1), (-.5, .95)], -.11, .11, 'Y', 'Stone')
+    text(m, 'HERE LIES', .13, 0, -.113, .86, .008); text(m, 'NO ONE', .19, 0, -.113, .6, .008); m.xf = Matrix()
+    export('Grave_Open', [obj(m.mesh('Grave_Open'))])
+    m = M(); a, b, c, d = -.8, 9.2, -1.2, 8.8   # 10 x 10 m ground tile with the grave cut out of it
+    for q in ((a, -w, c, d), (w, b, c, d), (-w, w, c, 0), (-w, w, gl, d)): m.add([(q[0], q[2], 0), (q[1], q[2], 0), (q[1], q[3], 0), (q[0], q[3], 0)], [[0, 1, 2, 3]], 'Grass')
+    export('Ground_OpenGrave', [obj(m.mesh('Ground_OpenGrave', recalc=False, flat_uv=True))])
+# ---------------------------------------------------------------- names for headstones: raised like R.I.P., each mesh shares its headstone's pivot
+FIRST = 'AGNES SILAS EDITH AMOS MABEL ENOCH FLORA JONAS HESTER CALEB MARTHA ELIAS RUTH OSCAR CLARA THOMAS ADA WALTER IVY HENRY NELL ARTHUR ROSE GEORGE'.split()
+LAST = 'HOLLOW MARSH VANE CROWE THORNE ASHBY GRIMES WARD PIKE LOCKE BLACKETT RUSK FENWICK SLATE HARROW MOSS DUNN CARVER WELLS GRAVES TULLY RAVEN COLE BRIAR'.split()
+def names():                                    # Name_<headstone>_<number>
+    R = random.Random(1887); O = []; pairs = [(f, l) for f in FIRST for l in LAST]; R.shuffle(pairs)
+    def worn(s): i = R.randrange(1, len(s)); return s[:i]+' '+s[i+1:] if R.random() < .22 and len(s) > 4 else s      # a letter has dropped off
+    for kind, count, lines in (('Rounded', 36, ((.62, .10), (.50, .10), (.39, .075), .137, .54)), ('Square', 40, ((.51, .085), (.41, .085), (.325, .065), .147, .58)), ('Obelisk', 16, (None, (.47, .085), None, .302, .52))):
+        for k in range(count):
+            f, l = pairs.pop(); m = M(); y0 = R.randint(1788, 1868); y1 = y0+R.choice((0, 3, 6, 9, 17, 24, 31, 42, 58, 71)); L1, L2, L3, y, W = lines
+            for ln, s in ((L1, worn(f)), (L2, worn(l)), (L3, f'{y0}-{y1}')):
+                if ln: text(m, s, min(ln[1], W/(.66*len(s))), 0, -y, ln[0], .007)
+            O.append(obj(m.mesh(f'Name_{kind}_{k+1:02}')))
+    export('Grave_Names', O)
+
 grounds(); yard(); church(); graveyard()
 
-crow(); pine('Pine_A', 5, 9.5); pine('Pine_B', 9, 8.0); cars(); lamp(); lot()
+crow(); pine('Pine_A', 5, 9.5); pine('Pine_B', 9, 8.0); pine('Pine_Tall', 14, 11.5, 3.4); cars(); lamp(); lot()
 
 mortuary(); guardroom(); clean_cars(); keepsakes()
 church_props(); crypt(); skull_stake()
+ruins(); basement()
+SC = (1.15, 1.15, 1.4); names(); SC = (1, 1, 1)     # same scale as the headstones

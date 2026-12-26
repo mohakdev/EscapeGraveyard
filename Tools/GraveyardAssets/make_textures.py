@@ -258,7 +258,7 @@ def write(name, lines, seed):
                 pts = [(x+int(p[0])/2*w*.7+o[0]+r.normal(0, .007), y+int(p[1])/4*hgt+o[1]+r.normal(0, .012)) for p in st.split()]; a = np.maximum(a, brush(seg(pts), .027))
         a = np.maximum(a, drips(seed+j, 16, y+.03, .8, .14 if j < len(lines)-1 else .5, .008))
     mark(name, a*dry, (.60,.05,.035), (.30,.025,.02))
-write('NoOneLeaves', ['NO ONE', 'LEAVES'], 911); write('HeIsBelow', ['HE IS', 'BELOW'], 921)
+write('NoOneLeaves', ['NO ONE', 'LEAVES'], 911); write('HeIsBelow', ['HE IS', 'BELOW'], 921); write('HeHearsYou', ['HE HEARS', 'YOU'], 941); write('PrayLouder', ['PRAY', 'LOUDER'], 951)
 # Tally: days counted by the guard
 a = np.zeros((N, N)); r = np.random.default_rng(931)
 for row in range(4):

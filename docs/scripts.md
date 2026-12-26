@@ -121,7 +121,7 @@ enters Play mode without reloading scripts.
 | Setting | Default | In scene | Meaning |
 |---|---|---|---|
 | Material | | WindGrass | Must use the `Graveyard/Wind Grass` shader |
-| Area | 70 x 70 | 72 x 136 | Metres covered, centred on the object |
+| Area | 70 x 70 | 104 x 162 | Metres covered, centred on the object |
 | Density | 5 | 9 | Clumps tried per square metre |
 | Height Range | 0.18 to 0.55 | 0.28 to 0.72 | Blade height in metres |
 | Draw Distance | 38 | | Metres, in the Game view only |
