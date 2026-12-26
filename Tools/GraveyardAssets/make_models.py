@@ -6,7 +6,7 @@ from mathutils import Vector as V, Matrix, noise
 from mathutils.geometry import tessellate_polygon
 OUT = sys.argv[sys.argv.index('--')+1]; TEX = OUT+'/Textures'
 TILE = dict(Stone=2, StoneBrick=2, RoofSlate=2, Wood=1.5, Iron=1, Bark=1, Grass=5, Gravel=1.5, Pavement=2, StainedGlass=1, Asphalt=4, CarPaintRed=2, CarPaintBlue=2, CarPaintGreen=2, CarPaintCream=2, CarGlass=1.5, Rubber=.5, Needles=1.2, Feather=.4, LinePaint=1.5, LampGlass=1, CarPaintCleanRed=2, CarPaintCleanBlue=2, CarPaintCleanSilver=2, CarPaintCleanBlack=2, CarGlassClean=1.5, Chrome=1, Cloth=1.2,
-            PetalDead=.2, PetalPale=.2, StemDead=.2, Plush=.4, ToyRed=.4, ToyBlue=.4, ToyYellow=.4, Porcelain=.4, Paper=.3, Leather=.3, BottleGlass=.4)  # metres per repeat
+            PetalDead=.2, PetalPale=.2, StemDead=.2, Plush=.4, ToyRed=.4, ToyBlue=.4, ToyYellow=.4, Porcelain=.4, Paper=.3, Leather=.3, BottleGlass=.4, ChurchBrick=4, Bone=.4, Embers=.6, Eyes=1)  # metres per repeat
 bpy.ops.wm.read_factory_settings(use_empty=True)
 MATS = {}
 for n in TILE:
@@ -235,7 +235,7 @@ def gate(y=0, open_=0): return [obj(G['Gate'], loc=(0, y, 0)), obj(G['Arch'], lo
 # ---------------------------------------------------------------- church (pivot: ground, centre of footprint)
 CH = (1.2, 1.2, 1.65)
 def church():
-    W, T, Y0, Y1, FL = 4., .4, -4., 8., .3; m = M(); BR = 'StoneBrick'
+    W, T, Y0, Y1, FL = 4., .4, -4., 8., .3; m = M(); BR = 'ChurchBrick'
     door = arch(1.6, FL, 2.3); wins = [-2.2, .4, 3.0, 5.6]; wy = lambda y: arch(.9, 1.7, 3.2, y)
     trim = lambda w, z0, zs, c=0, g=.13: arch(w+2*g, z0-g, zs, c)
     for sx in (-1, 1):                          # nave side walls
@@ -246,7 +246,8 @@ def church():
         for y in (-3.55, -.9, 1.7, 4.3, 7.55): # buttresses
             m.prism([(sx*(W-.05), 0), (sx*(W+.75), 0), (sx*(W+.75), 2.1), (sx*(W+.45), 2.5), (sx*(W+.45), 3.6), (sx*(W-.05), 4.2)], y-.27, y+.27, 'Y', BR)
     gable = [(-W, 0), (W, 0), (W, 5), (0, 8.6), (-W, 5)]; big = arch(1.9, 2.0, 4.1)
-    m.prism(gable, Y1-T, Y1, 'Y', BR, [big]); m.prism(trim(1.9, 2, 4.1), Y1-.12, Y1+.09, 'Y', 'Stone', [big]); m.prism(arch(1.92, 1.99, 4.1), Y1-.23, Y1-.18, 'Y', 'StainedGlass')
+    sw, sh = .65/CH[0], 2.75/CH[2]              # secret doorway in the back wall, 1.3 x 2.25 m, filled by Church_SecretDoor
+    m.prism(gable[:1]+[(-sw, 0), (-sw, sh), (sw, sh), (sw, 0)]+gable[1:], Y1-T, Y1, 'Y', BR, [big]); m.prism(trim(1.9, 2, 4.1), Y1-.12, Y1+.09, 'Y', 'Stone', [big]); m.prism(arch(1.92, 1.99, 4.1), Y1-.23, Y1-.18, 'Y', 'StainedGlass')
     m.box(-.05, .05, Y1-.28, Y1-.13, 1.99, 5.7, 'Stone')
     cut = [door[0]]+door[:1:-1]+[door[1]]       # doorway from floor level, traversed left->right over the arch
     def doorwall(hw, top): return [(-hw, 0), (-.8, 0)]+cut[1:-1]+[(.8, 0), (hw, 0)]+top
@@ -283,14 +284,17 @@ def church():
     # floors, plinth, steps
     m.box(-W+T, W-T, Y0+T, Y1-T, 0, FL, 'Pavement'); m.box(-.8, .8, Y0-T, Y0+T, 0, FL, 'Pavement'); m.box(-t+T, t-T, F+T, Y0-T, 0, FL, 'Pavement'); m.box(-.8, .8, F, F+T, 0, FL, 'Pavement')
     for sx in (-1, 1): m.box(*sorted((sx*(W-.02), sx*(W+.12))), Y0, Y1+.12, -.3, .4, 'Stone')
-    m.box(-W, W, Y1-.02, Y1+.12, -.3, .4, 'Stone'); m.box(-1.5, 1.5, F-.55, F, -.3, FL, 'Stone'); m.box(-1.8, 1.8, F-.95, F-.5, -.3, .15, 'Stone')
+    m.box(-sw, sw, Y1-T, Y1, 0, FL, 'Pavement')
+    for sx in (-1, 1): m.box(*sorted((sx*sw, sx*W)), Y1-.02, Y1+.12, -.3, .4, 'Stone')
+    m.box(-W, W, Y1-.02, Y1, -.3, .02, 'Stone'); m.box(-1.5, 1.5, F-.55, F, -.3, FL, 'Stone'); m.box(-1.8, 1.8, F-.95, F-.5, -.3, .15, 'Stone')
     body = m.mesh('Church_Body', sc=CH)
     d = M(); w = 1.56; p = [(x*.975+.8, z) for x, z in arch(1.6, FL+.02, 2.28)]; d.prism(p, -.05, .05, 'Y', 'Wood')   # door: pivot on hinge
     p0 = .02
     for z in (.75, 1.55, 2.3): d.box(p0, 1.35, -.07, .07, z, z+.09, 'Iron'); d.lathe([(.035, z-.05), (.035, z+.14)], 6, 'Iron', (.02, 0))
     for y in (-.09, .09): d.tube([(1.32+.09*cos(a), y, 1.32+.09*sin(a)) for a in [2*pi*i/8 for i in range(9)]], [.014]*9, 4, 'Iron'); d.box(1.26, 1.38, min(y, 0), max(y, 0), 1.38, 1.46, 'Iron')
+    q = M(); q.box(-sw+.008, sw-.008, Y1-T+.004, Y1-.12, FL+.004, sh-.006, BR); G['Secret'] = q.mesh('Church_SecretDoor', sc=CH)   # same origin as the church, so its bricks line up
     G['Church'] = body; G['Door'] = d.mesh('Church_Door', sc=CH); G['doorloc'] = (-.8*CH[0], (F+.2)*CH[1], 0); export('Church', churchobjs())
-def churchobjs(y=0, a=0): l = G['doorloc']; return [obj(G['Church'], loc=(0, y, 0)), obj(G['Door'], loc=(l[0], l[1]+y, 0), rz=a)]
+def churchobjs(y=0, a=0): l = G['doorloc']; return [obj(G['Church'], loc=(0, y, 0)), obj(G['Door'], loc=(l[0], l[1]+y, 0), rz=a), obj(G['Secret'], loc=(0, y, 0))]
 
 # ---------------------------------------------------------------- assembled graveyard
 def graveyard():
@@ -451,72 +455,65 @@ def run(a, b, h, doors=()):                     # wall outline from a to b, h hi
     for c, w, z in sorted(doors): p += [(c-w/2, 0), (c-w/2, z), (c+w/2, z), (c+w/2, 0)]
     return p+[(b, 0), (b, h), (a, h)]
 def rect(c, w, z0, z1): return [(c-w/2, z0), (c+w/2, z0), (c+w/2, z1), (c-w/2, z1)]
-def mortuary():                                 # the dead house: gabled front (door at x 0, facing -Y) + long wing to +X, 17.6 x 13 m
-    W, H, T, F, K, FL = 4.8, 5.2, .5, -9., 4., .24; m = M(); BR = 'StoneBrick'; door = arcdoor(1.2, 0, 3.0, .7)
-    E, WF, WH, WR, YM = 12.8, -8., 4.4, 2.9, -2.; CG, CW = 5.0, 4.0            # wing: end x, front y, wall height, roof rise, ridge y; ceiling heights
-    C0, C1, P = -3.6, -1.9, .25                                             # corridor between C0 and C1, partition thickness
+def drawers(m, X0, cw, cols, FL, open_):        # morgue cabinet, 3 high, backs onto y 3.5 and faces -Y; open_: (column, row)
+    X1 = X0+cw*cols; m.box(X0, X1, 2.62, 3.5, FL, FL+3.3, 'Iron')
+    for c in range(cols):
+        for q in range(3):
+            x = X0+c*cw; z = FL+.18+q*1.02
+            if (c, q) == open_:
+                m.box(x+.1, x+cw-.1, 2.6, 2.64, z+.06, z+.9, 'Rubber'); m.box(x+.2, x+cw-.2, .55, 2.64, z+.08, z+.14, 'Chrome')
+                for a in (x+.2, x+cw-.24): m.box(a, a+.04, .55, 2.64, z+.12, z+.24, 'Chrome')
+                m.box(x+.05, x+.1, 1.75, 2.6, z+.03, z+.93, 'Chrome'); continue
+            m.box(x+.06, x+cw-.06, 2.55, 2.64, z+.02, z+.94, 'Chrome'); m.box(x+cw/2-.18, x+cw/2+.18, 2.49, 2.52, z+.42, z+.47, 'Iron')
+            for a in (-.17, .15): m.box(x+cw/2+a, x+cw/2+a+.03, 2.5, 2.56, z+.42, z+.47, 'Iron')
+            m.box(x+.2, x+.5, 2.535, 2.56, z+.7, z+.84, 'Paper')
+def mortuary():                                 # the dead house, 9.6 x 29 m: gabled front (door at x 0, facing -Y), rooms run back along +Y
+    W, H, T, F, K, FL = 4.8, 5.2, .5, -9., 20., .24; m = M(); BR = 'StoneBrick'; door = arcdoor(1.2, 0, 3.0, .7)
+    CG, CW, P, R0 = 5.0, 4.0, .25, .95                                       # ceiling heights (big rooms, side rooms), partition thickness, half corridor
+    Y1, Y2, Y3, Y4 = -3.6, 1.6, 7.45, 14.0                                   # hall | office + chapel | autopsy + coffins | cold storage | crematorium
     B = lambda x0, x1, y0, y1, z0, z1, k, sw=False: m.box(*sorted((x0, x1)), *sorted((y0, y1)), z0, z1, k, sw)
-    # ---- gabled front block
+    turn = lambda x, y, a: Matrix.Translation((x, y, 0))@Matrix.Rotation(a, 4, 'Z')
+    # ---- shell
     gab = lambda mid: [(-W, 0)]+mid+[(W, 0), (W, H), (0, H+3.6), (-W, H)]; rnd = [(.55*cos(2*pi*i/10), H+1.35+.55*sin(2*pi*i/10)) for i in range(10)]
     m.prism(gab(door), F, F+T, 'Y', BR, [rnd]); m.prism(gab([]), K-T, K, 'Y', BR)
     m.prism([(x*1.32, H+1.35+(z-H-1.35)*1.32) for x, z in rnd], F-.1, F+.1, 'Y', 'Stone', [rnd])
     for q in (-.25, 0, .25): m.box(q-.025, q+.025, F+.2, F+.25, H+.8, H+1.9, 'Iron')
     D = door+[(x*1.3, max(z, 0) if z < 3 else 3+(z-3)*1.5) for x, z in door[::-1]]; m.prism(D, F-.14, F+.1, 'Y', 'Stone')
-    ys = (-7, -5, -2.75, -.2, 1.4); m.prism(run(F+T, K-T, H), -W, -W+T, 'X', BR, [rect(y, .8, 3.6, 4.4) for y in ys])
-    for y in ys:                                # high barred slits
-        for q in (-.2, 0, .2): B(-W+.2, -W+.24, y+q-.02, y+q+.02, 3.55, 4.45, 'Iron')
-        B(-W+.1, -W-.12, y-.55, y+.55, 3.45, 3.6, 'Stone')
-    but = lambda s, d: [(s, -.2), (s+d*.6, -.2), (s+d*.6, 2.6), (s+d*.25, 3.2), (s+d*.25, 4.0), (s, 4.3)]
-    for y in (F+.3, -6, -3.9, -1.5, K-.3): m.prism([(x, z) for x, z in but(-W+.05, -1)], y-.28, y+.28, 'Y', BR)
-    for sx in (-1, 1): B(sx*(W-.7), sx*(W+.18), F-.25, F+.4, -.2, H+.1, BR); B(sx*(W-.78), sx*(W+.26), F-.33, F+.48, H+.1, H+.35, 'Stone')
+    CY = -1.0; glass = arch(1.5, 1.3, 2.2, CY); slits = [(-7, 3.6), (-5, 3.6), (3.0, 2.9), (6.0, 2.9), (9.2, 3.7), (12.4, 3.7), (17, 3.6)]
+    for sx in (-1, 1):                          # side walls: high barred slits, plus the office window (-X) or the chapel's coloured glass (+X)
+        big = glass if sx > 0 else rect(CY, 1.3, 1.4, 2.8)
+        m.prism(run(F+T, K-T, H), *sorted((sx*W, sx*(W-T))), 'X', BR, [rect(y, .8, z, z+.7) for y, z in slits]+[big])
+        for y, z in slits:
+            for q in (-.2, 0, .2): B(sx*(W-.2), sx*(W-.24), y+q-.02, y+q+.02, z-.05, z+.75, 'Iron')
+            B(sx*(W-.1), sx*(W+.12), y-.55, y+.55, z-.15, z, 'Stone')
+        for y in (F+.3, -6, -3.7, 1.55, 4.5, 7.6, 10.8, 14.1, K-.3): m.prism([(sx*x, z) for x, z in ((W-.05, -.2), (W+.55, -.2), (W+.55, 2.6), (W+.2, 3.2), (W+.2, 4.0), (W-.05, 4.3))], y-.28, y+.28, 'Y', BR)
+        B(sx*(W-.7), sx*(W+.18), F-.25, F+.4, -.2, H+.1, BR); B(sx*(W-.78), sx*(W+.26), F-.33, F+.48, H+.1, H+.35, 'Stone')
+    m.prism(glass, W-.27, W-.2, 'X', 'StainedGlass'); m.prism(arch(1.86, 1.12, 2.2, CY), W-.1, W+.08, 'X', 'Stone', [glass])
+    for q in (-.25, .25): m.box(W-.3, W-.17, CY+q-.02, CY+q+.02, 1.3, 3.2, 'Iron')
+    for z in (1.8, 2.3): m.box(W-.3, W-.17, CY-.75, CY+.75, z-.02, z+.02, 'Iron')
+    for q in range(-2, 3): m.box(-W+.18, -W+.22, CY+q*.24-.02, CY+q*.24+.02, 1.35, 2.85, 'Iron')
+    m.box(-W-.12, -W+.12, CY-.8, CY+.8, 1.25, 1.4, 'Stone'); m.box(-W-.08, -W+.1, CY-.8, CY+.8, 2.8, 3.02, 'Stone')
     e = W+.5; k = 3.6/W; u = lambda x: H+3.6-k*x
     m.prism([(-e, u(e)), (0, H+3.6), (e, u(e)), (e, u(e)+.3), (0, H+4.0), (-e, u(e)+.3)], F-.15, K+.35, 'Y', 'RoofSlate'); m.box(-.12, .12, F-.2, K+.4, H+3.88, H+4.1, 'Stone')
-    m.box(2.4, 3.5, 1.9, 3.0, H+.6, 11.2, BR); m.box(2.28, 3.62, 1.78, 3.12, 11.2, 11.45, 'Stone'); m.box(2.65, 3.25, 2.15, 2.75, 11.4, 11.9, 'Iron')
     m.box(-1.5, 1.5, F-1.35, F, -.2, FL-.1, 'Stone'); m.box(-2.2, 2.2, F-.2, F+.05, 4.35, 5.0, 'Stone'); text(m, 'MORTUARY', .52, 0, F-.2, 4.5, .02)
-    # ---- wing
-    CX, OX, BX = 10.4, 6.5, (6.0, 7.8, 10.7)      # chapel and office window centres, back windows
-    glass = arch(1.5, 1.3, 2.2, CX); m.prism(run(W, E, WH), WF, WF+T, 'Y', BR, [rect(OX, 1.3, 1.4, 2.8), glass]); m.prism(run(W, E, WH), K-T, K, 'Y', BR, [rect(x, .8, 2.9, 3.6) for x in BX])
-    m.prism([(WF+T, 0), (K-T, 0), (K-T, WH+T*WR/6), (YM, WH+WR), (WF+T, WH+T*WR/6)], E-T, E, 'X', BR, [rect(-2.75, .8, 1.5, 2.9)])
-    m.prism(glass, WF+.2, WF+.27, 'Y', 'StainedGlass'); rim = arch(1.86, 1.12, 2.2, CX); m.prism(rim, WF-.08, WF+.1, 'Y', 'Stone', [glass])
-    for q in (-.25, .25): m.box(CX+q-.02, CX+q+.02, WF+.17, WF+.3, 1.3, 3.2, 'Iron')
-    for z in (1.8, 2.3): m.box(CX-.75, CX+.75, WF+.17, WF+.3, z-.02, z+.02, 'Iron')
-    for q in range(-2, 3): m.box(OX+q*.24-.02, OX+q*.24+.02, WF+.18, WF+.22, 1.35, 2.85, 'Iron')
-    m.box(OX-.8, OX+.8, WF-.12, WF+.12, 1.25, 1.4, 'Stone'); m.box(OX-.8, OX+.8, WF-.08, WF+.1, 2.8, 3.02, 'Stone')
-    for x in BX:
-        for q in (-.2, 0, .2): m.box(x+q-.02, x+q+.02, K-.24, K-.2, 2.85, 3.65, 'Iron')
-        m.box(x-.55, x+.55, K-.1, K+.12, 2.75, 2.9, 'Stone')
-    for q in (-.2, 0, .2): m.box(E-.24, E-.2, -2.75+q-.02, -2.75+q+.02, 1.45, 2.95, 'Iron')
-    m.box(E-.1, E+.12, -3.3, -2.2, 1.35, 1.5, 'Stone')
-    low = lambda s, d: [(s, -.2), (s+d*.42, -.2), (s+d*.42, 2.2), (s+d*.18, 2.7), (s+d*.18, 3.3), (s, 3.6)]
-    for x in (8.42, E-.3): m.prism(low(WF+.05, -1), x-.25, x+.25, 'X', BR)
-    for y in (WF+.3, -4.6, -.6, K-.3): m.prism(low(E-.05, 1), y-.25, y+.25, 'Y', BR)
-    s = WR/6; zr = WH+WR                          # two slate slopes, cut along the valley where they meet the main roof
-    yv = (zr-u(W))/s
-    for sg, ov in ((-1, 6.4), (1, 6.06)):         # short eave at the back: the fence is right behind it
-        q = [(W-.02, ov), (E+.4, ov), (E+.4, 0), ((H+3.6-zr)/k-.1, 0), (W-.12, yv)]; n = len(q)
-        vs = [(x, YM+sg*d, zr-s*d+o) for o in (0, .28) for x, d in q]; m.add(vs, [list(range(n)), [n+i for i in reversed(range(n))]]+[[i, (i+1) % n, (i+1) % n+n, i+n] for i in range(n)], 'RoofSlate')
-    m.box(2.2, E+.45, YM-.12, YM+.12, zr+.2, zr+.42, 'Stone')
     # ---- floors, ceilings, inner walls
-    m.box(-W+T, W-T, F+T, K-T, 0, FL, 'Pavement'); m.box(-1.2, 1.2, F, F+T, 0, FL, 'Pavement'); m.box(W-T, W, C0+.1, C1-.1, 0, FL, 'Pavement'); m.box(W, E-T, WF+T, K-T, 0, FL, 'Pavement')
-    m.box(-W+T, W-T, F+T, K-T, CG, CG+.1, 'Wood'); m.box(W, E-T, WF+T, K-T, CW, CW+.1, 'Wood')
-    for y in (-7.3, -5.4, -.6, 1.4): m.box(-W+T, W-T, y-.12, y+.12, CG-.25, CG+.02, 'Wood', True)
-    for x in (6.2, 7.9, 9.7, 11.2): m.box(x-.09, x+.09, WF+T, K-T, CW-.18, CW+.02, 'Wood', True)
+    m.box(-W+T, W-T, F+T, K-T, 0, FL, 'Pavement'); m.box(-1.2, 1.2, F, F+T, 0, FL, 'Pavement')
+    m.box(-W+T, W-T, F+T, Y1, CG, CG+.1, 'Wood'); m.box(-W+T, W-T, Y1, Y3, CW, CW+.1, 'Wood'); m.box(-W+T, W-T, Y3, K-T, CG, CG+.1, 'Wood')
+    for y in (-7.3, -5.4, 8.9, 10.9, 12.7, 15.6): m.box(-W+T, W-T, y-.12, y+.12, CG-.25, CG+.02, 'Wood', True)
+    for y in (-2.6, .6, 2.6, 4.6, 6.6): m.box(-W+T, W-T, y-.09, y+.09, CW-.18, CW+.02, 'Wood', True)
     def frame(ax, c, w, h, a, b):               # timber door frame, open doorway
-        def P(u0, u1, z0, z1): m.box(*((u0, u1, a-.04, b+.04) if ax == 'Y' else (a-.04, b+.04, u0, u1)), z0, z1, 'Wood')
-        P(c-w/2-.05, c-w/2+.06, FL, h+.05); P(c+w/2-.06, c+w/2+.05, FL, h+.05); P(c-w/2-.05, c+w/2+.05, h-.05, h+.1)
-    def inner(a, b, h, y0, y1, ds):
-        m.prism(run(a, b, h, ds), y0, y1, 'Y', BR)
-        for c, w, z in ds: frame('Y', c, w, z, y0, y1)
-    AX, KX = 6.9, 10.7
-    inner(-W+T, W-T, CG, C0-P, C0, [(0, 1.9, 3.0)]); inner(-W+T, W-T, CG, C1, C1+P, [(0, 1.7, 2.9)])
-    inner(W, E-T, CW, C0-P, C0, [(OX, 1.35, 2.7), (CX, 1.35, 2.7)]); inner(W, E-T, CW, C1, C1+P, [(AX, 1.45, 2.7), (KX, 1.45, 2.7)])
-    m.prism(run(F+T, K-T, H, [(-2.75, 1.5, 2.9)]), W-T, W, 'X', BR); frame('X', -2.75, 1.5, 2.9, W-T, W)
-    O1, A1 = 8.3, 8.9; m.box(O1, O1+P, WF+T, C0-P, 0, CW, BR); m.box(A1, A1+P, C1+P, K-T, 0, CW, BR)
+        def Q(u0, u1, z0, z1): m.box(*((u0, u1, a-.04, b+.04) if ax == 'Y' else (a-.04, b+.04, u0, u1)), z0, z1, 'Wood')
+        Q(c-w/2-.05, c-w/2+.06, FL, h+.05); Q(c+w/2-.06, c+w/2+.05, FL, h+.05); Q(c-w/2-.05, c+w/2+.05, h-.05, h+.1)
+    for y, w, h in ((Y1, 1.7, 3.0), (Y3+P, 1.7, 2.9), (Y4+P, 1.9, 3.0)): m.prism(run(-W+T, W-T, CG, [(0, w, h)]), y-P, y, 'Y', BR); frame('Y', 0, w, h, y-P, y)
+    for sx in (-1, 1):
+        a, b = sorted((sx*R0, sx*(R0+P))); ds = [(CY, 1.35, 2.7), (2.9, 1.45, 2.7)]; m.prism(run(Y1, Y3, CW, ds), a, b, 'X', BR)
+        for c, w, h in ds: frame('X', c, w, h, a, b)
+        B(sx*(R0+P), sx*(W-T), Y2, Y2+P, 0, CW, BR)
     bulbs = []
     def pend(n, x, y, zc, z, r=.34):            # the bulb is its own object so its glow can flicker with that room's light
         m.tube([(x, y, zc), (x, y, z+.2)], [.012, .012], 4, 'Iron'); m.lathe([(.05, z+.25), (r, z+.02), (r-.02, z), (.04, z+.2)], 10, 'Iron', (x, y))
         g = M(); g.lathe([(.03, .1), (.09, 0), (.07, -.1), (.01, -.13)], 7, 'LampGlass'); bulbs.append(obj(g.mesh('Mortuary_Bulb_'+n), loc=(x, y, z+.08)))
-    pend('Hall', 0, -6.2, CG, 3.8); pend('Cold', 0, .4, CG, 3.7); pend('Corridor', 8.7, -2.75, CW, 3.2, .26); pend('Autopsy', AX, 1.0, CW, 2.75, .5); pend('Office', OX, -5.3, CW, 3.0); pend('Coffins', KX, .9, CW, 3.0)
+    pend('Hall', 0, -6.2, CG, 3.8); pend('Cold', 0, 10.8, CG, 3.7); pend('Corridor', 0, 2.0, CW, 3.2, .26); pend('Autopsy', -2.6, 3.9, CW, 2.75, .5); pend('Office', -2.7, CY, CW, 3.0); pend('Coffins', 2.6, 4.3, CW, 3.0)
     # ---- entrance hall
     m.box(-.85, .85, -8.2, -4.1, FL, FL+.015, 'Cloth')
     m.box(2.0, 2.65, -6.9, -4.7, FL, 1.2, 'Wood', True); m.box(1.92, 2.75, -7.0, -4.6, 1.2, 1.27, 'Wood'); m.box(2.12, 2.5, -6.1, -5.6, 1.27, 1.33, 'Leather'); m.box(2.14, 2.48, -6.08, -5.62, 1.325, 1.338, 'Paper'); m.lathe([(.07, 1.27), (.06, 1.31), (.015, 1.34), (.01, 1.36)], 8, 'Chrome', (2.2, -5.1))
@@ -528,74 +525,89 @@ def mortuary():                                 # the dead house: gabled front (
         m.box(*{'-x': (x0, x0+.05, y0, y1), '+y': (x0, x1, y1-.05, y1)}[back], FL+.48, FL+.98, 'Wood')
     bench(-4.22, -3.75, -7.9, -5.7, '-x')
     m.box(-4.25, -3.75, -4.5, -3.9, FL, 2.5, 'Wood', True); m.box(-3.76, -3.72, -4.42, -3.98, 1.85, 2.35, 'Porcelain'); m.box(-3.73, -3.71, -4.21, -4.19, 2.1, 2.3, 'Iron'); m.box(-3.73, -3.71, -4.2, -4.05, 2.09, 2.11, 'Iron'); m.box(-4.3, -3.7, -4.55, -3.87, 2.5, 2.6, 'Wood')
-    m.box(-3.2, -1.7, C0-P-.05, C0-P, 1.5, 2.5, 'Wood', True)
-    for i, (x, z) in enumerate(((-3.1, 1.95), (-2.7, 1.65), (-2.65, 2.08), (-2.2, 1.8), (-2.05, 2.12))): m.box(x, x+.28, C0-P-.06-.002*i, C0-P-.05, z, z+.34, 'Paper')
-    # ---- cold storage: 5 x 3 drawers along the back wall, one left open
-    X0, cw = -4.2, 1.68; m.box(X0, 4.2, 2.62, K-T, FL, FL+3.3, 'Iron')
-    for c in range(5):
-        for q in range(3):
-            x = X0+c*cw; z = FL+.18+q*1.02
-            if (c, q) == (1, 1):
-                m.box(x+.1, x+cw-.1, 2.6, 2.64, z+.06, z+.9, 'Rubber'); m.box(x+.2, x+cw-.2, .55, 2.64, z+.08, z+.14, 'Chrome')
-                for a in (x+.2, x+cw-.24): m.box(a, a+.04, .55, 2.64, z+.12, z+.24, 'Chrome')
-                m.box(x+.05, x+.1, 1.75, 2.6, z+.03, z+.93, 'Chrome'); continue
-            m.box(x+.06, x+cw-.06, 2.55, 2.64, z+.02, z+.94, 'Chrome'); m.box(x+cw/2-.18, x+cw/2+.18, 2.49, 2.52, z+.42, z+.47, 'Iron')
-            for a in (-.17, .15): m.box(x+cw/2+a, x+cw/2+a+.03, 2.5, 2.56, z+.42, z+.47, 'Iron')
-            m.box(x+.2, x+.5, 2.535, 2.56, z+.7, z+.84, 'Paper')
-    for i in range(7): m.box(-.3+i*.09, -.26+i*.09, .1, .7, FL, FL+.012, 'Iron')                             # floor drain
-    # ---- gurney left in the corridor
-    m.box(8.0, 9.8, C1-.68, C1-.06, .92, .98, 'Chrome'); m.box(8.05, 9.75, C1-.64, C1-.1, .98, 1.06, 'Cloth'); m.box(8.1, 9.7, C1-.6, C1-.14, .5, .53, 'Chrome')
-    for x in (8.08, 9.68):
-        for y in (C1-.64, C1-.14): m.box(x, x+.04, y, y+.04, FL+.1, .92, 'Chrome'); m.box(x-.03, x+.07, y+.005, y+.035, FL, FL+.1, 'Rubber')
-    # ---- autopsy room: tiled walls, drain table, sink counter, instruments
-    for a in ((W, W+.03, C1+P, K-T), (A1-.03, A1, C1+P, K-T), (W, A1, K-T-.03, K-T), (W, AX-.79, C1+P, C1+P+.03), (AX+.79, A1, C1+P, C1+P+.03)): m.box(*a, FL, 1.75, 'Porcelain')
-    m.box(AX-.2, AX+.2, .5, 1.5, FL, .84, 'Porcelain'); m.box(AX-.45, AX+.45, -.1, 2.1, .84, .92, 'Chrome')
-    for a in ((AX-.45, AX-.4, -.1, 2.1), (AX+.4, AX+.45, -.1, 2.1), (AX-.45, AX+.45, -.1, -.05), (AX-.45, AX+.45, 2.05, 2.1)): m.box(*a, .9, .98, 'Chrome')
-    m.box(W+.05, 8.3, 2.92, K-T-.03, FL, 1.08, 'Wood'); m.box(W+.03, 8.35, 2.86, K-T-.03, 1.08, 1.14, 'Chrome'); m.box(5.3, 6.1, 2.95, 3.38, 1.135, 1.15, 'Rubber'); m.tube([(5.7, 3.42, 1.14), (5.7, 3.42, 1.5), (5.7, 3.3, 1.56), (5.7, 3.18, 1.48)], [.02]*4, 6, 'Chrome')
-    m.box(6.4, 8.3, 3.22, K-T-.03, 1.9, 1.95, 'Wood')
-    for i in range(7): x = 6.55+i*.26; r = (.07, .09, .06, .08)[i % 4]; h = (.24, .2, .3)[i % 3]; m.lathe([(r, 1.95), (r, 1.95+h*.75), (r*.5, 1.95+h*.85), (r*.5, 1.95+h)], 8, 'BottleGlass', (x, 3.34)); m.lathe([(r*.55, 1.95+h), (r*.5, 1.98+h)], 8, 'Leather', (x, 3.34))
+    m.box(-3.2, -1.7, Y1-P-.05, Y1-P, 1.5, 2.5, 'Wood', True)
+    for i, (x, z) in enumerate(((-3.1, 1.95), (-2.7, 1.65), (-2.65, 2.08), (-2.2, 1.8), (-2.05, 2.12))): m.box(x, x+.28, Y1-P-.06-.002*i, Y1-P-.05, z, z+.34, 'Paper')
+    # ---- office and records (-X side): each group is drawn facing its wall, then turned into place
+    m.xf = turn(3.2, 5.5, -pi/2)                # desk under the window
+    m.box(5.6, 7.4, -6.55, -5.85, .96, 1.03, 'Wood'); m.box(5.65, 6.15, -6.5, -5.9, FL, .96, 'Wood', True); m.box(6.85, 7.35, -6.5, -5.9, FL, .96, 'Wood', True)
+    m.box(6.25, 6.7, -6.4, -6.08, 1.03, 1.045, 'Paper'); m.box(6.85, 7.15, -6.4, -6.0, 1.03, 1.09, 'Leather'); m.box(6.87, 7.16, -6.38, -6.02, 1.09, 1.14, 'ToyBlue'); m.lathe([(.05, 1.03), (.05, 1.1), (.02, 1.12)], 7, 'BottleGlass', (6.0, -6.2))
+    m.xf = m.xf@Matrix.Translation((6.6, -6.95, FL))@Matrix.Rotation(pi-.25, 4, 'Z'); m.box(-.23, .23, -.23, .23, .46, .51, 'Wood'); m.box(-.2, .2, .165, .2, .72, 1.0, 'Wood', True)
+    for x in (-.2, .16):
+        for y in (-.2, .16): m.box(x, x+.045, y, y+.045, 0, .46 if y < 0 else 1.05, 'Wood')
+    m.xf = turn(3.2, 4.7, -pi/2)
+    for i in range(3):                          # filing cabinets, one drawer hanging open
+        y = -6.6+i*.72; m.box(7.7, 8.3, y, y+.68, FL, 1.75, 'Iron')
+        for q in range(3): d = .32 if (i, q) == (1, 2) else 0; z = FL+.06+q*.48; m.box(7.67-d, 7.75, y+.04, y+.64, z, z+.43, 'Chrome'); m.box(7.64-d, 7.68-d, y+.24, y+.44, z+.2, z+.24, 'Iron')
+        if i == 1: m.box(7.4, 7.7, y+.1, y+.58, FL+1.2, FL+1.52, 'Paper')
+    m.xf = turn(3.2, 6.4, -pi/2); R = random.Random(11); m.box(4.8, 4.86, -7.1, -4.45, FL, 2.5, 'Wood')
+    for y in (-7.1, -5.78, -4.51): m.box(4.8, 5.18, y, y+.06, FL, 2.5, 'Wood')
+    for q in range(5):
+        z = FL+.06+q*.53; m.box(4.8, 5.18, -7.1, -4.45, z, z+.05, 'Wood', True)
+        if q == 4: continue
+        for y0 in (-7.02, -5.7):
+            y = y0
+            while y < y0+1.06:
+                w = R.uniform(.04, .1)
+                if R.random() > .14: m.box(4.88, 4.8+R.uniform(.27, .34), y, y+w-.006, z+.05, z+R.uniform(.3, .43), R.choice(('Leather', 'Leather', 'ToyRed', 'ToyBlue', 'Paper', 'PetalDead')))
+                y += w
+    # ---- viewing chapel (+X side): bier under the coloured window (coffin is a separate model), pews, candles
+    m.xf = turn(-3.2, CY, pi/2)
+    m.box(-1.0, 1.0, -6.85, -6.25, FL, .8, 'Wood', True); m.box(-1.15, 1.15, -6.98, -6.12, .8, .88, 'Wood'); m.box(-1.18, 1.18, -7.0, -6.1, .5, .82, 'Cloth')
+    for x0, x1 in ((-1.75, -.6), (.6, 1.8)):
+        for y in (-5.35, -4.5): bench(x0, x1, y-.4, y, '+y')
+    for x in (-1.45, 1.48):
+        m.lathe([(.16, FL), (.14, FL+.05), (.025, FL+.1), (.025, 1.45), (.1, 1.5), (.1, 1.53)], 8, 'Iron', (x, -6.7)); m.lathe([(.035, 1.53), (.032, 1.78), (.005, 1.8)], 7, 'Porcelain', (x, -6.7))
+    m.xf = Matrix(); m.box(2.45, 2.57, Y2-.06, Y2, 1.55, 2.95, 'Wood'); m.box(2.15, 2.87, Y2-.06, Y2, 1.95, 2.07, 'Wood')      # cross hung upside down
+    # ---- autopsy room (-X side): tiled walls, drain table, sink counter, instruments
+    x0, x1, y0, y1 = -W+T, -R0-P, Y2+P, Y3
+    for a in ((x0, x0+.03, y0, y1), (x1-.03, x1, y0, 2.12), (x1-.03, x1, 3.68, y1), (x0, x1, y1-.03, y1), (x0, x1, y0, y0+.03)): m.box(*a, FL, 1.75, 'Porcelain')
+    AX = -2.6; m.box(AX-.2, AX+.2, 3.4, 4.4, FL, .84, 'Porcelain'); m.box(AX-.45, AX+.45, 2.8, 5.0, .84, .92, 'Chrome')
+    for a in ((AX-.45, AX-.4, 2.8, 5.0), (AX+.4, AX+.45, 2.8, 5.0), (AX-.45, AX+.45, 2.8, 2.85), (AX-.45, AX+.45, 4.95, 5.0)): m.box(*a, .9, .98, 'Chrome')
+    m.xf = Matrix.Translation((-9.1, Y3-3.5, 0))
+    m.box(4.85, 7.8, 2.92, 3.47, FL, 1.08, 'Wood'); m.box(4.83, 7.85, 2.86, 3.47, 1.08, 1.14, 'Chrome'); m.box(5.3, 6.1, 2.95, 3.38, 1.135, 1.15, 'Rubber'); m.tube([(5.7, 3.42, 1.14), (5.7, 3.42, 1.5), (5.7, 3.3, 1.56), (5.7, 3.18, 1.48)], [.02]*4, 6, 'Chrome')
+    m.box(6.2, 7.8, 3.22, 3.47, 1.9, 1.95, 'Wood')
+    for i in range(6): x = 6.33+i*.26; r = (.07, .09, .06, .08)[i % 4]; h = (.24, .2, .3)[i % 3]; m.lathe([(r, 1.95), (r, 1.95+h*.75), (r*.5, 1.95+h*.85), (r*.5, 1.95+h)], 8, 'BottleGlass', (x, 3.34)); m.lathe([(r*.55, 1.95+h), (r*.5, 1.98+h)], 8, 'Leather', (x, 3.34))
+    m.xf = Matrix.Translation((-9.75, 4.4, 0))
     m.box(8.0, 8.5, .3, 1.1, 1.0, 1.03, 'Chrome'); m.box(8.02, 8.48, .32, 1.08, .55, .57, 'Chrome'); m.box(8.04, 8.44, .36, 1.04, 1.03, 1.036, 'Cloth')
     for x in (8.0, 8.47):
         for y in (.3, 1.07): m.box(x, x+.03, y, y+.03, FL, 1.03, 'Chrome')
     for i in range(6): m.box(8.1, 8.3+.03*(i % 3), .42+i*.1, .435+i*.1, 1.036, 1.048, 'Iron' if i % 2 else 'Chrome')
-    # ---- coffin store: racks on the end wall (coffins are separate models), workbench, planks
+    # ---- coffin store (+X side): rack on the outer wall (coffins are separate models), workbench, planks
+    m.xf = Matrix.Translation((-8, Y3-3.5, 0))
     for y in (.85, 3.35):
         for x in (11.32, 12.2): m.box(x, x+.09, y, y+.09, FL, 2.65, 'Wood')
     for z in (1.0, 1.85): m.box(11.32, 12.29, .85, 3.44, z, z+.07, 'Wood', True)
-    m.box(9.2, 9.85, .1, 2.6, 1.02, 1.1, 'Wood', True); m.box(9.25, 9.8, .2, 2.5, .5, .54, 'Wood', True)
+    m.box(9.2, 9.85, .4, 2.6, 1.02, 1.1, 'Wood', True); m.box(9.25, 9.8, .5, 2.5, .5, .54, 'Wood', True)
     for x in (9.22, 9.75):
-        for y in (.15, 2.47): m.box(x, x+.08, y, y+.08, FL, 1.02, 'Wood')
-    m.box(9.4, 9.5, .5, .95, 1.1, 1.13, 'Chrome'); m.box(9.38, 9.52, .38, .52, 1.1, 1.15, 'Wood'); m.box(9.45, 9.49, 1.4, 1.75, 1.1, 1.14, 'Wood'); m.box(9.38, 9.56, 1.72, 1.8, 1.1, 1.17, 'Iron')
-    for i in range(4): m.prism([(3.42-.5+i*.02, FL), (3.46-.5+i*.02, FL), (3.49, 2.5-.12*i), (3.45, 2.5-.12*i)], 9.95+i*.2, 10.12+i*.2, 'X', 'Wood', swap=True)
-    # ---- office and records
-    m.box(OX-.9, OX+.9, -6.55, -5.85, .96, 1.03, 'Wood'); m.box(OX-.85, OX-.35, -6.5, -5.9, FL, .96, 'Wood', True); m.box(OX+.35, OX+.85, -6.5, -5.9, FL, .96, 'Wood', True)
-    m.box(OX-.25, OX+.2, -6.4, -6.08, 1.03, 1.045, 'Paper'); m.box(OX+.35, OX+.65, -6.4, -6.0, 1.03, 1.09, 'Leather'); m.box(OX+.37, OX+.66, -6.38, -6.02, 1.09, 1.14, 'ToyBlue'); m.lathe([(.05, 1.03), (.05, 1.1), (.02, 1.12)], 7, 'BottleGlass', (OX-.5, -6.2))
-    m.xf = Matrix.Translation((OX+.1, -6.95, FL))@Matrix.Rotation(pi-.25, 4, 'Z'); m.box(-.23, .23, -.23, .23, .46, .51, 'Wood'); m.box(-.2, .2, .165, .2, .72, 1.0, 'Wood', True)
-    for x in (-.2, .16):
-        for y in (-.2, .16): m.box(x, x+.045, y, y+.045, 0, .46 if y < 0 else 1.05, 'Wood')
-    m.xf = Matrix()
-    for i in range(3):                          # filing cabinets, one drawer hanging open
-        y = -6.6+i*.72; m.box(O1-.6, O1, y, y+.68, FL, 1.75, 'Iron')
-        for q in range(3): d = .32 if (i, q) == (1, 2) else 0; z = FL+.06+q*.48; m.box(O1-.63-d, O1-.55, y+.04, y+.64, z, z+.43, 'Chrome'); m.box(O1-.66-d, O1-.62-d, y+.24, y+.44, z+.2, z+.24, 'Iron')
-        if i == 1: m.box(O1-.9, O1-.6, y+.1, y+.58, FL+1.2, FL+1.52, 'Paper')
-    R = random.Random(11); m.box(W, W+.06, -7.1, -4.3, FL, 2.5, 'Wood')
-    for y in (-7.1, -5.72, -4.36): m.box(W, W+.38, y, y+.06, FL, 2.5, 'Wood')
-    for q in range(5):
-        z = FL+.06+q*.53; m.box(W, W+.38, -7.1, -4.3, z, z+.05, 'Wood', True)
-        if q == 4: continue
-        for y0 in (-7.02, -5.64):
-            y = y0
-            while y < y0+1.12:
-                w = R.uniform(.04, .1)
-                if R.random() > .14: m.box(W+.08, W+R.uniform(.27, .34), y, y+w-.006, z+.05, z+R.uniform(.3, .43), R.choice(('Leather', 'Leather', 'ToyRed', 'ToyBlue', 'Paper', 'PetalDead')))
-                y += w
-    # ---- viewing chapel: bier under the coloured window (coffin is a separate model), pews, candles
-    m.box(CX-1.0, CX+1.0, -6.85, -6.25, FL, .8, 'Wood', True); m.box(CX-1.15, CX+1.15, -6.98, -6.12, .8, .88, 'Wood'); m.box(CX-1.18, CX+1.18, -7.0, -6.1, .5, .82, 'Cloth')
-    for x0, x1 in ((8.65, 9.8), (11.0, 12.2)):
-        for y in (-5.35, -4.45): bench(x0, x1, y-.4, y, '+y')
-    for x in (8.95, 11.88):
-        m.lathe([(.16, FL), (.14, FL+.05), (.025, FL+.1), (.025, 1.45), (.1, 1.5), (.1, 1.53)], 8, 'Iron', (x, -6.7)); m.lathe([(.035, 1.53), (.032, 1.78), (.005, 1.8)], 7, 'Porcelain', (x, -6.7))
-    m.box(E-T-.06, E-T, -5.95, -5.83, 1.7, 3.1, 'Wood'); m.box(E-T-.06, E-T, -6.25, -5.53, 2.58, 2.7, 'Wood')
+        for y in (.45, 2.47): m.box(x, x+.08, y, y+.08, FL, 1.02, 'Wood')
+    m.box(9.4, 9.5, .6, 1.05, 1.1, 1.13, 'Chrome'); m.box(9.38, 9.52, .48, .62, 1.1, 1.15, 'Wood'); m.box(9.45, 9.49, 1.4, 1.75, 1.1, 1.14, 'Wood'); m.box(9.38, 9.56, 1.72, 1.8, 1.1, 1.17, 'Iron')
+    for i in range(4): m.prism([(2.92+i*.02, FL), (2.96+i*.02, FL), (3.49, 2.5-.12*i), (3.45, 2.5-.12*i)], 9.95+i*.2, 10.12+i*.2, 'X', 'Wood', swap=True)
+    # ---- gurney left in the corridor
+    m.xf = turn(2.85, 14.4, -pi/2); C1 = -1.9
+    m.box(8.0, 9.8, C1-.68, C1-.06, .92, .98, 'Chrome'); m.box(8.05, 9.75, C1-.64, C1-.1, .98, 1.06, 'Cloth'); m.box(8.1, 9.7, C1-.6, C1-.14, .5, .53, 'Chrome')
+    for x in (8.08, 9.68):
+        for y in (C1-.64, C1-.14): m.box(x, x+.04, y, y+.04, FL+.1, .92, 'Chrome'); m.box(x-.03, x+.07, y+.005, y+.035, FL, FL+.1, 'Rubber')
+    # ---- cold storage: 5 x 3 drawers along the +X wall, one left open
+    m.xf = turn(W-T-3.5, 10.85, -pi/2); drawers(m, -3.05, 1.22, 5, FL, (1, 1)); m.xf = Matrix()
+    for i in range(7): m.box(-.3+i*.09, -.26+i*.09, 10.5, 11.1, FL, FL+.012, 'Iron')                         # floor drain
+    # ---- crematorium: brick furnace under the chimney, loading tray, urns, ash, chute of bones
+    f0, f1 = 17.7, K-T; mouth = arcdoor(.55, 1.0, 1.65, .4)
+    m.prism([(-1.5, FL), (1.5, FL), (1.5, 2.7), (-1.5, 2.7)], f0, f0+.3, 'Y', BR, [mouth]); B(-1.5, -.7, f0+.3, f1, FL, 2.7, BR); B(.7, 1.5, f0+.3, f1, FL, 2.7, BR); B(-.7, .7, f0+.3, f1, FL, .95, BR); B(-.7, .7, f0+.3, f1, 2.1, 2.7, BR)
+    m.prism([(x*1.22, 1+(z-1)*1.13) for x, z in mouth], f0-.05, f0+.02, 'Y', 'Iron', [mouth]); B(-1.6, 1.6, f0-.08, f1, 2.7, 2.82, 'Stone'); B(-.6, .6, 18.1, 19.3, 2.8, 12.4, BR); B(-.72, .72, 17.98, 19.42, 12.4, 12.65, 'Stone'); B(-.35, .35, 18.35, 19.05, 12.6, 13.1, 'Iron')
+    m.xf = turn(-.62, f0-.06, -2.1); m.box(0, 1.1, -.04, .04, 1.0, 2.05, 'Iron'); m.box(.1, 1.0, -.07, .07, 1.2, 1.28, 'Chrome'); m.box(.1, 1.0, -.07, .07, 1.75, 1.83, 'Chrome'); m.xf = Matrix()
+    for x in (-.3, .27): m.box(x, x+.05, f0-1.9, f0+.7, .98, 1.03, 'Chrome')
+    m.box(-.33, .33, f0-1.9, f0+.6, 1.03, 1.06, 'Chrome')
+    for x in (-.28, .24): m.box(x, x+.04, f0-1.8, f0-1.76, FL, .98, 'Chrome'); m.box(x, x+.04, f0-.3, f0-.26, FL, .98, 'Chrome')
+    m.lathe([(.75, FL-.02), (.55, FL+.12), (.25, FL+.26), (.02, FL+.32)], 11, 'Gravel', (2.6, 18.7)); R = random.Random(9)
+    for i in range(9): a, q = R.uniform(0, 6.28), R.uniform(.15, .6); skull(m, 2.6+q*cos(a), 18.7+q*sin(a)*.8, FL+.3-q*.38, .85, R.uniform(0, 6.28), R.uniform(-.5, .4))
+    for z in (1.0, 1.55, 2.1):                  # shelves of urns
+        B(-W+T, -W+T+.34, 14.7, 17.3, z, z+.05, 'Wood', True)
+        for i in range(6):
+            if R.random() > .16: r = R.uniform(.075, .1); m.lathe([(r*.6, z+.05), (r, z+.17), (r*.95, z+.24), (r*.45, z+.29), (r*.55, z+.31), (.01, z+.36)], 8, R.choice(('Porcelain', 'Iron', 'Leather')), (-W+T+.18, 14.95+i*.42))
+    for x in (3.2, 3.9): m.tube([(x, 14.45, 1.75), (x+.05, 14.4, FL)], [.018, .018], 5, 'Wood'); m.box(x-.12, x+.14, 14.36, 14.42, FL, FL+.34, 'Iron')
+    g = M(); R = random.Random(3)
+    for i in range(16): x, y, r = R.uniform(-.55, .55), R.uniform(f0+.35, f1-.2), R.uniform(.09, .2); g.lathe([(r, .93), (r*.8, .95+r*.5), (.01, .95+r*.8)], 5, 'Embers', (x, y), R.random())
+    bulbs.append(obj(g.mesh('Mortuary_Embers')))
     body = m.mesh('Mortuary_Body')
     def leaf(sg):
         m = M(); w = 1.17; P = [(0, FL+.02), (0, 2.98)]+[(1.2-1.2*cos(pi*i/6), 2.98+.7*sin(pi*i/6)) for i in range(1, 4)]+[(w, 3.67), (w, FL+.02)]
@@ -746,8 +758,142 @@ def keepsakes():
 
 SC = (1.15, 1.15, 1.4); stones(); SC = (1, 1, 1)
 for n, o, s in (('Straight', 'NS', 1), ('Corner', 'SE', 2), ('TJunction', 'NES', 3), ('Crossing', 'NESW', 4), ('End', 'S', 6)): pave(n, o, s)
+# ---------------------------------------------------------------- demonic church: nave furniture, hidden crypt
+def skull(m, x, y, z, s=1, rz=0, tilt=0):       # human skull about 0.2 m, faces -Y, rests on z
+    o = m.xf; m.xf = o@Matrix.Translation((x, y, z))@Matrix.Rotation(rz, 4, 'Z')@Matrix.Rotation(tilt, 4, 'X')@Matrix.Scale(s, 4)
+    m.rings([[(w*cos(2*pi*i/8), c+d*sin(2*pi*i/8), h) for i in range(8)] for w, d, c, h in ((.035, .04, -.05, .0), (.055, .075, -.02, .035), (.07, .095, .0, .09), (.075, .1, .005, .13), (.055, .075, .01, .175), (.008, .01, .01, .195))], 'Bone')
+    m.box(-.04, .04, -.105, -.03, -.005, .035, 'Bone')
+    for sx in (-1, 1): m.box(*sorted((sx*.012, sx*.05)), -.103, -.06, .075, .112, 'Rubber')
+    m.box(-.01, .01, -.106, -.06, .048, .066, 'Rubber')
+    for i in range(5): m.box(-.032+i*.0135, -.0305+i*.0135, -.1065, -.1, -.002, .026, 'Rubber')
+    m.xf = o
+def candle(m, x, y, z, h=.16, r=.03):           # flame uses LampGlass, linked to the glowing material in Unity
+    m.lathe([(r*1.7, z), (r*1.25, z+.015), (r, z+.03), (r*.9, z+h), (.003, z+h-.01)], 7, 'Porcelain', (x, y)); m.lathe([(.002, z+h), (.013, z+h+.025), (.009, z+h+.05), (.001, z+h+.085)], 5, 'LampGlass', (x, y))
+def candles(m, x, y, z, n, spread, R):
+    for _ in range(n): candle(m, x+R.uniform(-spread, spread), y+R.uniform(-spread, spread), z, R.uniform(.06, .24), R.uniform(.022, .038))
+def chain(m, x, y, z0, z1):
+    n = max(2, int((z1-z0)/.09))
+    for i in range(n): z = z0+(z1-z0)*i/n; m.box(x-(.022 if i % 2 else .007), x+(.022 if i % 2 else .007), y-(.007 if i % 2 else .022), y+(.007 if i % 2 else .022), z, z+.105, 'Iron')
+def invcross(m, x, y, z, h, t=.16):             # upside-down cross; z = its lowest point, below the crossbar
+    m.box(x-t/2, x+t/2, y-t/2, y+t/2, z, z+h, 'Wood'); m.box(x-h*.31, x+h*.31, y-t/2-.01, y+t/2+.01, z+h*.24, z+h*.24+t, 'Wood', True)
+def acolyte(m, x, y, z, rz, s=1):               # kneeling hooded figure, faces -Y, empty hood
+    o = m.xf; m.xf = o@Matrix.Translation((x, y, z))@Matrix.Rotation(rz, 4, 'Z')@Matrix.Scale(s, 4); n = 11
+    R = random.Random(int(x*100+y*10)); wob = [R.uniform(.93, 1.07) for _ in range(n)]
+    ring = lambda w, d, c, h: [(w*wob[i]*cos(2*pi*i/n), c+d*wob[i]*sin(2*pi*i/n), h) for i in range(n)]
+    m.rings([ring(.36, .50, .10, 0), ring(.34, .46, .10, .10), ring(.28, .34, .10, .34), ring(.25, .22, .02, .60), ring(.27, .20, -.05, .82), ring(.15, .15, -.12, .94)], 'Leather')
+    m.rings([ring(.15, .17, -.15, .90), ring(.165, .19, -.17, 1.02), ring(.15, .18, -.17, 1.14), ring(.09, .12, -.13, 1.24), ring(.01, .02, -.08, 1.30)], 'Leather')
+    m.prism([(.098*cos(2*pi*i/9), 1.05+.12*sin(2*pi*i/9)) for i in range(9)], -.365, -.30, 'Y', 'Rubber')
+    for sx in (-1, 1): m.tube([(sx*.25, -.03, .78), (sx*.27, -.24, .56), (sx*.05, -.40, .68)], [.085, .08, .06], 6, 'Leather')
+    m.box(-.05, .05, -.46, -.38, .64, .80, 'Bone'); m.xf = o
+def church_props():                             # stands on the nave floor; same origin as the church, real metres
+    m = M(); FL = .3*CH[2]; R = random.Random(66)
+    def pew(x, y, rz=0, tip=0, w=2.5):
+        m.xf = Matrix.Translation((x, y, FL+(.0 if not tip else .24)))@Matrix.Rotation(rz, 4, 'Z')@Matrix.Rotation(tip, 4, 'X'); a = w/2
+        m.box(-a, a, -.22, .2, .42, .47, 'Wood', True); m.prism([(.17, .45), (.21, .45), (.30, .98), (.26, .98)], -a, a, 'X', 'Wood', swap=True)
+        for x_ in (-a, a-.07): m.prism([(-.26, 0), (.28, 0), (.33, 1.02), (.22, 1.02), (.15, .62), (-.26, .6)], x_, x_+.07, 'X', 'Wood')
+        m.xf = Matrix()
+    for i, y in enumerate((-1.9, -.6, .7, 2.0, 3.3)):   # facing the altar (+Y), so turned half round
+        for sx in (-1, 1):
+            k = (i, sx)
+            if k == (1, 1): pew(sx*2.6, y, pi+.5, 1.45)
+            elif k == (2, -1): pew(sx*2.9, y+.1, pi-.32)
+            elif k == (4, 1): pew(sx*2.9, y+.2, pi+.22, -1.5)
+            elif k == (3, -1): continue
+            else: pew(sx*2.45, y, pi+R.uniform(-.05, .05))
+    for i in range(7): m.xf = Matrix.Translation((-2.5+R.uniform(-1, .9), 2.1+R.uniform(-.4, .4), FL+.02+.02*i))@Matrix.Rotation(R.uniform(0, 3), 4, 'Z'); m.box(-.5, .5, -.05, .05, 0, .035, 'Wood', True)   # a smashed one
+    m.xf = Matrix()
+    # altar on two steps, player can walk round the back of it
+    m.box(-2.0, 2.0, 5.9, 7.7, FL-.02, FL+.16, 'Stone'); m.box(-1.0, 1.0, 6.75, 7.4, FL+.16, FL+.98, 'ChurchBrick'); m.box(-1.25, 1.25, 6.6, 7.55, FL+.98, FL+1.12, 'Stone')
+    z = FL+1.12; m.box(-.55, .55, 6.57, 7.58, z, z+.012, 'Cloth'); m.box(-.55, .55, 6.565, 6.585, z-.5, z+.012, 'Cloth')
+    skull(m, 0, 6.95, z+.012, 1.25); m.lathe([(.05, z+.01), (.02, z+.06), (.09, z+.12), (.11, z+.2), (.1, z+.2), (.02, z+.13)], 9, 'Iron', (.36, 6.85))
+    for x in (-1.0, -.8, .82, 1.03): candles(m, x, 7.1, z, 3, .1, R)
+    for sx in (-1, 1):                          # standing candelabra
+        for y in (6.3, 4.9):
+            x = sx*(1.75 if y > 5 else 1.35); b = FL+(.16 if y > 5 else 0); m.lathe([(.2, b), (.17, b+.05), (.025, b+.1), (.025, b+1.3)], 8, 'Iron', (x, y)); m.tube([(x-.26, y, b+1.42), (x-.2, y, b+1.24), (x, y, b+1.2), (x+.2, y, b+1.24), (x+.26, y, b+1.42)], [.015]*5, 5, 'Iron')
+            for q, h in ((-.26, 1.42), (0, 1.3), (.26, 1.42)): m.lathe([(.05, b+h-.01), (.06, b+h+.01)], 7, 'Iron', (x+q, y)); candle(m, x+q, y, b+h, R.uniform(.12, .22), .025)
+    # great cross hung upside down over the altar from the roof truss
+    top = 5.0*CH[2]; invcross(m, 0, 6.48, 2.8, 3.7, .3)
+    for sx in (-1, 1): chain(m, sx*.07, 6.48, 6.45, top+.1)
+    for sx, y in ((-1, 7.9), (1, 8.3), (-1, -3.7), (1, -3.6)):      # skulls heaped in the corners
+        for i in range(12): a = R.uniform(0, 1.57); q = R.uniform(0, .55); skull(m, sx*(4.16-q*cos(a)), y+(.3 if y > 0 else 0)+q*sin(a)*(-1 if y > 0 else 1), FL+max(0, .3-q*.62)*R.uniform(.3, 1), R.uniform(.85, 1.1), R.uniform(0, 6.28), R.uniform(-.4, .4))
+        candles(m, sx*3.4, y, FL, 4, .16, R)
+    for y in (-2.6, -1.2, .1, 1.4, 2.7, 4.0):
+        for sx in (-1, 1): candles(m, sx*.98, y, FL, R.randint(1, 3), .07, R)
+    export('Church_Props', [obj(m.mesh('Church_Props'))])
+def crypt():                                    # behind and below the church; same origin as the church, real metres
+    m = M(); BR = 'ChurchBrick'; FL, D = .3*CH[2], -4.4; CE = -1.0; R = random.Random(13)
+    y0, ys, n = 9.58, 10.3, 22; rise, tread = (FL-D)/n, .27; ye = ys+n*tread                    # stair head, first step, foot of the stairs
+    # ---- stair house and tunnel
+    for sx in (-1, 1): m.prism([(y0, -5), (ye+.2, -5), (ye+.2, -.35), (14.6, -.35), (14.6, 1.95), (y0, 2.87)], *sorted((sx*1.0, sx*1.4)), 'X', BR); m.box(*sorted((sx*1.38, sx*1.5)), y0, 14.7, -.3, .3, 'Stone')
+    m.box(-1.4, 1.4, 14.2, 14.6, -.2, 1.98, BR); m.box(-1.5, 1.5, 14.58, 14.7, -.2, .3, 'Stone'); m.box(-1.02, 1.02, 14.2, 14.9, -.2, -.03, 'Stone'); m.box(-1.02, 1.02, 14.9, ye+.2, -.62, -.32, 'Stone')   # raised lintel: 1.8 m heads must clear it
+    m.prism([(y0, 2.85), (14.8, 1.9), (14.8, 2.08), (y0, 3.05)], -1.6, 1.6, 'X', 'RoofSlate')
+    m.box(-1.0, 1.0, y0, ys, -5, FL, 'Pavement')
+    for i in range(n): m.box(-1.0, 1.0, ys+i*tread, ys+(i+1)*tread if i < n-1 else ye+.2, -5, FL-(i+1)*rise, 'Pavement')
+    for i in (4, 10, 16): z = FL-i*rise+1.15; y = ys+i*tread; sx = 1 if i % 4 else -1; m.box(*sorted((sx*1.0, sx*.86)), y-.12, y+.12, z, z+.05, 'Stone'); candles(m, sx*.93, y, z+.05, 2, .04, R)
+    # ---- chamber 9 x 11 m, 3.4 m high
+    X, a, b = 4.5, ye+.2, ye+11.2; door = arcdoor(1.0, D-.2, D+2.0, .75)
+    m.prism([(-X-.4, D-.2)]+door+[(X+.4, D-.2), (X+.4, CE+.3), (-X-.4, CE+.3)], a-.2, a+.2, 'Y', BR); m.box(-X-.4, X+.4, b, b+.4, D-.2, CE+.3, BR)
+    for sx in (-1, 1): m.box(*sorted((sx*X, sx*(X+.4))), a, b+.2, D-.2, CE+.3, BR)
+    m.box(-X-.2, X+.2, a-.1, b+.2, D-.3, D, 'Pavement'); m.box(-X-.2, X+.2, a-.1, b+.2, CE, CE+.35, 'Stone')
+    cols = (a+2.6, a+5.4, a+8.2); cx = 2.75
+    for y in cols:
+        for sx in (-1, 1): m.lathe([(.42, D), (.42, D+.14), (.30, D+.24), (.24, D+.4), (.24, D+2.0), (.34, D+2.2), (.40, D+2.34), (.40, D+2.46)], 10, 'Stone', (sx*cx, y))
+        k = 10; o_ = [(cx*cos(pi*i/k), D+2.45+.93*sin(pi*i/k)) for i in range(k+1)]; m.prism(o_+[(x*.88, D+2.45+(z-D-2.45)*.72) for x, z in o_[::-1]], y-.17, y+.17, 'Y', 'Stone')      # ribs
+    # ---- walls of skulls
+    for sx in (-1, 1):
+        for q, z in enumerate((D+.55, D+1.15, D+1.75)):
+            m.box(*sorted((sx*X, sx*(X-.34))), a+.5, b-.5, z-.07, z, 'Stone'); y = a+.7
+            while y < b-.65:
+                if R.random() > .1: skull(m, sx*(X-.17), y, z, R.uniform(.92, 1.12), sx*-pi/2+R.uniform(-.35, .35), R.uniform(-.12, .1))
+                elif R.random() > .4: candles(m, sx*(X-.17), y, z, 2, .06, R)
+                y += R.uniform(.235, .29)
+    # ---- ring of hooded figures round the floor sigil
+    sy = a+4.0
+    for t in (35, 90, 145, 205, 335): t = radians(t); x, y = 1.95*cos(t), sy+1.95*sin(t); acolyte(m, x, y, D, t-pi/2, 1.02)
+    for k in range(5): t = pi*2*k/5-pi/2; candles(m, 1.05*cos(t), sy+1.05*sin(t), D, 3, .05, R)
+    # ---- altar and the horned idol
+    y = b-3.1; m.box(-1.25, 1.25, y-.55, y+.55, D, D+.16, 'Stone'); m.box(-.95, .95, y-.34, y+.34, D+.16, D+.9, BR); m.box(-1.15, 1.15, y-.48, y+.48, D+.9, D+1.04, 'Stone'); z = D+1.04
+    m.box(-.5, .5, y-.5, y+.5, z, z+.012, 'Cloth'); m.lathe([(.07, z+.01), (.03, z+.05), (.14, z+.12), (.17, z+.2), (.155, z+.2), (.03, z+.13)], 10, 'Iron', (0, y)); m.box(.3, .34, y-.22, y+.12, z+.012, z+.03, 'Chrome'); m.box(.25, .39, y-.25, y-.22, z+.012, z+.035, 'Iron'); m.box(.3, .34, y-.36, y-.25, z+.012, z+.035, 'Leather')
+    for x in (-.9, .85): skull(m, x, y-.1, z, 1.15, R.uniform(-.3, .3)); candles(m, x, y+.25, z, 4, .1, R)
+    y = b-1.0; m.box(-1.5, 1.5, y-.7, b, D, D+.3, 'Stone'); z = D+.3; n_ = 12
+    E = lambda w, d, c, h: [(w*(1+.07*(i % 2))*cos(2*pi*i/n_), y+c+d*(1+.07*(i % 2))*sin(2*pi*i/n_), z+h) for i in range(n_)]
+    m.rings([E(.52, .42, 0, 0), E(.46, .36, 0, .35), E(.34, .28, 0, .95), E(.36, .27, 0, 1.3), E(.44, .27, 0, 1.6), E(.40, .24, 0, 1.75), E(.13, .14, -.02, 1.87)], 'Stone')
+    m.rings([E(.12, .13, -.04, 1.82), E(.16, .17, -.06, 1.95), E(.17, .18, -.06, 2.07), E(.12, .13, -.03, 2.18), E(.02, .02, -.02, 2.22)], 'Stone')
+    m.rings([[(w*cos(2*pi*i/8), y+c, z+h+t*sin(2*pi*i/8)) for i in range(8)] for w, t, c, h in ((.12, .12, -.14, 2.0), (.085, .085, -.30, 1.93), (.055, .055, -.42, 1.87), (.02, .02, -.45, 1.86))], 'Stone')         # goat muzzle
+    for sx in (-1, 1):
+        m.tube([(sx*.1, y-.02, z+2.1), (sx*.27, y+.02, z+2.28), (sx*.46, y+.08, z+2.32), (sx*.60, y+.05, z+2.22), (sx*.66, y-.06, z+2.36), (sx*.62, y-.14, z+2.52)], [.06, .055, .048, .038, .026, .006], 7, 'Bone')
+        m.tube([(sx*.14, y, z+2.02), (sx*.30, y+.02, z+1.97), (sx*.37, y+.02, z+1.9)], [.035, .04, .005], 5, 'Stone')
+        m.lathe([(.001, z+2.05), (.032, z+2.065), (.032, z+2.09), (.001, z+2.105)], 7, 'Eyes', (sx*.085, y-.232))
+        m.tube([(sx*.38, y, z+1.62), (sx*.62, y-.12, z+1.36), (sx*.66, y-.48, z+1.42)], [.11, .09, .06], 7, 'Stone'); m.lathe([(.05, z+1.4), (.09, z+1.47), (.02, z+1.52)], 6, 'Stone', (sx*.66, y-.52))
+        for q in (-.05, 0, .05): m.tube([(sx*.66+q, y-.54, z+1.48), (sx*.66+q*1.6, y-.64, z+1.56), (sx*.66+q*1.5, y-.62, z+1.66)], [.016, .013, .003], 4, 'Bone')
+        w = [(.18, 1.55), (.55, 2.35), (1.0, 2.62), (1.62, 2.30), (1.95, 1.55), (1.62, 1.75), (1.45, 1.15), (1.12, 1.50), (.85, .85), (.62, 1.35), (.3, .95)]; m.prism([(sx*px, z+pz) for px, pz in w], y+.26, y+.34, 'Y', 'Leather')   # bat wings
+        for q in ((1.95, 1.55), (1.45, 1.15), (.85, .85)): m.tube([(sx*.55, y+.25, z+2.35), (sx*(q[0]*.55+.3), y+.23, z+(q[1]+2.4)/2), (sx*q[0], y+.27, z+q[1])], [.035, .025, .008], 5, 'Bone')
+        candles(m, sx*1.15, y-.4, z, 6, .16, R)
+        for i in range(9): skull(m, sx*(.95+R.uniform(0, .45)), y+R.uniform(-.25, .3), z+(0 if i < 6 else .15), 1, R.uniform(-.6, .6))
+    # ---- hanging cage with what is left of someone, chains
+    x, y, z = 3.55, a+1.5, D+.95
+    m.lathe([(.36, z), (.36, z+.04)], 10, 'Iron', (x, y)); m.lathe([(.37, z+1.05), (.37, z+1.09)], 10, 'Iron', (x, y))
+    for i in range(10): t = 2*pi*i/10; m.tube([(x+.35*cos(t), y+.35*sin(t), z), (x+.35*cos(t), y+.35*sin(t), z+1.08), (x+.2*cos(t), y+.2*sin(t), z+1.32), (x, y, z+1.42)], [.012]*4, 4, 'Iron')
+    chain(m, x, y, z+1.42, CE); skull(m, x-.05, y-.1, z+.1, 1, .5, .3)
+    for i in range(9): t = R.uniform(0, 3.1); q = R.uniform(.12, .22); c, s = q*cos(t), q*sin(t); m.tube([(x-c, y-s, z+.06+.01*i), (x+c, y+s, z+.07+.01*i)], [.018, .018], 5, 'Bone')
+    for x, y, h in ((-3.6, a+1.2, 1.15), (-1.4, a+8.0, .9), (1.5, a+6.7, .8), (-3.55, a+6.8, 1.0), (3.5, a+9.0, 1.1)): chain(m, x, y, CE-h, CE); m.tube([(x, y, CE-h), (x, y, CE-h-.1), (x+.07, y, CE-h-.17), (x+.13, y, CE-h-.1), (x+.12, y, CE-h-.04)], [.014, .014, .013, .01, .003], 5, 'Iron')
+    export('Church_Crypt', [obj(m.mesh('Church_Crypt'))])
+    m = M()                                     # 20 x 10 m ground, with a hole where the stairs go down; pivot at the church's
+    hx, h0, h1, A, B_ = 1.2, 9.4, 14.4, 4.7, 14.7
+    for q in ((-10, -hx, A, B_), (hx, 10, A, B_), (-hx, hx, A, h0), (-hx, hx, h1, B_)): m.add([(q[0], q[2], 0), (q[1], q[2], 0), (q[1], q[3], 0), (q[0], q[3], 0)], [[0, 1, 2, 3]], 'Grass')
+    export('Ground_ChurchCrypt', [obj(m.mesh('Ground_ChurchCrypt', recalc=False, flat_uv=True))])
+def skull_stake():                              # goat skull on a pole, for the back of the graveyard
+    m = M(); m.tube([(0, 0, -.35), (.02, .01, .8), (-.01, 0, 1.85)], [.055, .05, .035], 6, 'Wood'); z = 1.8
+    m.rings([[(w*cos(2*pi*i/8), c, z+h+t*sin(2*pi*i/8)) for i in range(8)] for w, t, c, h in ((.02, .02, .13, .06), (.09, .09, .08, .05), (.10, .09, -.02, .04), (.07, .06, -.14, -.03), (.045, .04, -.28, -.10), (.02, .015, -.33, -.12))], 'Bone')
+    for sx in (-1, 1):
+        m.box(*sorted((sx*.05, sx*.10)), -.09, -.04, z+.02, z+.07, 'Rubber'); m.tube([(sx*.05, .03, z+.1), (sx*.17, .09, z+.27), (sx*.36, .15, z+.31), (sx*.48, .10, z+.18), (sx*.47, .0, z+.08)], [.035, .034, .028, .018, .004], 6, 'Bone')
+    m.box(-.33, .33, -.03, .03, 1.3, 1.36, 'Wood', True)
+    for x, l in ((-.28, .4), (-.1, .25), (.2, .5)): m.tube([(x, -.03, 1.32), (x+.02, -.04, 1.32-l)], [.008, .006], 4, 'Leather'); m.box(x-.02, x+.05, -.055, -.03, 1.22-l, 1.33-l, 'Bone')
+    export('Skull_Stake', [obj(m.mesh('Skull_Stake'))])
+
 grounds(); yard(); church(); graveyard()
 
 crow(); pine('Pine_A', 5, 9.5); pine('Pine_B', 9, 8.0); cars(); lamp(); lot()
 
 mortuary(); guardroom(); clean_cars(); keepsakes()
+church_props(); crypt(); skull_stake()
