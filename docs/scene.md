@@ -9,8 +9,9 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 
 | Object | Contents |
 |---|---|
-| Player | `CharacterController`, first-person controller, camera, flashlight |
+| Player | `CharacterController`, first-person controller, camera, flashlight, `Hands` and their `Hand Light` |
 | Paths, Ground, Fences, Graves, Trees, Pines | Placed models. Ground tile names must start with `Ground` for grass to grow |
+| Vegetation | 560 bushes, brambles, ferns, weeds and toadstools |
 | Church | The church, its furniture, the crypt, their lights, and `Marks` |
 | Burial Room | The burial store beside the church, its lamps and `Marks` |
 | Cult Basement | The open grave and everything under it |
@@ -20,7 +21,9 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 | Keepsakes | Small objects left on graves |
 | Crows | 14 crows, and `Perches` with their landing spots |
 | Lighting | Moon, main church lights, post-processing |
-| Atmosphere | Wind, grass, ground mist |
+| Atmosphere | Wind, grass, ground mist, crickets |
+| Interaction UI | Hint, message line, aiming dot and the reading screen |
+| Scene 1 - Waking Up | The opening cutscene, its camera poses and the eyelids |
 | Boundary | Six invisible walls round the play area |
 
 The scene uses exponential squared fog (density 0.045) and the `HorrorSky` skybox.
@@ -39,7 +42,7 @@ The scene uses exponential squared fog (density 0.045) and the `HorrorSky` skybo
 runs under it. Look at it and press E.
 
 The crypt is 9 x 11 m, about 4.4 m underground (Z -71.7 to -82.7, reaching past the back fence). It holds a ring of
-hooded figures round a floor sigil, walls of skulls, a hanging cage, an altar and a horned idol.
+hooded figures round a ring of candles, walls of skulls, a hanging cage, an altar and a horned idol.
 
 - To move the church, move the top-level `Church` object, which carries the crypt, lights and marks. Move these by the same
   amount: `Nave_Candlelight` and `Doorway_Glow` in `Lighting`, `Ground/Ground_ChurchCrypt`, and `Perch_1` to `Perch_3`.
@@ -83,7 +86,7 @@ its headstone faces the path to the north. No key or prompt: walk down the steps
                       +--papers, red thread--+
                                              |
                               [ ritual room  ]===[hollow]
-                              [ sigil, altar ]   hooded figure
+                              [ candles, altar ] hooded figure
 ```
 
 - To move it, move the `Cult Basement` object, which carries the lights, marks, belongings and sound, and give
@@ -147,16 +150,16 @@ Z = -21.4.
 
 | Room | Built into the model | Separate scene objects |
 |---|---|---|
-| Entrance hall | Desk, bench, clock, notice board, rug | `Mortuary Lamp` |
-| Office | Desk, chair, bookshelf, filing cabinets | `Office Lamp` |
-| Viewing chapel | Pews, bier, candles, upside-down cross, stained glass | 1 coffin, `Chapel Candlelight` |
+| Entrance hall | Desk, bench, clock (stopped at 2 o'clock), notice board, rug | `Mortuary Lamp` |
+| Office | Desk, chair, bookshelf, filing cabinets (all drawers open) | `Office Lamp` |
+| Viewing chapel | Bier, candles, upside-down cross, stained glass | 1 coffin, `Chapel Candlelight` |
 | Autopsy | Drain table, sink counter, jars, instrument tray | 1 body, `Autopsy Lamp` |
 | Coffin store | Rack, workbench, planks | 3 coffins, `Coffin Store Lamp` |
 | Corridor | Trolley | 1 body, `Corridor Lamp` |
-| Cold storage | 15 drawers with one open, floor drain | 3 slabs, 3 bodies, `Cold Storage Lamp` |
-| Crematorium | Furnace, loading tray, urns, ash heap with skulls | 1 body, `Furnace Glow` |
+| Cold storage | 15 cabinets: a hatch that swings sideways, then a tray that rolls out; floor drain | 3 slabs, 2 bodies, 6 more on trays, `Spider` ([jumpscare](interaction.md#spiderscare)), `Cold Storage Lamp` |
+| Crematorium | Furnace, loading tray, urns, ash heap | 1 body, `Furnace Glow` |
 
-Two more coffins are stacked outside, and the player starts in the corridor.
+Two more coffins are stacked outside, and the player starts in cold storage, beside the empty slab they wake on.
 
 - Each lamp's `FlickerLight` dims its own bulb object, `Mortuary_Bulb_<room>`. `Furnace Glow` dims `Mortuary_Embers`.
   The chapel light has no bulb.
@@ -169,6 +172,26 @@ and key board. The two lanterns and their lights are separate scene objects.
 
 It fits tightly between the gate path, the cross path and the fence, so check those before making it any bigger.
 
+## Walls and floors
+
+| Building | Outside | Inside walls | Floor |
+|---|---|---|---|
+| Mortuary | `BrickRed` | Hall and coffin store `PlasterCream`; office and chapel `Wallpaper`; corridor, autopsy, cold storage `PlasterGreen` (with `WallTiles` in autopsy); crematorium `BrickRed` | `FloorBoards`, `FloorTiles`, `FloorSlabs` |
+| Guard room | `Fieldstone` | `PlasterCream` | `Wood` |
+| Burial store | `Limestone` | `Limestone` | `FloorSlabs` |
+| Church and crypt | `ChurchBrick` | `ChurchBrick` | `FloorSlabs` |
+| Cult basement | | `Fieldstone`, then `ChurchBrick` | `FloorSlabs` |
+| Mausoleums | `Limestone` | | |
+
+Outdoor paths use `Pavement`, which is darker and stained. Garden walls and fences keep `StoneBrick`.
+
+## Bodies
+
+Every face is covered. `Body_Autopsy` (sewn incision, cloth over the face), `Body_Uncovered` (sheet to the chest, cloth over the
+face, toe tag), `Body_Sheeted` (feet and toe tag showing) and
+`Body_ArmOut` (one arm out from under the sheet). Those on morgue trays are children of their `Tray_`, head at the back.
+`Body_Shrouded`, the old wrapped shape, is still used in the cult basement.
+
 ## Marks
 
 Blood, handprints, claw marks, writing, mould and cracks are flat see-through quads laid 12 mm off a wall or floor,
@@ -176,6 +199,39 @@ grouped under `Marks` in the church, mortuary, guard room and `Cult Basement`. T
 
 To add one, duplicate an existing mark, move it onto a flat wall, and pick another `Mark_...` material. Keep it clear of
 corners and furniture. Delete any you don't like; nothing depends on them.
+
+Blood marks and painted writing look old: brown, cracked and flaking.
+
+### The pentagram (removed, kept for later)
+
+All five pentagrams were taken out of the scene. The files are still in the project:
+
+| File | Path |
+|---|---|
+| Image | `Assets/Models/Graveyard/Textures/Mark_Sigil.png` |
+| Material | `Assets/Models/Graveyard/Materials/Mark_Sigil.mat` |
+
+To bring one back, duplicate any mark, give it the `Mark_Sigil` material and place it. They used to be here (floor marks lie
+flat, facing up):
+
+| Place | Position | Size |
+|---|---|---|
+| Church crypt, floor | -10, -4.39, -75.74 | 3 m |
+| Church | -10, 0.51, -59.75 | 2.3 m |
+| Cult basement, ritual room floor | -41.4, -4.19, -11.5 | 2.6 m |
+| Burial store, floor | -28, 0.09, -64.5 | 1.65 m |
+| Burial store, wall | -19.19, 1.9, -64 | 1.3 m |
+
+## Trees and vegetation
+
+- Trees are stretched to 1.5 times their old height without getting wider, so every branch is higher than it was. Nothing on
+  a tree hangs below 1.9 m over a path.
+- Trees are dark because the `Bark` and `Needles` materials are tinted (Base Map colour). The firewood in the guard room and
+  a few basement props share `Bark`.
+- Plants have no colliders, so they never block the player. They were scattered clear of paths, gates, keepsakes, the open
+  grave and the fronts of headstones: bushes and brambles against walls and tombs, ferns and toadstools near trees.
+- Each plant has a `LODGroup` that hides it once it is too small to see through the fog.
+- Plants are ordinary objects: move, copy or delete them freely.
 
 ## Moving or resizing things
 
@@ -185,5 +241,6 @@ corners and furniture. Delete any you don't like; nothing depends on them.
 - **Crow perches:** each child of `Crows/Perches` must sit on top of something, in the open air. If you move or delete
   whatever is under one, move the perch too, or crows will hover or fly into walls.
 - **Keepsakes:** they are not children of their graves, so move them together.
-- **Doors:** they are part of the building models, set ajar by rotating them. No script opens them.
+- **Doors:** they are part of the building models, set ajar by rotating them, and no script opens them. The exception is the mortuary's front doors, which are placed shut and
+  open [with a key](interaction.md#keyitem-and-keydoor).
 - **Doorways:** the player is 1.8 m tall and 0.7 m wide, and can step up 0.35 m.

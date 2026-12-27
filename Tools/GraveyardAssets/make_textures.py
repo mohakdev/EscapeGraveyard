@@ -63,7 +63,7 @@ def save(name, col, h, s):             # h in tile units*s; OpenGL (+Y) normals,
 
 # shared palette (sRGB)
 ST_D, ST_L = (.27,.29,.34), (.55,.57,.60); MOSS = (.29,.36,.24); MORTAR = (.17,.18,.21)
-SOOT = (.055,.052,.055); DAMP = (.10,.105,.095); BLOOD = (.21,.022,.018)
+SOOT = (.055,.052,.055); DAMP = (.10,.105,.095); BLOOD = (.13,.045,.03)
 EARTH_D, EARTH_L = (.15,.13,.12), (.31,.265,.225)
 
 # Stone: weathered carved stone, moss patches, chips
@@ -108,8 +108,8 @@ c = mix((.115,.165,.135), (.30,.385,.255), np.clip(.55*paint(s, 4)+.5*big-.12, 0
 save('Grass', c, s*.7+big*.3-bare*.2, 6)
 # Pavement: warmer worn flagstone surface with hairline cracks
 f = paint(fbm(5, 5, 150)); _, b, _ = voronoi(5, 19); mask = ss(.5, .6, fbm(4, 4, 160, 3)); cr = (1-ss(.008, .03, b+.03*(fbm(30, 30, 170, 2)-.5)))*mask
-c = mix((.30,.295,.31), (.57,.555,.54), .15+.7*f)*(1-.55*cr[..., None]); c = mix(c, MOSS, ss(.64, .76, fbm(4, 4, 180, 6))*.4); cr2 = cracks(4, 184, .03, .45); dirt = ss(.42, .7, fbm(3, 3, 187, 6))
-c = mix(c, (.095,.085,.08), dirt*.6)*(1-.7*cr2)[..., None]
+c = mix((.17,.165,.175), (.40,.385,.375), .15+.7*f)*(1-.7*cr[..., None]); c = mix(c, MOSS, ss(.64, .76, fbm(4, 4, 180, 6))*.4); cr2 = cracks(4, 184, .03, .45); dirt = ss(.42, .7, fbm(3, 3, 187, 6))
+c = mix(c, (.06,.052,.05), dirt*.7)*(1-.8*cr2)[..., None]; c = mix(c, BLOOD, ss(.66, .80, fbm(3, 3, 191, 6))*.55)     # old stains soaked into the stone
 save('Pavement', c, f*.4-cr*.6-cr2*.6, 6)
 # StainedGlass: leaded diamonds
 a, b = (U*6+V*4) % 1, (U*6-V*4) % 1; lead = 1-ss(.05, .09, np.minimum(np.minimum(a, 1-a), np.minimum(b, 1-b)))
@@ -157,8 +157,9 @@ save('Cloth', mix(mix((.40,.39,.36), (.70,.68,.62), np.clip(.25+.75*paint(fold),
 def flat(n, a, b, seed, k=6, s=3):          # simple two-tone hand-painted surface with grime
     f = paint(fbm(k, k, seed)); g = ss(.62, .78, fbm(5, 5, seed+5, 5)); save(n, mix(a, b, f)*(1-.4*g[..., None]), f*.3-g*.2, s)
 flat('PetalDead', (.20,.075,.07), (.40,.17,.13), 441, 14); flat('PetalPale', (.36,.30,.22), (.62,.55,.42), 451, 14); flat('StemDead', (.13,.12,.07), (.28,.25,.14), 461, 20)
+flat('Skin', (.36,.285,.25), (.53,.435,.385), 581, 5, 2); flat('Leaf', (.04,.052,.032), (.135,.165,.085), 591, 18)
 flat('Plush', (.24,.16,.105), (.43,.31,.21), 471, 60, 6); flat('ToyRed', (.34,.09,.075), (.52,.18,.14), 481); flat('ToyBlue', (.12,.22,.31), (.24,.37,.46), 491); flat('ToyYellow', (.48,.36,.12), (.68,.54,.24), 501)
-flat('Porcelain', (.52,.50,.46), (.76,.73,.67), 511); flat('Paper', (.40,.35,.26), (.66,.60,.47), 521, 10); flat('Leather', (.10,.07,.055), (.22,.155,.115), 531, 16); flat('BottleGlass', (.03,.08,.05), (.08,.17,.11), 541)
+flat('Porcelain', (.52,.50,.46), (.76,.73,.67), 511); flat('Paper', (.47,.41,.31), (.62,.55,.43), 521, 14); flat('Leather', (.10,.07,.055), (.22,.155,.115), 531, 16); flat('BottleGlass', (.03,.08,.05), (.08,.17,.11), 541)
 
 flat('Bone', (.27,.225,.155), (.60,.535,.40), 551, 16, 4)
 _, b, _ = voronoi(7, 561, .5); hot = 1-ss(.02, .16, b+.12*(fbm(20, 20, 563, 3)-.5)); save('Embers', mix(mix((.03,.022,.02), (.12,.05,.035), fbm(9, 9, 565)), (1., .33, .06), hot), -hot*.4, 5)
@@ -175,6 +176,55 @@ for k in range(0, 420, 6): run = np.maximum(run, np.roll(src*(1-ss(.002, .008, e
 run = run*ss(.50, .62, fbm(110, 3, 787, 3)); joint = src*(1-g)
 c = mix(c, BLOOD, np.clip(run*.85+joint*.7, 0, 1)); save('ChurchBrick', c, h+run*.06, 7)
 
+# ---- walls and floors, so every building has its own
+def grime(c, seed, k=.6): return mix(c, SOOT, ss(.45, .75, fbm(3, 3, seed, 6))*k)
+def stain(c, seed, lo=.68, k=.8): return mix(c, BLOOD, ss(lo, lo+.10, fbm(3, 3, seed, 6))*(.6+.4*fbm(30, 30, seed+7, 2))*k)
+# BrickRed: small sooty bricks, 2 m
+i, e, _ = bricks(24, 8, 1001, .002, .12); g = ss(.0012, .0045, e); f = paint(fbm(16, 16, 1005))
+c = mix((.095,.048,.042), (.30,.150,.115), np.clip(.05+.55*i+.35*f, 0, 1)); c = mix((.13,.125,.12), c, g); c, h = aged(c, g, i, f, 1010, 2); save('BrickRed', grime(c, 1020), h, 7)
+# Fieldstone: rough rubble in crumbling mortar, 3 m
+_, b, i = voronoi(9, 1031, .35); g = ss(.05, .13, b); f = paint(fbm(10, 10, 1033)); c = mix((.15,.145,.14), (.40,.385,.35), np.clip(.05+.5*i+.4*f, 0, 1)); c = mix((.085,.08,.075), c, g)
+c = mix(c, MOSS, ss(.6, .74, fbm(3, 3, 1035, 6))*.4); c, h = aged(c, g, i, f, 1040, 1); save('Fieldstone', c, h+ss(.05, .35, b)*.8, 8)
+# Limestone: pale blocks gone yellow and black, 2 m
+f = paint(fbm(5, 5, 1051)); v = 1-ss(0, .05, np.abs(fbm(4, 4, 1053, 6)-.5)); c = mix((.27,.25,.205), (.52,.485,.40), .15+.7*f)*(1-.3*v[..., None]); cr = cracks(4, 1055, .03, .5); st = streaks(1057)
+c = grime(mix(c, DAMP, st*.75), 1059, .7)*(1-.75*cr)[..., None]; save('Limestone', c, f*.4-cr*.7-v*.15+fbm(60, 60, 1061, 2)*.15, 7)
+def peel(c, seed, lo, under, bed):      # plaster or paper fallen away in patches, showing what is behind it
+    n = fbm(4, 4, seed, 7); hole = ss(lo, lo+.012, n); lip = ss(lo-.025, lo, n)*(1-hole); return mix(mix(c, np.asarray(c)*.55, lip), under, hole), bed*hole-hole*.9+lip*.25
+bi, be, _ = bricks(32, 10, 1071, .002, .12); bg = ss(.001, .004, be); lath = mix((.10,.095,.09), (.27,.15,.12), bg*np.clip(.2+.6*bi, 0, 1)); bed = bg*.5
+# PlasterGreen: hospital wall, 5 m: gloss green to 1.4 m, dirty white above
+f = paint(fbm(8, 8, 1081)); line = .28; low = (V < line).astype(float); band = 1-ss(.0015, .003, np.abs(V-line))
+c = mix(mix((.33,.335,.29), (.50,.50,.43), f), mix((.095,.14,.115), (.17,.225,.18), f), low); c = mix(c, (.045,.05,.045), band)
+c = mix(c, (.20,.165,.10), streaks(1083, 44, .5, .75)*.65); c = stain(c, 1085, .72, .75); c, h = peel(c, 1087, .66, lath, bed); cr = cracks(9, 1089, .02, .5); save('PlasterGreen', grime(c, 1091, .65)*(1-.6*cr)[..., None], h-cr*.4+band*.15, 6)
+# PlasterCream: smoke-yellowed plaster, 4 m
+f = paint(fbm(6, 6, 1101)); c = mix((.31,.27,.195), (.49,.435,.33), f); c = mix(c, DAMP, streaks(1103, 40, .5, .75)*.7); c = mix(c, (.10,.085,.07), ss(.30, 0, V)*.6)
+c, h = peel(c, 1107, .63, lath, bed); cr = cracks(7, 1109, .02, .46); save('PlasterCream', grime(c, 1111, .7)*(1-.7*cr)[..., None], h+f*.12-cr*.45, 6)
+# Wallpaper: faded damask hanging off the wall, 2.4 m
+n = 6; a, b = (U*n) % 1-.5, (V*n+.5*(np.floor(U*n) % 2)) % 1-.5; r_ = np.hypot(a*1.5, b); t = np.arctan2(b, a*1.5); m = ss(.03, 0, r_-(.27+.10*np.cos(4*t)+.05*np.cos(8*t)))*ss(0, .03, np.abs(r_-.15)-.012); m = np.maximum(m, ss(.02, 0, np.abs(np.abs(a)-.47)-.006))
+f = paint(fbm(6, 6, 1121)); c = mix(mix((.15,.065,.06), (.225,.105,.09), f), mix((.27,.20,.115), (.36,.275,.165), f), m*(.45+.55*fbm(8, 8, 1123, 4))); c = mix(c, (.07,.055,.045), streaks(1125, 30, .48, .74)*.75)
+c, h = peel(c, 1127, .62, mix((.27,.24,.19), (.38,.34,.27), f), f*.2); save('Wallpaper', grime(c, 1129, .7), h+m*.06, 5)
+# FloorTiles: cracked mortuary tiles with old blood in the grout, 2 m
+n = 10; x, y = U*n % 1, V*n % 1; ix, iy = np.floor(U*n).astype(int) % n, np.floor(V*n).astype(int) % n; r = np.random.default_rng(1131).random((n, n))[iy, ix]; e = np.minimum(np.minimum(x, 1-x), np.minimum(y, 1-y)); g = ss(.025, .05, e); odd = ((ix+iy) % 2).astype(float)
+c = mix((.36,.35,.30), (.085,.09,.085), odd)*(.75+.4*r)[..., None]; cr = cracks(8, 1133, .035, .42); gone = (r > .93)*g; c = mix(c, (.10,.085,.07), gone); c = mix((.045,.04,.036), c, g); c = mix(c, (.12,.10,.065), ss(.4, .7, fbm(4, 4, 1135, 6))*.6)
+c = stain(c, 1137, .60, .9); c = mix(c, BLOOD, (1-g)*ss(.45, .6, fbm(3, 3, 1137, 6))*.8); save('FloorTiles', grime(c, 1139, .6)*(1-.75*cr)[..., None], g*.6-gone*.7-cr*.5+r*.1, 6)
+# WallTiles: white mortuary tiles, crazed, some missing, dirt running from the grout, 1.2 m
+n = 8; x, y = U*n % 1, V*n % 1; ix, iy = np.floor(U*n).astype(int) % n, np.floor(V*n).astype(int) % n; r = np.random.default_rng(1201).random((n, n))[iy, ix]; e = np.minimum(np.minimum(x, 1-x), np.minimum(y, 1-y)); g = ss(.018, .045, e); gone = (r > .95)*g; cr = cracks(7, 1203, .03, .52)
+c = mix((.36,.37,.33), (.55,.555,.50), np.clip(.2+.5*r+.3*fbm(8, 8, 1205), 0, 1)); c = mix(c, (.17,.13,.10), gone); c = mix((.075,.065,.055), c, g); c = mix(c, (.19,.15,.085), streaks(1207, 40, .5, .75)*.7); c = mix(c, (.10,.09,.07), (1-ss(.03, .22, e))*.35)
+save('WallTiles', grime(c, 1209, .45)*(1-.65*cr)[..., None], g*.5-gone*.6-cr*.4, 5)
+# FloorBoards: black, warped boards with gaps and something spilt, 2.4 m
+P = 14; k = np.floor(U*P).astype(int) % P; fu = U*P % 1; r = np.random.default_rng(1141).random(P)[k]; gr = fbm(90, 4, 1143, 4, U, (V+r) % 1); e = ss(.02, .07, np.minimum(fu, 1-fu)); end = ss(.002, .005, np.abs(((V+r) % .5)-.25))
+c = mix((.11,.08,.066), (.31,.225,.17), np.clip(.05+.35*r+.55*paint(gr, 4), 0, 1)); sp = ss(.68, .75, fbm(60, 3, 1145, 3, U, (V+r) % 1)); nail = 1-ss(.10, .16, np.hypot((np.abs(fu-.5)-.28)*1., (np.abs(((V+r) % .5)-.25)-.012)*P))
+c = stain(c, 1147, .62, .8)*(1-.75*sp)[..., None]; c = mix(c, (.03,.028,.03), nail*.8)*(.12+.88*(e*end))[..., None]; save('FloorBoards', grime(c, 1149, .75), e*end*.9+gr*.4-sp*.5+r*.3, 6)
+# FloorSlabs: uneven black flagstones, joints dark and wet, 3 m
+_, b, i = voronoi(5, 1151, .18); g = ss(.018, .05, b); f = paint(fbm(8, 8, 1153)); cr = cracks(6, 1155, .03, .40); c = mix((.085,.083,.09), (.29,.275,.265), np.clip(.05+.45*i+.45*f, 0, 1)); c = mix((.022,.019,.019), c, g)
+c = stain(c, 1157, .60, .85); c = mix(c, BLOOD, (1-ss(.02, .11, b))*ss(.42, .6, fbm(3, 3, 1157, 6))*.75); c = mix(c, MOSS, ss(.68, .8, fbm(4, 4, 1159, 6))*.3); save('FloorSlabs', grime(c, 1161, .7)*(1-.8*cr)[..., None], g*.9+i*.35+f*.3-cr*.6, 7)
+# SkinDead: waxy, with purple pooling; PageText: brown page with faded handwriting, 0.3 m
+f = fbm(7, 7, 1171, 5); c = mix((.42,.40,.335), (.60,.575,.50), f); c = mix(c, (.30,.215,.26), ss(.56, .78, fbm(4, 4, 1173, 6))*.6); vein = 1-ss(0, .018, np.abs(fbm(5, 5, 1175, 5)-.5)); c = mix(c, (.24,.27,.30), vein*.35); save('SkinDead', mix(c, (.20,.14,.10), ss(.64, .92, fbm(9, 9, 1177, 4))*.22), f*.15+fbm(90, 90, 1179, 2)*.12, 2)
+rows = 26; fy = V*rows % 1; k = np.floor(V*rows).astype(int); wob = .5+.28*(noise(170, rows, 1181)-.5)*2; ink = (1-ss(.07, .16, np.abs(fy-wob)))*(noise(34, rows, 1183, U, (k+.5)/rows) > .22); c = mix((.36,.30,.20), (.60,.52,.38), fbm(6, 6, 1185)); save('PageText', mix(c, (.10,.065,.045), ink*.8), fbm(20, 20, 1187, 2)*.1, 2)
+
+# PageUI: the page behind the text on the reading screen: even in the middle, brown and foxed at the edges
+ed = np.minimum(np.minimum(U, 1-U), np.minimum(V, 1-V))+.05*(fbm(9, 9, 1211, 5)-.5); c = mix((.70,.62,.47), (.76,.685,.54), fbm(5, 5, 1213, 6)); c = mix(c, (.40,.29,.17), (1-ss(-.01, .13, ed))*.75); c = mix(c, (.46,.33,.19), ss(.74, .80, fbm(38, 38, 1215, 2))*.35)
+save('PageUI', c*(.96+.08*fbm(150, 150, 1217, 1))[..., None], c[..., 0]*0, 1)
+
 # Marks: see-through pictures laid over walls and floors. Colour + alpha, not tileable
 res(1024)
 X, Y = U*2-1, V*2-1; rough = fbm(60, 60, 801, 3)-.5; blot = fbm(9, 9, 805, 5)
@@ -190,8 +240,12 @@ def drips(seed, n, y0, spread, long, w=.012):       # runs falling from y0(x) wi
         x = r.uniform(-spread, spread); top = y0(x) if callable(y0) else y0; end = max(-.94, top-long*r.uniform(.15, 1)**1.5); ww = w*r.uniform(.5, 1.5)
         xs = X-x-.012*np.sin(Y*r.uniform(5, 12)+x*9); a = np.maximum(a, (1-ss(ww*.6, ww, np.abs(xs)+rough*.006))*(Y > end)*(Y < top)); a = np.maximum(a, 1-ss(ww, ww*1.5, np.hypot(xs, (Y-end)*.6)))
     return a
-def mark(name, a, col=(.42,.03,.022), dark=(.17,.016,.014)):
+_, crk, _ = voronoi(34, 813, .5)           # dried blood crazes, flakes off in patches and fades unevenly
+OLD = (1-.6*(1-ss(.015, .055, crk)))*(1-.7*ss(.66, .80, fbm(34, 34, 815, 4)))*(.7+.3*ss(.3, .7, fbm(4, 4, 817, 4)))
+DRIED, DRIED_D = (.215,.062,.040), (.100,.034,.025)     # old blood is brown, not red
+def mark(name, a, col=None, dark=DRIED_D):              # no colour given: dried blood
     if ONLY and 'Mark_'+name not in ONLY: return
+    if col is None: col = DRIED; a = np.clip(a, 0, 1)*OLD
     edge = ss(.9, .985, np.maximum(np.abs(X), np.abs(Y))); a = np.clip(a, 0, 1)*(1-edge)
     png('Mark_'+name, np.dstack([mix(dark, col, np.clip(blot*1.3-.1, 0, 1)), a])); print('mark', name)
 dry = .72+.28*ss(.3, .55, fbm(30, 30, 811, 3))     # worn, flaking paint
@@ -222,7 +276,7 @@ for ox, oy, q, L in ((-.35, .75, .10, 1.3), (.30, .35, -.16, 1.05)):
         x = ox+(k-1.5)*.15; y = oy-abs(k-1.4)*.09; l = L*r.uniform(.8, 1); pts = [(x+q*t+.02*np.sin(t*6+k), y-l*t) for t in np.linspace(0, 1, 9)]
         t = np.clip((y-Y)/l, 0, 1); a = np.maximum(a, 1-ss(.4, 1, seg(pts)/(.004+.026*np.sin(np.pi*np.clip(t*.93+.05, 0, 1))**.6)+rough*.5))
 mark('Claws', a, (.50,.46,.41), (.10,.085,.08))     # pale, freshly cut stone
-# Sigil: ringed upside-down star with runes
+# Sigil: ringed upside-down star with runes. Not used in the scene at the moment; kept for later, still in fresh red
 R = np.hypot(X, Y); a = np.maximum(brush(np.abs(R-.86), .020), brush(np.abs(R-.66), .015)); star = [(.66*np.sin(np.pi+4*np.pi*k/5), .66*np.cos(np.pi+4*np.pi*k/5)) for k in range(6)]
 a = np.maximum(a, brush(seg(star), .019)); r = np.random.default_rng(871)
 for k in range(15):
@@ -231,7 +285,7 @@ for k in range(15):
 mark('Sigil', a*dry, (.60,.05,.035), (.30,.025,.02))
 # InvertedCross: painted, dripping
 a = np.maximum(brush(seg([(0, .82), (.01, -.42)]), .062, .03), brush(seg([(-.40, -.06), (.40, -.03)]), .058, .03))
-mark('InvertedCross', np.maximum(a, np.maximum(drips(881, 12, -.07, .38, .75), drips(883, 4, -.4, .05, .5)))*dry, (.60,.05,.035), (.30,.025,.02))
+mark('InvertedCross', np.maximum(a, np.maximum(drips(881, 12, -.07, .38, .75), drips(883, 4, -.4, .05, .5)))*dry)
 # Cracks and mould: age rather than gore
 d = np.full((N, N), 9.); r = np.random.default_rng(891)
 def branch(x, y, t, l, w):
@@ -257,7 +311,7 @@ def write(name, lines, seed):
             for st in FONT[ch].split('|'):
                 pts = [(x+int(p[0])/2*w*.7+o[0]+r.normal(0, .007), y+int(p[1])/4*hgt+o[1]+r.normal(0, .012)) for p in st.split()]; a = np.maximum(a, brush(seg(pts), .027))
         a = np.maximum(a, drips(seed+j, 16, y+.03, .8, .14 if j < len(lines)-1 else .5, .008))
-    mark(name, a*dry, (.60,.05,.035), (.30,.025,.02))
+    mark(name, a*dry)
 write('NoOneLeaves', ['NO ONE', 'LEAVES'], 911); write('HeIsBelow', ['HE IS', 'BELOW'], 921); write('HeHearsYou', ['HE HEARS', 'YOU'], 941); write('PrayLouder', ['PRAY', 'LOUDER'], 951)
 # Tally: days counted by the guard
 a = np.zeros((N, N)); r = np.random.default_rng(931)

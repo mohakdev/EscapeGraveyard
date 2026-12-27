@@ -8,7 +8,8 @@ next time it is generated.
 |---|---|
 | `make_textures.py` | Writes a colour and a normal map for each surface |
 | `make_models.py` | Builds the models and exports FBX files |
-| `make_sounds.py` | Writes `Stone_Grind.wav` and `Cult_Drone.wav`. Run it like the textures, with `Assets/Audio` as the output folder |
+| `make_sounds.py` | Writes every generated sound: `Stone_Grind`, `Cult_Drone`, `Wind_Bed`, `Wind_Gust`, `Cricket_A` to `_C`, `Drawer_Wood`, `Drawer_Metal`, `Tray_Roll`, `Door_Creak`, `Page_Turn`, `Locked_Rattle`, `Wake_Ringing`, `Cloth_Rustle` and `Iron_Door`. Run it like the textures, with `Assets/Audio` as the output folder. `ONLY=Wind_Bed,Cricket_A` writes just those |
+| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup` and `Key_Turn`. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them |
 | `render_previews.py` | Renders preview pictures of some of the models |
 | `UnitySetup.cs.txt` | First-time import helper. A `.txt` file, so Unity does not compile it |
 
@@ -70,8 +71,8 @@ Shared helpers:
 | `run(a, b, h, doors)` | Wall outline with door openings |
 | `rect`, `arch`, `arcdoor` | Outlines for windows and doors |
 | `text` | Raised lettering |
-| `drawers` | Morgue drawer cabinet |
-| `skull`, `candle`, `candles`, `chain`, `invcross`, `acolyte` | Horror props shared by the church, crypt and mortuary |
+| `shell`, `drawer`, `cdoor`, `morgue` | Furniture that opens: hollow body, drawer, door, morgue cabinet. `take()` collects the moving parts for `export` |
+| `skull`, `candle`, `candles`, `chain`, `invcross`, `acolyte` | Horror props shared by the church, crypt and mortuary (no skulls there) |
 
 What builds what:
 
@@ -84,9 +85,15 @@ What builds what:
 | `church` | Church |
 | `graveyard` | The assembled `Graveyard.fbx` |
 | `crow`, `pine` | Crow, pine trees. `bare` sets how much trunk shows below the branches, as in `Pine_Tall` |
+| `vegetation` | Everything named `Veg_...` |
+| `hands` | `FirstPerson_Arms`: both arms and the torch. Written in Unity camera space (x right, y up, z forward, eye at zero) |
 | `cars`, `clean_cars` | Vehicles |
 | `lamp`, `lot` | Street lamp, parking lot |
-| `mortuary` | Mortuary, slab, shrouded body, coffin |
+| `mortuary` | Mortuary (with the lock on front door leaf L), slab, shrouded body, coffin. `retint` gives each wall the covering of the room it faces |
+| `furniture`, `readables` | `Furn_...`; books and note |
+| `bodies` | `Body_...` except the shrouded one. Sculpted, then a sheet is dropped on with Blender's cloth simulation, so it takes a minute or two. `face=True` lays a small cloth over the face; that one is shaped by formula |
+| `spider` | `Spider`: body, two fangs and eight legs, each a separate object that pivots where it joins the body |
+| `key` | `Key_Mortuary`, the front door key |
 | `guardroom` | Guard room |
 | `keepsakes` | Everything named `Keepsake_...` |
 | `church_props` | Church furniture: pews, altar, hanging cross |
@@ -102,6 +109,13 @@ What builds what:
 Scene links and code rely on these, so keep them the same:
 
 - `Church_SecretDoor`, `Mortuary_Embers`
+- `Arm_L`, `Arm_R`, `Torch`
+- `Spider_Leg_` + side and number, `Spider_Fang_` + side
+- names starting with `Drawer_`, `Tray_`, `DoorL_` and `DoorR_`: each has an `Openable` in the scene or prefab. A renamed or new
+  one needs the component and a `MeshCollider` added by hand
+- `Hatch_` + column and row, the door in front of the `Tray_` with the same number: has a `MeshCollider` and its own `Openable`,
+  whose Inside is that tray
+- names starting with `Pine` or `DeadTree`
 - `Mortuary_Body`, `Mortuary_Door_L`, `Mortuary_Door_R`
 - `Mortuary_Bulb_` + `Hall`, `Cold`, `Corridor`, `Autopsy`, `Office`, `Coffins`
 - `Guardroom_Body`, `Guardroom_Door`
@@ -111,7 +125,7 @@ Scene links and code rely on these, so keep them the same:
 
 ## Surfaces and marks
 
-- `StoneBrick` covers the mortuary, guard room and fence. The church and crypt use `ChurchBrick`: burnt, with blood in
+- Each building has its own walls and floor; see [scene.md](scene.md#walls-and-floors). The church and crypt use `ChurchBrick`: burnt, with blood in
   the joints. It covers 4 m per repeat instead of 2 so the blood doesn't visibly repeat, and is 2048 px to stay sharp.
 - Ageing helpers in `make_textures.py`: `aged` (any brickwork), `cracks`, `streaks` (damp).
 - One-off marks are separate `Mark_<name>.png` files with transparency, made by `mark`, `drips`, `brush` and `write`.
@@ -119,12 +133,24 @@ Scene links and code rely on these, so keep them the same:
 - `ONLY=` takes mark names too, for example `ONLY=Mark_Sigil`.
 - A new mark needs a material: duplicate an existing `Mark_...` material and swap its Base Map.
 
+- A mark made without a colour is dried blood: `DRIED` and `DRIED_D` set its browns, `OLD` its cracks and flaking.
+- `Mark_Sigil`, the pentagram, isn't used in the scene but is kept for later. See
+  [scene.md](scene.md#the-pentagram-removed-kept-for-later).
+
+## Trees
+
+`TALL` in `make_models.py` stretches the trees upwards only. Raise it for taller trees; paths stay clear because the width
+doesn't change.
+
 ## Glowing materials
 
 `LampGlass_Lit`, `LampGlass_Cold`, `StainedGlass_Lit`, `Embers` and `Eyes` glow. Unity silently turns emission off if the
 material's Global Illumination setting is None, so keep it on Baked.
 
 ## Adding a material
+
+After changing which materials a model uses, check its glowing parts in the scene: material changes made on a scene object are
+stored by slot number and can land on the wrong part.
 
 1. Add the texture to `make_textures.py` and generate it with `ONLY=<name>`.
 2. Add the name and its repeat size to `TILE` in `make_models.py`.

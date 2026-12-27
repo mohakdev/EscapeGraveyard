@@ -32,6 +32,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: FloorSlabs
+    second: {fileID: 2100000, guid: 6af157a99b741455e947ddfeffa6de44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Grass
     second: {fileID: 2100000, guid: dd28212a54ecd42d9aae0d15f6549099, type: 2}
   - first:

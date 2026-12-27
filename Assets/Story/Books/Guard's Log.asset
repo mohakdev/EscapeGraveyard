@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd500d457159c44978d1d9f464a680b9, type: 3}
+  m_Name: Guard's Log
+  m_EditorClassIdentifier: Assembly-CSharp::BookText
+  title: Guard's Log
+  singleSheet: 0
+  pages:
+  - 'GUARD ROOM. NIGHT LOG
+
+
+    21:00  Gate locked. Quiet.
+
+    22:30  Walked the east path. Quiet.
+
+    00:15  Lantern seen among the trees. Nobody there.'
+  - '01:40  Crows all went up at once.
+
+
+    02:05  Knocking. Checked the door, both windows.
+
+
+    02:10  Knocking again. It is coming from under the floor.'
+  - '02:30  Stopped.
+
+
+    03:00  Quiet.
+
+
+    03:20  Too quiet. No crickets.'
+  - 'Note for the day man: do not walk the wood alone, and do not answer if it uses your name.'

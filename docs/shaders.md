@@ -37,3 +37,13 @@ Both are hand-written URP shaders in `Assets/Shaders`.
 - Each particle is a soft round puff worked out in the shader, so it needs no texture.
 - Puffs fade out between 5 m and 1 m from the camera, so mist never pops in the player's face.
 - It is unlit: lamps and the flashlight don't brighten it.
+
+## Eyelids
+
+`Assets/Shaders/Eyelids.shader`, used by `Assets/UI/Eyelids.mat` on a full-screen UI image. Black except for an eye-shaped gap.
+
+| Property | Meaning |
+|---|---|
+| Lid Colour | Near black |
+| Open (`_Open`) | 0 shut, 1 the whole screen shows. `WakeUpScene` drives it on its own copy of the material |
+| Edge Softness | Width of the soft edge |

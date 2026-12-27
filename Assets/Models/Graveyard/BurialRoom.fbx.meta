@@ -22,6 +22,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: FloorSlabs
+    second: {fileID: 2100000, guid: 6af157a99b741455e947ddfeffa6de44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Iron
     second: {fileID: 2100000, guid: de0f16380e3ff45cfbe480a8d254ac7b, type: 2}
   - first:
@@ -34,6 +39,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Leather
     second: {fileID: 2100000, guid: 2ccd1a73b5c4d46a886304ab4fafb4ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Limestone
+    second: {fileID: 2100000, guid: 6cca7bd9c782f4f72bd4ca756566df45, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

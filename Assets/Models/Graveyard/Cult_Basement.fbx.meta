@@ -42,6 +42,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Fieldstone
+    second: {fileID: 2100000, guid: 3a5df50b316d24dfdacf275a7d8a1627, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FloorSlabs
+    second: {fileID: 2100000, guid: 6af157a99b741455e947ddfeffa6de44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Iron
     second: {fileID: 2100000, guid: de0f16380e3ff45cfbe480a8d254ac7b, type: 2}
   - first:

@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Limestone
+    second: {fileID: 2100000, guid: 6cca7bd9c782f4f72bd4ca756566df45, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: RoofSlate
     second: {fileID: 2100000, guid: aa96c833919144f938805305ae3997e4, type: 2}
   - first:

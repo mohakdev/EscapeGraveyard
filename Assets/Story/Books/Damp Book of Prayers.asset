@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd500d457159c44978d1d9f464a680b9, type: 3}
+  m_Name: Damp Book of Prayers
+  m_EditorClassIdentifier: Assembly-CSharp::BookText
+  title: Damp Book of Prayers
+  singleSheet: 0
+  pages:
+  - 'The pages have swollen with rain and most of the ink has run.
+
+
+    Only one prayer can still be read. It asks for a quiet night.'
+  - 'It has been copied out again below, by hand.
+
+
+    And again.
+
+
+    And again.'

@@ -32,6 +32,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Fieldstone
+    second: {fileID: 2100000, guid: 3a5df50b316d24dfdacf275a7d8a1627, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Iron
     second: {fileID: 2100000, guid: de0f16380e3ff45cfbe480a8d254ac7b, type: 2}
   - first:
@@ -44,6 +49,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Paper
     second: {fileID: 2100000, guid: a8666fd9ea6cb4ca3a3a7d1c0a2b8283, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PlasterCream
+    second: {fileID: 2100000, guid: 5cc245765a2b2452bbbaf7c1018b938a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

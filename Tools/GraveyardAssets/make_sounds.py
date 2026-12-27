@@ -3,9 +3,10 @@ import numpy as np, wave, sys, os
 OUT = sys.argv[sys.argv.index('--')+1]; os.makedirs(OUT, exist_ok=True); SR = 44100
 def band(x, lo, hi):                    # keep only frequencies between lo and hi
     f = np.fft.rfftfreq(len(x), 1/SR); X = np.fft.rfft(x); X *= 1/(1+(lo/np.maximum(f, 1e-3))**4)/(1+(f/hi)**4); y = np.fft.irfft(X, len(x)); return y/np.abs(y).max()
-def save(name, x):
-    x = x/np.abs(x).max()*.85
-    with wave.open(f'{OUT}/{name}.wav', 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32767).astype('<i2').tobytes())
+def save(name, x):                      # x: samples, or (samples, 2) for stereo
+    x = x/np.abs(x).max()*.85; ONLY = os.environ.get('ONLY', '')
+    if ONLY and name not in ONLY.split(','): return
+    with wave.open(f'{OUT}/{name}.wav', 'wb') as w: w.setnchannels(x.ndim); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32767).astype('<i2').tobytes())
     print('sound', name, round(len(x)/SR, 2), 's')
 # Stone_Grind: a heavy slab dragging, then landing. Matches SecretDoor's 5 second slide
 r = np.random.default_rng(1); L = 6.5; t = np.arange(int(SR*L))/SR; n = len(t)
@@ -20,3 +21,67 @@ x += band(r.normal(size=n), 220, 620)*.55*np.clip(np.sin(w(1/6)), 0, 1)**2+band(
 for b in np.arange(0, L, 2.0):
     for o, a in ((.3, 1.0), (.62, .7)): k = t-b-o; x += (k >= 0)*np.sin(2*np.pi*38*np.maximum(k, 0))*np.exp(-np.maximum(k, 0)*11)*np.clip(k/.012, 0, 1)*a*1.5
 save('Cult_Drone', x)
+# Wind: two stereo loops of different lengths, so together they take about 24 minutes to repeat. WindController blends them.
+# All filtering is circular (FFT) and every slow movement does whole cycles, so the ends meet.
+def slow(r, n, L, lo, hi, cycles):      # smooth random curve that loops: a few low harmonics, stretched to lo..hi
+    t = np.arange(n)/n; x = sum(r.normal()/k**.6*np.sin(2*np.pi*(k*t+r.random())) for k in range(1, cycles+1)); x = (x-x.min())/(x.max()-x.min()); return lo+(hi-lo)*x
+def howl(r, n, L, lo, hi, width):       # air whistling through railings: a narrow band of noise whose pitch slides
+    f = slow(r, n, L, lo, hi, 9); f += (round(f.mean()*L)-f.mean()*L)/L; q = np.fft.fftfreq(n, 1/SR)
+    z = np.fft.ifft(np.fft.fft(r.normal(size=n)+1j*r.normal(size=n))/(1+(q/width)**4)); return np.real(z/np.abs(z).max()*np.exp(2j*np.pi*np.cumsum(f)/SR))
+def ear(x, r, amount=.5):               # widen: each side gets the sound plus its own slightly delayed copy
+    return np.stack([x+amount*np.roll(x, int(r.uniform(300, 900))), x+amount*np.roll(x, -int(r.uniform(300, 900)))], 1)
+# Wind_Bed: always there. Deep air with a soft hiss of pines far away
+r = np.random.default_rng(21); L = 41; n = SR*L; g = slow(r, n, L, .45, 1, 7)
+x = sum(np.stack([band(r.normal(size=n), a, b) for _ in 'LR'], 1)*(v*e)[:, None] for a, b, v, e in ((35, 120, .55, g), (110, 380, .9, g), (300, 900, .35, g**2), (1400, 4200, .07, slow(r, n, L, .3, 1, 11))))
+save('Wind_Bed', x)
+# Wind_Gust: fades in with each gust. Rushing air, moaning railings, dry branches
+r = np.random.default_rng(34); L = 35; n = SR*L; g = slow(r, n, L, .35, 1, 12)
+x = sum(np.stack([band(r.normal(size=n), a, b) for _ in 'LR'], 1)*(v*e)[:, None] for a, b, v, e in ((60, 240, .5, g), (220, 750, .9, g), (700, 1900, .28, g**2), (2300, 6500, .13, g*slow(r, n, L, .2, 1, 40))))
+for lo, hi, w, v in ((255, 420, 7, .42), (430, 690, 10, .26), (800, 1180, 14, .10)): x += ear(howl(r, n, L, lo, hi, w)*slow(r, n, L, 0, 1, 10)**2*v, r)
+save('Wind_Gust', x)
+# Crickets: one insect per loop, mono, placed around the player by CricketChorus
+def cricket(name, seed, L, hz, pulses, pulse, gap, every):     # pulse and gap in seconds; every: seconds between chirps
+    r = np.random.default_rng(seed); n = int(SR*L); x = np.zeros(n); T = .15
+    while T < L-.35:
+        a = r.uniform(.8, 1); f0 = hz*r.uniform(.994, 1.006)
+        for k in range(pulses):
+            d = pulse*r.uniform(.93, 1.07); m = int(d*SR); s = int((T+k*(pulse+gap))*SR); q = np.arange(m)/SR; u = q/d
+            f = f0*(1.012-.03*u); ph = 2*np.pi*np.cumsum(f)/SR; e = np.sin(np.pi*u**.75)**1.3*(.55+.45*min(1, (k+1)/2.5))     # each wing stroke droops slightly in pitch
+            x[s:s+m] += a*e*(np.sin(ph)+.10*np.sin(2*ph+.7)+.03*np.sin(3*ph))
+        T += pulses*(pulse+gap)+every*r.uniform(.85, 1.2)*(1 if r.random() > .08 else 2.2)
+    wet = np.zeros(n)                   # faint bounce off stones and trunks
+    for _ in range(26): k = r.uniform(.012, .19); wet += np.roll(x, int(k*SR))*np.exp(-k*16)*r.choice([-1, 1])*.16
+    save(name, x+band(wet, 1500, 5200)*.16*np.abs(x).max())
+cricket('Cricket_A', 51, 11, 4550, 4, .017, .016, .42)
+cricket('Cricket_B', 52, 13, 4080, 3, .021, .019, .78)
+cricket('Cricket_C', 53, 12, 4930, 24, .013, .012, .95)
+# ---- things that open
+def thud(t, at, hz, amp=1, decay=28): k = t-at; return (k >= 0)*np.exp(-np.maximum(k, 0)*decay)*np.clip(k/.002, 0, 1)*np.sin(2*np.pi*hz*np.maximum(k, 0))*amp
+def knock(r, t, at, lo, hi, amp=1, decay=45): k = t-at; return band(r.normal(size=len(t)), lo, hi)*(k >= 0)*np.exp(-np.maximum(k, 0)*decay)*amp
+def rough(r, n, step): k = np.arange(0, n+step, step); return np.interp(np.arange(n), k, r.uniform(.2, 1, len(k)))
+for name, seed, lo, hi, L, hz in (('Drawer_Wood', 71, 260, 1700, .62, 130), ('Drawer_Metal', 72, 500, 4200, .75, 210)):
+    r = np.random.default_rng(seed); n = int(SR*(L+.35)); t = np.arange(n)/SR; env = np.clip(t/.05, 0, 1)*np.clip((L-t)/.08, 0, 1)
+    x = band(r.normal(size=n), lo, hi)*env*rough(r, n, 420)**1.6*.55+band(r.normal(size=n), 60, 240)*env*.35+knock(r, t, .01, 300, 2500, .5)+thud(t, L, hz, .9)+knock(r, t, L, 200, 2600, .8)
+    if 'Metal' in name: x += sum(np.sin(2*np.pi*f*t)*np.exp(-np.maximum(t-L, 0)*13)*(t >= L)*a for f, a in ((612, .22), (1433, .14), (2310, .08)))
+    save(name, x)
+r = np.random.default_rng(73); L = 2.0; n = int(SR*(L+.5)); t = np.arange(n)/SR       # Tray_Roll: morgue tray on rollers, latch first
+env = np.clip((t-.25)/.15, 0, 1)*np.clip((L-t)/.15, 0, 1); x = knock(r, t, .02, 500, 4500, 1)+thud(t, .02, 170, .8)+band(r.normal(size=n), 70, 420)*env*.8+band(r.normal(size=n), 900, 3600)*env*rough(r, n, 1500)**2*.45
+for k in np.arange(.3, L-.1, .115): x += knock(r, t, k+r.uniform(-.01, .01), 400, 2500, .25, 70)
+save('Tray_Roll', x+thud(t, L, 75, 1.2, 14)+knock(r, t, L, 200, 3000, .8)+sum(np.sin(2*np.pi*f*t)*np.exp(-np.maximum(t-L, 0)*9)*(t >= L)*.13 for f in (386, 911, 1507)))
+r = np.random.default_rng(74); L = 1.15; n = int(SR*(L+.25)); x = np.zeros(n); T = .03; t = np.arange(n)/SR       # Door_Creak: a dry hinge sticking and slipping
+while T < L:
+    u = T/L; m = int(.035*SR); s_ = int(T*SR); q = np.arange(m)/SR; f = 480+260*np.sin(3.1*u)+r.normal(0, 14); seg_ = sum(np.sin(2*np.pi*f*h*q+r.uniform(0, 6))/h**.8 for h in (1, 2.02, 3.1, 4.3))*np.exp(-q*120); x[s_:s_+m] += seg_[:n-s_]*np.sin(np.pi*min(u*1.05, 1))**.6*r.uniform(.5, 1); T += .0075+.012*(1-np.sin(np.pi*u))+r.uniform(0, .002)
+save('Door_Creak', x+knock(r, t, .0, 300, 2200, 1.6)+band(r.normal(size=n), 200, 900)*np.clip((L-t)/L, 0, 1)*.12)
+r = np.random.default_rng(75); n = int(SR*.62); t = np.arange(n)/SR; env = np.clip(t/.10, 0, 1)*np.exp(-np.maximum(t-.16, 0)*9); save('Page_Turn', band(r.normal(size=n), 1200, 7500)*env*rough(r, n, 260)**2.2+band(r.normal(size=n), 250, 900)*env*.18+knock(r, t, .40, 500, 5000, .22, 40))
+r = np.random.default_rng(76); n = int(SR*.6); t = np.arange(n)/SR; save('Locked_Rattle', sum(knock(r, t, a, 350, 3800, v)+thud(t, a, 190, v*.7) for a, v in ((.01, .9), (.10, .6), (.21, 1), (.29, .5))))
+# ---- scene 1: waking and the front doors. The key, the breathing and the spider are real recordings: see mix_sounds.py
+def ring(t, at, freqs, amp, decay): k = np.maximum(t-at, 0); return (t >= at)*np.exp(-k*decay)*sum(np.sin(2*np.pi*f*k)*a for f, a in freqs)*amp
+r = np.random.default_rng(101); L = 7.0; n = int(SR*L); t = np.arange(n)/SR          # Wake_Ringing: ears ringing, a dull pressure behind it
+save('Wake_Ringing', (np.sin(2*np.pi*3140*t)*.32+np.sin(2*np.pi*3147*t)*.22+np.sin(2*np.pi*5230*t)*.06+band(r.normal(size=n), 40, 160)*.7)*np.clip(t/.6, 0, 1)*np.clip((L-t)/5, 0, 1)**1.8)
+r = np.random.default_rng(102); L = 1.7; n = int(SR*L); t = np.arange(n)/SR; e = sum(np.exp(-((t-a)/w)**2)*v for a, w, v in ((.25, .13, .7), (.62, .2, 1), (1.12, .16, .6)))      # Cloth_Rustle: sitting up
+save('Cloth_Rustle', band(r.normal(size=n), 900, 6500)*e*rough(r, n, 330)**2+band(r.normal(size=n), 120, 500)*e*.35)
+r = np.random.default_rng(105); L = 3.2; n = int(SR*(L+.7)); t = np.arange(n)/SR; x = np.zeros(n); T = .05         # Iron_Door: two heavy leaves groaning open
+while T < L:
+    u = T/L; m = int(.07*SR); s_ = int(T*SR); q = np.arange(m)/SR; f = 178+95*np.sin(2.6*u+.4)+r.normal(0, 5); g_ = sum(np.sin(2*np.pi*f*h*q+r.uniform(0, 6))/h**.75 for h in (1, 2.03, 2.97, 4.1, 5.4))*np.exp(-q*62); x[s_:s_+m] += g_[:n-s_]*np.sin(np.pi*min(u*1.03, 1))**.7*r.uniform(.5, 1); T += .012+.016*(1-np.sin(np.pi*u))+r.uniform(0, .004)
+e = np.clip(t/.3, 0, 1)*np.clip((L-t)/.4, 0, 1)
+save('Iron_Door', x+band(r.normal(size=n), 45, 210)*e*1.1+band(r.normal(size=n), 400, 1500)*e*rough(r, n, 1300)**2*.3+thud(t, L, 55, 1.6, 9)+knock(r, t, L, 150, 1800, .8, 22)+ring(t, L, ((196, .4), (437, .25), (812, .15)), .5, 5))

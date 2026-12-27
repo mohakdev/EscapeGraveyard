@@ -26,6 +26,9 @@ public class FirstPersonController : MonoBehaviour
     float pitch;
     float verticalVelocity;
 
+    /// <summary>While true the player can't walk, jump or look, but still falls. Used by the reading screen; cutscenes can use it too.</summary>
+    public bool InputBlocked { get; set; }
+
     void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -40,8 +43,9 @@ public class FirstPersonController : MonoBehaviour
 
     void Update()
     {
-        UpdateCursor();
-        if (Cursor.lockState == CursorLockMode.Locked)
+        if (!InputBlocked)
+            UpdateCursor();
+        if (!InputBlocked && Cursor.lockState == CursorLockMode.Locked)
             Look();
         Move();
     }
@@ -66,18 +70,29 @@ public class FirstPersonController : MonoBehaviour
         cameraTransform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }
 
+    /// <summary>Turns the player's view towards a point by at most this many degrees. For scripts that hold the player with InputBlocked.</summary>
+    public void TurnTowards(Vector3 point, float maxDegrees)
+    {
+        Vector3 to = point - cameraTransform.position;
+        float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+        float down = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+        transform.rotation = Quaternion.Euler(0f, Mathf.MoveTowardsAngle(transform.eulerAngles.y, yaw, maxDegrees), 0f);
+        pitch = Mathf.Clamp(Mathf.MoveTowards(pitch, down, maxDegrees), -maxLookAngle, maxLookAngle);
+        cameraTransform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+    }
+
     void Move()
     {
         if (controller.isGrounded)
         {
             if (verticalVelocity < 0f)
                 verticalVelocity = GroundedVelocity;
-            if (jumpAction.WasPressedThisFrame())
+            if (!InputBlocked && jumpAction.WasPressedThisFrame())
                 verticalVelocity = Mathf.Sqrt(-2f * gravity * jumpHeight);
         }
         verticalVelocity += gravity * Time.deltaTime;
 
-        Vector2 input = moveAction.ReadValue<Vector2>();
+        Vector2 input = InputBlocked ? Vector2.zero : moveAction.ReadValue<Vector2>();
         Vector3 direction = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
         float speed = sprintAction.IsPressed() ? sprintSpeed : walkSpeed;
         controller.Move((direction * speed + Vector3.up * verticalVelocity) * Time.deltaTime);

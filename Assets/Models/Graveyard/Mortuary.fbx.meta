@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: BrickRed
+    second: {fileID: 2100000, guid: 2702ba886668540e1930702d41e7e1c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Chrome
     second: {fileID: 2100000, guid: 7f674d8ad97064696be593cf5a6d5e46, type: 2}
   - first:
@@ -34,6 +39,21 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Embers
     second: {fileID: 2100000, guid: a1790a91257ab4d76b2b288c70000922, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FloorBoards
+    second: {fileID: 2100000, guid: 222873181482e4da68a7e497854b6e74, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FloorSlabs
+    second: {fileID: 2100000, guid: 6af157a99b741455e947ddfeffa6de44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FloorTiles
+    second: {fileID: 2100000, guid: 408d3ec4156e94183827207850f44a6b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -77,6 +97,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: PlasterCream
+    second: {fileID: 2100000, guid: 5cc245765a2b2452bbbaf7c1018b938a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PlasterGreen
+    second: {fileID: 2100000, guid: 2bc2adb96a4ad40ee9f0e5659b783691, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Porcelain
     second: {fileID: 2100000, guid: 4b45eed9012bc4dfea61d7e2a97acc9a, type: 2}
   - first:
@@ -114,6 +144,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: ToyRed
     second: {fileID: 2100000, guid: 25571ddd835c74c72877d8c38c57f3cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: WallTiles
+    second: {fileID: 2100000, guid: 45faa2fc8ea524fa9ac6e27897216c36, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wallpaper
+    second: {fileID: 2100000, guid: 4cc6d9373caf74e94bd60012bedae3e2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

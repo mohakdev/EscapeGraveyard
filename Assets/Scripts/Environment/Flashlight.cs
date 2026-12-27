@@ -10,7 +10,7 @@ public class Flashlight : MonoBehaviour
 
     [Tooltip("Full brightness beyond this distance; closer surfaces get less light.")]
     [SerializeField] float fullPowerDistance = 7f;
-    [SerializeField, Range(0.01f, 1f)] float minimumPower = 0.05f;
+    [SerializeField, Range(0.0001f, 1f)] float minimumPower = 0.0005f;
 
     static readonly RaycastHit[] hits = new RaycastHit[16];
     static Flashlight current;
@@ -65,7 +65,8 @@ public class Flashlight : MonoBehaviour
         transform.rotation = rotation;
 
         // Light falls off with distance squared, so scaling by distance squared keeps nearby surfaces evenly lit.
-        float distance = Physics.Raycast(transform.parent.position, transform.forward, out RaycastHit hit, fullPowerDistance, ~0, QueryTriggerInteraction.Ignore)
+        // Measured from the light itself, which sits at the front of the torch and can be centimetres from a wall.
+        float distance = Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, fullPowerDistance, ~0, QueryTriggerInteraction.Ignore)
             ? hit.distance / fullPowerDistance : 1f;
         power = Mathf.Lerp(power, Mathf.Max(distance * distance, minimumPower), 1f - Mathf.Exp(-8f * Time.deltaTime));
         lamp.intensity = baseIntensity * power;

@@ -3,5 +3,25 @@ Crow_Caw_01-03   Cut from "Corvus cornix.ogg", Wikimedia Commons, public domain.
 Crow_WingFlap    Generated for this project.
 Stone_Grind      Generated for this project (Tools/GraveyardAssets/make_sounds.py).
 Cult_Drone       Generated for this project (Tools/GraveyardAssets/make_sounds.py).
-Wind_Loop        Epic Stock Media, "Synthesized Nature Loops and Sounds", from the Sonniss GDC 2026 Game Audio Bundle
+Wind_Bed, Wind_Gust, Cricket_A-C, Drawer_Wood, Drawer_Metal, Tray_Roll, Door_Creak, Page_Turn, Locked_Rattle,
+Wake_Ringing, Cloth_Rustle, Iron_Door
+                 Generated for this project (Tools/GraveyardAssets/make_sounds.py).
+Wind_Loop        No longer used in the scene. Epic Stock Media, "Synthesized Nature Loops and Sounds", from the Sonniss GDC 2026 Game Audio Bundle
                  (your local SFX library). Covered by the Sonniss GDC bundle licence.
+
+Mixed from real recordings by Tools/GraveyardAssets/mix_sounds.py. The name in brackets is the source file's name in that script.
+  BigSoundBank.com, Joseph Sardin, CC0 (https://bigsoundbank.com/licenses.html). Credit is optional.
+    Breath_Heavy     "Man Breathing" (b_2195)
+    Breath_Pant      "Breathless Man" (b_1103)
+    Heartbeat        "Heart Beat #4" (b_1929)
+    Key_Turn         "Lock and big key" (b_0378)
+    Key_Pickup       "Keys in a hand" (b_0445)
+    Spider_Scare     "Barn Owl #1" (b_1400)
+  Sonniss GDC Game Audio Bundles, covered by the Sonniss GDC bundle licence.
+    Breath_Gasp      UberDuo, "Inhale - Owen", gasp 17 (L_gasp)
+    Spider_Scare     344 Audio, "Jump Scares", Slasher Hit 05 (L_slasher)
+                     Phil Michalski, "PARANOIA", Impact 11 (L_paranoia)
+                     Epic Stock Media, "Humanoid Creatures Vol 4", Orc Male Attack 03 (L_orc)
+                     Gamemaster Audio, "Punch and Combat Sounds", punch_grit_wet_impact_05 (L_grit)
+                     Articulated Sounds, "Bones & Blood", stab dagger in bodyparts flesh (L_dagger)
+                     BluezoneCorp, "Invader - Alien Creature", debris impact 011 (L_alien)
