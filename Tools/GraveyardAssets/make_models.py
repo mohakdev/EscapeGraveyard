@@ -1212,6 +1212,57 @@ def hands():
         for p in o.data.polygons: p.use_smooth = o.data.materials[p.material_index].name == 'Skin'
     export('FirstPerson_Arms', [A, B, C])
 
+def reach():                                    # the free hand in the poses it needs to touch things, real size, in Unity axes (x right, y up, z forward) like hands()
+    # Reach_Key: pivot in the middle of the key's bow, key along +z. Reach_Palm: pivot on the palm, pressing towards +z. Reach_Grip: pivot in the middle of an upright bar.
+    # Each hand ends at a round wrist; Reach_Sleeve (pivot at the wrist, arm along -z) is turned towards the shoulder by ReachingHand, which also holds the wrist positions.
+    CAM = Matrix(((-1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    def hand(name, fingers, palm, wrist, thumb, nails, xf=Matrix()):
+        m = M(); m.xf = CAM@xf
+        for F, r in fingers: m.tube(F, [r*1.15]+[r*1.04]*(len(F)-2)+[r*.7], 10, 'Skin')
+        for a, b in palm: m.tube([V(wrist).lerp(V(a), .25), a, (V(a)+V(b))/2, b], [.0120, .0165, .0155, .0122], 10, 'Skin')
+        m.tube([V(wrist).lerp(V(thumb[0]), .2)]+thumb, [.010, .0165, .0165, .0125, .0112, .0078], 10, 'Skin')
+        c = sum((V(a) for a, _ in palm), V())/len(palm); w = V(wrist); m.tube([w+(w-c).normalized()*.012, w, (w+c)/2, c], [.017, .0245, .0245, .0190], 12, 'Skin')
+        o = obj(m.mesh(name+'_raw')); bpy.context.view_layer.objects.active = o
+        a = o.modifiers.new('r', 'REMESH'); a.mode = 'VOXEL'; a.voxel_size = .0020
+        a = o.modifiers.new('s', 'SMOOTH'); a.factor = .5; a.iterations = 4
+        a = o.modifiers.new('d', 'DECIMATE'); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); a.ratio = min(1, 2400/max(1, len(e.data.polygons)*2)); bpy.context.view_layer.update()
+        e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; m = M(); m.add([v.co.copy() for v in e.vertices], list({frozenset(p.vertices): list(p.vertices) for p in e.polygons}.values()), 'Skin'); bpy.data.objects.remove(o)
+        m.xf = CAM@xf
+        for p, d, n, k in nails:
+            p, d, n = V(p), V(d).normalized(), V(n); n = (n-d*n.dot(d)).normalized(); s = d.cross(n)
+            ring = lambda q, h: [p+n*h+s*k*q*cos(2*pi*i/8)+d*k*1.25*q*sin(2*pi*i/8) for i in range(8)]
+            m.rings([ring(1, k*.75), ring(1, k*1.30), ring(.6, k*1.46)], 'Bone')
+        me = m.mesh(name)
+        for p in me.polygons: p.use_smooth = me.materials[p.material_index].name == 'Skin'
+        return obj(me)
+    P = []
+    # key: a fist with the thumb pressing the bow onto the side of the first finger. Modelled thumb up, then rolled palm up, so turning the key brings the thumb up
+    F = [([(-.040, -.012, -.030), (-.036, -.014, -.008), (-.030, -.0165, .012), (-.014, -.0175, .016), (.002, -.0175, .010), (.012, -.020, -.002), (.012, -.023, -.014)], .0105),
+         ([(-.040, -.031, -.034), (-.037, -.034, -.012), (-.031, -.037, .009), (-.014, -.038, .012), (.002, -.038, .006), (.011, -.039, -.008), (.010, -.040, -.020)], .0108),
+         ([(-.037, -.050, -.040), (-.034, -.054, -.020), (-.029, -.057, -.001), (-.013, -.058, .002), (.001, -.058, -.004), (.009, -.058, -.017), (.008, -.058, -.029)], .0102),
+         ([(-.032, -.066, -.048), (-.030, -.071, -.031), (-.025, -.074, -.015), (-.012, -.075, -.012), (-.001, -.075, -.017), (.006, -.074, -.028), (.005, -.073, -.038)], .0090)]
+    W = [(-.024, -.022, -.110), (-.026, -.032, -.112), (-.025, -.043, -.112), (-.022, -.052, -.110)]
+    T = [(-.012, -.028, -.100), (-.002, -.006, -.072), (-.004, .011, -.036), (-.002, .0155, -.010), (.000, .0140, .012)]
+    P.append(hand('Reach_Key', F, [(W[i], F[i][0][0]) for i in range(4)], (-.024, -.038, -.135), T, [(T[3], (.02, -.02, .22), (0, 1, 0), .0068)], Matrix.Rotation(radians(90), 4, 'Z')))
+    # palm: flat against the door, fingers up and a little apart
+    F = []; N = []
+    for x, y, l, r, s in ((.033, .040, .074, .0096, .10), (.011, .046, .082, .0100, .02), (-.011, .043, .076, .0095, -.07), (-.031, .032, .060, .0084, -.20)):
+        q = lambda k, z: (x+s*l*k, y+l*k, z); f = [q(0, -.015), q(.25, -.0135), q(.5, -.0125), q(.75, -.0105), q(1, -.0095)]; F.append((f, r)); N.append((q(.88, -.0105), (s, 1, .02), (0, 0, -1), r*.66))
+    W = [(.017, -.045, -.021), (.006, -.047, -.022), (-.007, -.047, -.022), (-.018, -.044, -.020)]; T = [(.014, -.046, -.021), (.034, -.024, -.019), (.053, .000, -.0145), (.064, .021, -.0125), (.070, .037, -.0100)]
+    P.append(hand('Reach_Palm', F, [(W[i], F[i][0][0]) for i in range(4)], (0, -.072, -.030), T, N+[(T[3], (.3, .8, .08), (.15, 0, -1), .0066)]))
+    # grip: fingers round the far side of the bar and back, thumb across the near side
+    F = []
+    for y, r in ((.034, .0102), (.012, .0106), (-.010, .0101), (-.031, .0090)):
+        F.append(([(q*cos(radians(a)), y, q*sin(radians(a))) for a, q in ((197, .044), (165, .041), (130, .037), (95, .034), (60, .033), (25, .032), (-8, .031))], r))
+    W = [(-.036, .015, -.082), (-.038, .005, -.084), (-.037, -.007, -.084), (-.034, -.018, -.082)]; T = [(-.028, .012, -.074), (-.014, .028, -.054), (.002, .036, -.038), (.019, .035, -.031), (.033, .032, -.022)]
+    P.append(hand('Reach_Grip', F, [(W[i], F[i][0][0]) for i in range(4)], (-.036, -.002, -.106), T, [(T[3], (.5, -.1, .25), (-.35, .2, -1), .0066)]))
+    m = M(); m.xf = CAM; R = random.Random(21); Z = [.012, .002, -.02]; K = [.034, .040, .0385]     # creased cloth: a slim forearm, a little fuller towards the elbow
+    while Z[-1] > -1.06: Z.append(Z[-1]-R.uniform(.018, .034)); K.append((.040+.012*min(1, -Z[-1]/.3))*(1.035 if len(Z) % 2 else .965)+R.uniform(-.0008, .0008))
+    m.tube([(R.uniform(-.0015, .0015), R.uniform(-.0015, .0015), z) for z in Z+[-1.1]], K+[.052], 14, 'Leather'); m.tube([(0, 0, -.026), (0, 0, -.034)], [.0418, .0418], 14, 'Leather')
+    me = m.mesh('Reach_Sleeve')
+    for p in me.polygons: p.use_smooth = True
+    P.append(obj(me)); export('FirstPerson_Reach', P)
+
 # ---------------------------------------------------------------- loose furniture and things to read (pivot: floor, middle of the front edge / centre of the book)
 def furniture():
     m = M(); xf = Matrix(); shell(m, xf, -.55, .55, 0, .5, .08, 1.98, 'Wood', (), (.50, 1.0, 1.45)); m.box(-.6, .6, -.05, .52, 1.98, 2.05, 'Wood', True); m.box(-.58, .58, -.03, .5, 0, .09, 'Wood', True)
@@ -1359,6 +1410,21 @@ def key():                                      # old iron key about 0.13 m long
     m.xf = Matrix.Translation((-.045, -.072, .001))@Matrix.Rotation(.5, 4, 'Z'); m.prism([(-.026, -.013), (.012, -.013), (.019, 0), (.012, .013), (-.026, .013)], 0, .0012, 'Z', 'Paper'); m.xf = Matrix()
     export('Key_Mortuary', [obj(m.mesh('Key_Mortuary'))])
 
+def lock_plate():                               # small lock for a drawer: a plate with a keyhole. Pivot in the middle of the hole, on the surface it is fixed to
+    m = M(); hole = [(.0085*cos(a), .003+.0085*sin(a)) for a in [radians(-62+i*(304/11)) for i in range(12)]]+[(-.006, -.017), (.006, -.017)]
+    m.prism([(-.026, -.034), (.026, -.034), (.026, .026), (0, .036), (-.026, .026)], -.005, 0, 'Y', 'Chrome', [hole]); m.box(-.014, .014, -.0012, 0, -.022, .016, 'Rubber')
+    for x in (-.019, .019):
+        for z in (-.027, .021): m.box(x-.003, x+.003, -.0075, -.005, z-.003, z+.003, 'Iron')
+    export('Lock_Plate', [obj(m.mesh('Lock_Plate'))])
+
+def lights():                                   # a wall switch (pivot on the wall, middle of the plate) and a hanging lamp (pivot in the middle of the bulb), both to be placed in Unity
+    m = M(); m.box(-.042, .042, -.010, 0, -.066, .066, 'Porcelain'); m.box(-.034, .034, -.015, -.009, -.058, .058, 'Porcelain'); m.box(-.009, .009, -.0165, -.0145, -.022, .022, 'Rubber')
+    for z in (-.044, .044): m.box(-.004, .004, -.018, -.014, z-.004, z+.004, 'Iron')
+    v = M(); v.tube([(0, .002, 0), (0, -.012, 0), (0, -.030, 0), (0, -.036, 0)], [.0045, .0050, .0075, .0045], 8, 'Chrome')
+    export('Light_Switch', [obj(m.mesh('Light_Switch_Plate', .002)), obj(v.mesh('Light_Switch_Lever'), loc=(0, -.014, 0))])
+    m = M(); m.tube([(0, 0, 1.25), (0, 0, .12)], [.012, .012], 4, 'Iron'); m.lathe([(.05, .17), (.34, -.06), (.32, -.08), (.04, .12)], 10, 'Iron')      # same shape as pend() in mortuary()
+    g = M(); g.lathe([(.03, .1), (.09, 0), (.07, -.1), (.01, -.13)], 7, 'LampGlass'); export('Lamp_Pendant', [obj(m.mesh('Lamp_Shade')), obj(g.mesh('Lamp_Bulb'))])
+
 grounds(); yard(); church(); graveyard()
 
 crow(); pine('Pine_A', 5, 9.5); pine('Pine_B', 9, 8.0); pine('Pine_Tall', 14, 11.5, 3.4); cars(); lamp(); lot()
@@ -1368,4 +1434,4 @@ church_props(); crypt(); skull_stake()
 ruins(); basement()
 SC = (1.15, 1.15, 1.4); names(); SC = (1, 1, 1)     # same scale as the headstones
 burial_room()
-vegetation(); hands(); furniture(); readables(); bodies(); spider(); key()
+vegetation(); hands(); reach(); furniture(); readables(); bodies(); spider(); key(); lock_plate(); lights()

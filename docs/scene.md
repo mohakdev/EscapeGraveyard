@@ -9,7 +9,7 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 
 | Object | Contents |
 |---|---|
-| Player | `CharacterController`, first-person controller, camera, flashlight, `Hands` and their `Hand Light` |
+| Player | `CharacterController`, first-person controller, camera, flashlight, `Hands` and their `Hand Light`, `Reaching Hand` |
 | Paths, Ground, Fences, Graves, Trees, Pines | Placed models. Ground tile names must start with `Ground` for grass to grow |
 | Vegetation | 560 bushes, brambles, ferns, weeds and toadstools |
 | Church | The church, its furniture, the crypt, their lights, and `Marks` |
@@ -22,7 +22,9 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 | Crows | 14 crows, and `Perches` with their landing spots |
 | Lighting | Moon, main church lights, post-processing |
 | Atmosphere | Wind, grass, ground mist, crickets |
-| Interaction UI | Hint, message line, aiming dot and the reading screen |
+| Interaction UI | Hint, message line, [objective](scripts.md#objectiveline), aiming dot and the reading screen |
+| Story | [Story progress](scripts.md#storykeeper) and the [Handbook](scripts.md#handbook) |
+| Pause Menu, EventSystem | The [pause menu](scripts.md#menu-scripts), and what lets it take clicks and keys |
 | Scene 1 - Waking Up | The opening cutscene, its camera poses and the eyelids |
 | Boundary | Six invisible walls round the play area |
 
@@ -152,18 +154,21 @@ Z = -21.4.
 |---|---|---|
 | Entrance hall | Desk, bench, clock (stopped at 2 o'clock), notice board, rug | `Mortuary Lamp` |
 | Office | Desk, chair, bookshelf, filing cabinets (all drawers open) | `Office Lamp` |
-| Viewing chapel | Bier, candles, upside-down cross, stained glass | 1 coffin, `Chapel Candlelight` |
+| Viewing chapel | Bier, candles, upside-down cross, stained glass | 1 coffin, `Chapel Lamp` and its fitting, `Chapel Candlelight` (out) |
 | Autopsy | Drain table, sink counter, jars, instrument tray | 1 body, `Autopsy Lamp` |
 | Coffin store | Rack, workbench, planks | 3 coffins, `Coffin Store Lamp` |
 | Corridor | Trolley | 1 body, `Corridor Lamp` |
 | Cold storage | 15 cabinets: a hatch that swings sideways, then a tray that rolls out; floor drain | 3 slabs, 2 bodies, 6 more on trays, `Spider` ([jumpscare](interaction.md#spiderscare)), `Cold Storage Lamp` |
-| Crematorium | Furnace, loading tray, urns, ash heap | 1 body, `Furnace Glow` |
+| Crematorium | Furnace, loading tray, urns, ash heap | 1 body, `Crematorium Lamp` and its fitting |
 
 Two more coffins are stacked outside, and the player starts in cold storage, beside the empty slab they wake on.
 
-- Each lamp's `FlickerLight` dims its own bulb object, `Mortuary_Bulb_<room>`. `Furnace Glow` dims `Mortuary_Embers`.
-  The chapel light has no bulb.
-- All eight lights cast shadows. If the frame rate drops here, turn shadows off on the corridor and office lamps first.
+- **Cold storage, the corridor and the entrance hall (reception) are always lit.** The other five rooms start dark, each with a
+  switch just inside its doorway, under `Mortuary/Light Switches`.
+- Each lamp's `FlickerLight` dims its own bulb: `Mortuary_Bulb_<room>`, or `Lamp_Bulb` in the chapel's and crematorium's fittings
+  (`Lamp_Pendant`). `Mortuary_Embers` glows faintly by itself.
+- All the lamps cast shadows, so the building costs most with every room switched on. If the frame rate drops here, turn shadows
+  off on the corridor and office lamps first.
 
 ## Guard room
 
@@ -241,6 +246,22 @@ flat, facing up):
 - **Crow perches:** each child of `Crows/Perches` must sit on top of something, in the open air. If you move or delete
   whatever is under one, move the perch too, or crows will hover or fly into walls.
 - **Keepsakes:** they are not children of their graves, so move them together.
-- **Doors:** they are part of the building models, set ajar by rotating them, and no script opens them. The exception is the mortuary's front doors, which are placed shut and
-  open [with a key](interaction.md#keyitem-and-keydoor).
+- **Doors and gates:** they are part of the building and gate models. Each is placed **shut** in the scene and has a
+  [`HandDoor`](interaction.md#handdoor-and-reachinghand); Starts Ajar sets how far open it is when the game begins. The
+  mortuary's front doors need [a key](interaction.md#keyitem-and-keydoor) first. Keep their swing clear when placing things.
 - **Doorways:** the player is 1.8 m tall and 0.7 m wide, and can step up 0.35 m.
+
+## The main menu scene
+
+`Assets/Scenes/SampleScene.unity` is the first scene in the build, and `Graveyard` the second. Everything is under the
+`Main Menu` canvas: `Main Page`, `Options Page`, `Credits Page`, `New Game Page` (asks before replacing a save) and the `Blackout` used for fades. Scripts are in
+[scripts.md](scripts.md#menu-scripts).
+
+- The camera draws nothing, because the picture covers the screen. The gate, ground tile and light left from the original
+  sample scene are still there, unseen.
+- `Options Page` is the prefab `Assets/Prefabs/Menu/Options Page.prefab`, shared with the pause menu. Edit the prefab.
+- The credits are plain text on `Credits Page`. Update them along with `Assets/Audio/CREDITS.txt`.
+- **Background:** `Assets/Menu/MenuBackground.png` is a still of the graveyard, 2560 x 1440, so it does not follow changes to
+  the map. It was rendered from (24, 10, -18), aimed 13 degrees left of the church, at a 47 degree field of view, with fog
+  density 0.022 (half the game's, or the church would vanish) and brightened 1.8 times. The mortuary, its roof crow, the pines
+  in front of the church and two trees were hidden for the picture only.

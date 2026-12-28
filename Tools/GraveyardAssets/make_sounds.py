@@ -85,3 +85,19 @@ while T < L:
     u = T/L; m = int(.07*SR); s_ = int(T*SR); q = np.arange(m)/SR; f = 178+95*np.sin(2.6*u+.4)+r.normal(0, 5); g_ = sum(np.sin(2*np.pi*f*h*q+r.uniform(0, 6))/h**.75 for h in (1, 2.03, 2.97, 4.1, 5.4))*np.exp(-q*62); x[s_:s_+m] += g_[:n-s_]*np.sin(np.pi*min(u*1.03, 1))**.7*r.uniform(.5, 1); T += .012+.016*(1-np.sin(np.pi*u))+r.uniform(0, .004)
 e = np.clip(t/.3, 0, 1)*np.clip((L-t)/.4, 0, 1)
 save('Iron_Door', x+band(r.normal(size=n), 45, 210)*e*1.1+band(r.normal(size=n), 400, 1500)*e*rough(r, n, 1300)**2*.3+thud(t, L, 55, 1.6, 9)+knock(r, t, L, 150, 1800, .8, 22)+ring(t, L, ((196, .4), (437, .25), (812, .15)), .5, 5))
+# ---- doors and gates pushed by hand. Each groans while it moves, then knocks as it stops: 1.8 seconds, or 3.2 for the mortuary's iron leaves, the same as their Duration in Unity
+def groan(r, t, L, hz, sweep, decay, seg, step):        # a dry hinge sticking and slipping
+    n = len(t); x = np.zeros(n); T = .04
+    while T < L:
+        u = T/L; m = int(seg*SR); s_ = int(T*SR); q = np.arange(m)/SR; f = hz+sweep*np.sin(2.8*u+.3)+r.normal(0, hz*.03); g_ = sum(np.sin(2*np.pi*f*h*q+r.uniform(0, 6))/h**.78 for h in (1, 2.03, 3.02, 4.15))*np.exp(-q*3.5/seg*decay); x[s_:s_+m] += g_[:n-s_]*np.sin(np.pi*min(u*1.03, 1))**.7*r.uniform(.45, 1); T += step*(1.9-np.sin(np.pi*u))+r.uniform(0, step*.4)
+    return x
+for name, seed, hz, sweep, seg, step, iron, shut in (('Gate_Open', 111, 340, 210, .055, .011, 1, 0), ('Gate_Shut', 112, 420, -170, .055, .012, 1, 1), ('Door_Open', 113, 250, 130, .045, .012, 0, 0), ('Door_Shut', 114, 290, -90, .045, .014, 0, 1), ('Iron_Shut', 115, 190, -60, .07, .013, 2, 1)):
+    r = np.random.default_rng(seed); L = 3.2 if iron == 2 else 1.8; n = int(SR*(L+(1.3 if iron else .5))); t = np.arange(n)/SR; e = np.clip(t/.15, 0, 1)*np.clip((L-t)/.12, 0, 1)
+    x = groan(r, t, L, hz, sweep, 1, seg, step)*(.55 if shut else .8)+band(r.normal(size=n), 60, 300)*e*.4+knock(r, t, .02, 300, 2600, .5)
+    if shut: x += thud(t, L, 62 if iron == 2 else 95, 1.6, 14)+knock(r, t, L, 180, 2400, 1.2, 30)+knock(r, t, L+.07, 600, 4200, .5, 60)      # leaf, then latch
+    if iron: x += ring(t, L if shut else .03, ((318, .4), (811, .28), (1467, .2), (2230, .1)) if iron == 1 else ((151, .5), (402, .3), (790, .15)), .8 if shut else .25, 4.5)
+    save(name, x)
+# ---- light switches
+r = np.random.default_rng(121); n = int(SR*.22); t = np.arange(n)/SR; save('Switch_Click', knock(r, t, .004, 900, 6500, 1, 160)+thud(t, .004, 260, .5, 70)+knock(r, t, .034, 1400, 8000, .7, 220)+ring(t, .034, ((2900, .3), (4300, .2)), .25, 60))
+r = np.random.default_rng(122); L = 1.2; n = int(SR*L); t = np.arange(n)/SR; e = np.interp(t, (0, .07, .071, .19, .191, .24, .241, .54, .541, .63, .631, .69, .70), (0, .9, .2, .2, 1, 1, .15, .15, 1, 1, .3, 1, 0))      # Lamp_Fail: mains buzz in step with FlickerLight.Fail, then the filament goes
+save('Lamp_Fail', (np.sign(np.sin(2*np.pi*100*t))*.25+sum(np.sin(2*np.pi*100*h*t)/h for h in (1, 2, 3, 5, 7))*.3)*e*rough(r, n, 500)+sum(knock(r, t, a, 1500, 9000, .5, 200) for a in (.07, .24, .63))+knock(r, t, .69, 1200, 8000, 1, 120)+ring(t, .69, ((3650, .5), (5480, .35), (7900, .2)), .5, 14))

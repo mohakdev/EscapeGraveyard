@@ -1,0 +1,45 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>Tells the player what to do next: for a few seconds when it changes, and while they read the Handbook.</summary>
+[RequireComponent(typeof(Text))]
+public class ObjectiveLine : MonoBehaviour
+{
+    [SerializeField] StoryKeeper story;
+    [SerializeField] Handbook handbook;
+    [SerializeField] FirstPersonController player;
+    [Tooltip("Seconds it stays when it changes.")]
+    [SerializeField] float showTime = 7f;
+    [SerializeField] float fadeTime = 0.8f;
+
+    Text text;
+    float hideAt;
+
+    void Awake()
+    {
+        text = GetComponent<Text>();
+        text.text = "";
+        SetAlpha(0f);
+    }
+
+    void Update()
+    {
+        // Waits for cutscenes and books to finish, so it is never missed.
+        if ((!player.InputBlocked || handbook.IsReading) && text.text != story.Objective)
+        {
+            text.text = story.Objective;
+            hideAt = Time.time + showTime;
+            SetAlpha(0f);
+        }
+        float target = Time.time < hideAt || handbook.IsReading ? 1f : 0f;
+        if (!Mathf.Approximately(text.color.a, target))
+            SetAlpha(Mathf.MoveTowards(text.color.a, target, Time.deltaTime / Mathf.Max(fadeTime, 0.01f)));
+    }
+
+    void SetAlpha(float alpha)
+    {
+        Color color = text.color;
+        color.a = alpha;
+        text.color = color;
+    }
+}

@@ -4,7 +4,7 @@ Crow_WingFlap    Generated for this project.
 Stone_Grind      Generated for this project (Tools/GraveyardAssets/make_sounds.py).
 Cult_Drone       Generated for this project (Tools/GraveyardAssets/make_sounds.py).
 Wind_Bed, Wind_Gust, Cricket_A-C, Drawer_Wood, Drawer_Metal, Tray_Roll, Door_Creak, Page_Turn, Locked_Rattle,
-Wake_Ringing, Cloth_Rustle, Iron_Door
+Wake_Ringing, Cloth_Rustle, Iron_Door, Iron_Shut, Gate_Open, Gate_Shut, Door_Open, Door_Shut, Switch_Click, Lamp_Fail
                  Generated for this project (Tools/GraveyardAssets/make_sounds.py).
 Wind_Loop        No longer used in the scene. Epic Stock Media, "Synthesized Nature Loops and Sounds", from the Sonniss GDC 2026 Game Audio Bundle
                  (your local SFX library). Covered by the Sonniss GDC bundle licence.

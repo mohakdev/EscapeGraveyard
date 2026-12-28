@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -21,14 +22,15 @@ public class BookReader : MonoBehaviour
     static BookReader current;
 
     InputAction interact, move;
-    BookText book;
+    IReadOnlyList<string> pages; // null while shut
+    bool singleSheet;
     int page, openedFrame;
     bool releasePlayer, stickHeld;
 
     /// <summary>True while the player is reading.</summary>
-    public static bool IsOpen => current != null && current.book != null;
+    public static bool IsOpen => current != null && current.pages != null;
 
-    int PagesShown => book.singleSheet ? 1 : 2;
+    int PagesShown => singleSheet ? 1 : 2;
 
     void Awake()
     {
@@ -45,20 +47,25 @@ public class BookReader : MonoBehaviour
             current = null;
     }
 
-    public static void Open(BookText text)
+    public static void Open(BookText text) => Open(text.title, text.pages, text.singleSheet);
+
+    /// <param name="page">The page to open at, counted from 0. A book opens at the pair that page is in.</param>
+    public static void Open(string title, IReadOnlyList<string> pages, bool singleSheet, int page = 0)
     {
         if (current == null)
         {
             Debug.LogWarning("There is no BookReader in the scene, so the book can't be shown.");
             return;
         }
-        current.Show(text);
+        current.Show(title, pages, singleSheet, page);
     }
 
-    void Show(BookText text)
+    void Show(string heading, IReadOnlyList<string> text, bool sheet, int first)
     {
-        book = text;
-        page = 0;
+        title.text = heading;
+        pages = text;
+        singleSheet = sheet;
+        page = first - first % PagesShown;
         openedFrame = Time.frameCount;
         releasePlayer = false;
         stickHeld = true; // ignore a walking key that is already down
@@ -67,16 +74,22 @@ public class BookReader : MonoBehaviour
         Refresh();
     }
 
-    public void Close()
+    public static void Close()
     {
-        book = null;
+        if (IsOpen)
+            current.Hide();
+    }
+
+    void Hide()
+    {
+        pages = null;
         releasePlayer = true;
     }
 
     // Runs after the player controller, so the key that closes a book isn't also read as "let go of the mouse".
     void LateUpdate()
     {
-        if (book != null)
+        if (pages != null)
             ReadKeys();
         else if (releasePlayer)
         {
@@ -84,7 +97,7 @@ public class BookReader : MonoBehaviour
             player.InputBlocked = false;
         }
 
-        float target = book != null ? 1f : 0f;
+        float target = pages != null ? 1f : 0f;
         if (!Mathf.Approximately(screen.alpha, target))
             screen.alpha = Mathf.MoveTowards(screen.alpha, target, Time.deltaTime / fadeTime);
         else if (target == 0f && screen.gameObject.activeSelf)
@@ -98,7 +111,7 @@ public class BookReader : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (interact.WasPressedThisFrame() || (keyboard != null && keyboard.escapeKey.wasPressedThisFrame))
         {
-            Close();
+            Hide();
             return;
         }
 
@@ -112,7 +125,7 @@ public class BookReader : MonoBehaviour
     void Turn(int direction)
     {
         int next = page + direction * PagesShown;
-        if (next < 0 || next >= book.pages.Length)
+        if (next < 0 || next >= pages.Count)
             return;
         page = next;
         if (pageSound != null)
@@ -125,19 +138,18 @@ public class BookReader : MonoBehaviour
 
     void Refresh()
     {
-        bookPages.SetActive(!book.singleSheet);
-        sheetPage.SetActive(book.singleSheet);
-        title.text = book.title;
-        if (book.singleSheet)
+        bookPages.SetActive(!singleSheet);
+        sheetPage.SetActive(singleSheet);
+        if (singleSheet)
             sheetText.text = PageAt(page);
         else
         {
             leftText.text = PageAt(page);
             rightText.text = PageAt(page + 1);
         }
-        bool more = book.pages.Length > PagesShown;
+        bool more = pages.Count > PagesShown;
         footer.text = more ? "A / D  turn the page          E  close" : "E  close";
     }
 
-    string PageAt(int index) => index < book.pages.Length ? book.pages[index] : "";
+    string PageAt(int index) => index < pages.Count ? pages[index] : "";
 }

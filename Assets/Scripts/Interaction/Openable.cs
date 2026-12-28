@@ -12,6 +12,8 @@ public class Openable : Interactable
     [SerializeField] Vector3 turn;
     [SerializeField] float duration = 0.6f;
     [SerializeField] bool startsOpen;
+    [Tooltip("Leaves it partly open when the game starts: 0 shut, 1 fully open. Ignored if Starts Open is on.")]
+    [SerializeField, Range(0f, 1f)] float startsAjar;
     [Tooltip("On for big things like morgue trays: they push the player back as they move and stand in the way once still. Small drawers never do, so nobody gets stuck.")]
     [SerializeField] bool blocksPlayer;
 
@@ -26,6 +28,11 @@ public class Openable : Interactable
     [Header("Lock")]
     [SerializeField] bool locked;
     [SerializeField] string lockedPrompt = "It's locked";
+    [Tooltip("Optional: the key that fits. Without one, only a story script can unlock it.")]
+    [SerializeField] KeyItem key;
+    [SerializeField] string keyPrompt = "Press E to use the key";
+    [Tooltip("Where that key goes: a child of this. Empty unlocks without turning a key.")]
+    [SerializeField] Keyhole keyhole;
 
     [Header("Sound")]
     [SerializeField] AudioClip openSound;
@@ -38,10 +45,16 @@ public class Openable : Interactable
     Collider[] parts;
     CharacterController player;
     float amount; // 0 shut, 1 fully open
-    bool triedLock, shutIn;
+    bool triedLock, shutIn, unlocking;
     Coroutine motion;
 
     public bool IsOpen { get; private set; }
+
+    /// <summary>True while it is on its way open or shut.</summary>
+    public bool IsMoving => motion != null;
+
+    /// <summary>Degrees it turns to open.</summary>
+    protected Vector3 Turn => turn;
 
     /// <summary>Lock or unlock from story scripts. Locking doesn't close it.</summary>
     public bool Locked
@@ -51,22 +64,30 @@ public class Openable : Interactable
     }
 
     // The player only learns it is locked by trying it.
-    public override string Prompt => IsOpen ? closePrompt : locked && triedLock ? lockedPrompt : openPrompt;
-    public override bool CanInteract => !shutIn;
+    public override string Prompt => IsOpen ? closePrompt : locked && HasKey ? keyPrompt : locked && triedLock ? lockedPrompt : openPrompt;
+    public override bool CanInteract => !shutIn && !unlocking;
     public override float AimPadding => aimPadding;
+
+    bool HasKey => key != null && key.Taken;
+
+    // Only for locks with a key. Remembered by the object's name, so each of those needs its own.
+    string UnlockedId => "Unlocked: " + name;
 
     void Awake()
     {
         closedPosition = transform.localPosition;
         closedRotation = transform.localRotation;
         parts = GetComponentsInChildren<Collider>();
-        IsOpen = startsOpen;
-        amount = startsOpen ? 1f : 0f;
+        // Undoes the easing in Pose, so half ajar really is half open.
+        amount = startsOpen ? 1f : 0.5f - Mathf.Sin(Mathf.Asin(1f - 2f * startsAjar) / 3f);
+        IsOpen = amount >= 0.5f;
         Pose();
     }
 
     void Start()
     {
+        if (Story.Has(UnlockedId))
+            Locked = false;
         var playerObject = GameObject.FindGameObjectWithTag("Player");
         if (playerObject != null)
             player = playerObject.GetComponent<CharacterController>();
@@ -80,9 +101,10 @@ public class Openable : Interactable
             LetPlayerThrough(!blocksPlayer);
     }
 
-    void OnDisable()
+    protected virtual void OnDisable()
     {
         motion = null;
+        unlocking = false;
         amount = IsOpen ? 1f : 0f;
         Pose();
     }
@@ -91,11 +113,27 @@ public class Openable : Interactable
     {
         if (locked && !IsOpen)
         {
+            if (HasKey)
+            {
+                StartCoroutine(Unlock());
+                return;
+            }
             triedLock = true;
             Play(lockedSound);
             return;
         }
         SetOpen(!IsOpen);
+    }
+
+    // It stays shut: opening it is a second press, as with the front door.
+    IEnumerator Unlock()
+    {
+        unlocking = true;
+        if (keyhole != null)
+            yield return keyhole.Turn(key);
+        unlocking = false;
+        Locked = false;
+        Story.Set(UnlockedId);
     }
 
     /// <summary>Opens or closes it, ignoring the lock.</summary>
@@ -124,7 +162,8 @@ public class Openable : Interactable
                 yield break;
             }
         }
-        Play(IsOpen ? openSound : closeSound);
+        // Already partly there: skip that much of the sound, so it still ends as this stops.
+        Play(IsOpen ? openSound : closeSound, (IsOpen ? amount : 1f - amount) * duration);
         // While it moves it pushes the player itself, which is smoother than two solid things meeting.
         LetPlayerThrough(true);
         float target = IsOpen ? 1f : 0f;
@@ -226,9 +265,17 @@ public class Openable : Interactable
                 Physics.IgnoreCollision(part, player, through);
     }
 
-    void Play(AudioClip clip)
+    void Play(AudioClip clip, float from = 0f)
     {
-        if (clip != null)
-            AudioSource.PlayClipAtPoint(clip, transform.position, volume);
+        if (clip == null || from >= clip.length)
+            return;
+        var source = new GameObject("Sound " + clip.name).AddComponent<AudioSource>();
+        source.transform.position = transform.position;
+        source.clip = clip;
+        source.volume = volume;
+        source.spatialBlend = 1f;
+        source.time = from;
+        source.Play();
+        Destroy(source.gameObject, clip.length - from + 0.1f);
     }
 }

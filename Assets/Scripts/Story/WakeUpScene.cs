@@ -53,6 +53,9 @@ public class WakeUpScene : MonoBehaviour
 
     [Tooltip("Lamps that must not black out during the scene.")]
     [SerializeField] FlickerLight[] steadyLamps = {};
+    [Tooltip("The lamp they wake up under. On for the scene even if it starts switched off, then it fails as the player gets control.")]
+    [SerializeField] FlickerLight failingLamp;
+    [SerializeField] AudioClip failSound;
 
     [Tooltip("Hook the waking voice lines in here.")]
     [SerializeField] UnityEvent onStarted = new UnityEvent();
@@ -76,6 +79,8 @@ public class WakeUpScene : MonoBehaviour
 
     void Awake()
     {
+        // A saved game carries on from where the player was.
+        playOnStart &= !Story.IsContinued;
         eyelids.gameObject.SetActive(playOnStart);
         if (!playOnStart)
             return;
@@ -110,6 +115,8 @@ public class WakeUpScene : MonoBehaviour
         torch.enabled = false;
         hands.Lowered = 1f;
         SetSteady(true);
+        if (failingLamp != null)
+            failingLamp.On = true;
         MakeBlur();
         sounds = gameObject.AddComponent<AudioSource>();
         sounds.spatialBlend = 0f;
@@ -168,13 +175,19 @@ public class WakeUpScene : MonoBehaviour
         eyes.localRotation = Quaternion.identity;
         hands.Lowered = 0f;
         flashlight.enabled = true;
-        torch.enabled = true;
+        torch.enabled = Flashlight.IsHeld;
         eyelids.gameObject.SetActive(false);
         ClearBlur();
         SetSteady(false);
         interactor.Allowed = true;
         player.InputBlocked = false;
         IsPlaying = false;
+        if (failingLamp != null)
+        {
+            failingLamp.Fail();
+            if (failSound != null)
+                AudioSource.PlayClipAtPoint(failSound, failingLamp.transform.position);
+        }
         onFinished.Invoke();
     }
 

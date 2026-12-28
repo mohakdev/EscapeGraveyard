@@ -8,7 +8,7 @@ next time it is generated.
 |---|---|
 | `make_textures.py` | Writes a colour and a normal map for each surface |
 | `make_models.py` | Builds the models and exports FBX files |
-| `make_sounds.py` | Writes every generated sound: `Stone_Grind`, `Cult_Drone`, `Wind_Bed`, `Wind_Gust`, `Cricket_A` to `_C`, `Drawer_Wood`, `Drawer_Metal`, `Tray_Roll`, `Door_Creak`, `Page_Turn`, `Locked_Rattle`, `Wake_Ringing`, `Cloth_Rustle` and `Iron_Door`. Run it like the textures, with `Assets/Audio` as the output folder. `ONLY=Wind_Bed,Cricket_A` writes just those |
+| `make_sounds.py` | Writes every generated sound: `Stone_Grind`, `Cult_Drone`, `Wind_Bed`, `Wind_Gust`, `Cricket_A` to `_C`, `Drawer_Wood`, `Drawer_Metal`, `Tray_Roll`, `Door_Creak`, `Page_Turn`, `Locked_Rattle`, `Wake_Ringing`, `Cloth_Rustle`, `Iron_Door`, `Iron_Shut`, `Gate_Open`, `Gate_Shut`, `Door_Open`, `Door_Shut`, `Switch_Click` and `Lamp_Fail`. Run it like the textures, with `Assets/Audio` as the output folder. `ONLY=Wind_Bed,Cricket_A` writes just those |
 | `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup` and `Key_Turn`. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them |
 | `render_previews.py` | Renders preview pictures of some of the models |
 | `UnitySetup.cs.txt` | First-time import helper. A `.txt` file, so Unity does not compile it |
@@ -87,13 +87,16 @@ What builds what:
 | `crow`, `pine` | Crow, pine trees. `bare` sets how much trunk shows below the branches, as in `Pine_Tall` |
 | `vegetation` | Everything named `Veg_...` |
 | `hands` | `FirstPerson_Arms`: both arms and the torch. Written in Unity camera space (x right, y up, z forward, eye at zero) |
+| `reach` | `FirstPerson_Reach`: the left hand holding a key, pushing and gripping, and its sleeve. Same axes, but real size, with the pivot where the hand touches |
 | `cars`, `clean_cars` | Vehicles |
 | `lamp`, `lot` | Street lamp, parking lot |
 | `mortuary` | Mortuary (with the lock on front door leaf L), slab, shrouded body, coffin. `retint` gives each wall the covering of the room it faces |
 | `furniture`, `readables` | `Furn_...`; books and note |
 | `bodies` | `Body_...` except the shrouded one. Sculpted, then a sheet is dropped on with Blender's cloth simulation, so it takes a minute or two. `face=True` lays a small cloth over the face; that one is shaped by formula |
 | `spider` | `Spider`: body, two fangs and eight legs, each a separate object that pivots where it joins the body |
-| `key` | `Key_Mortuary`, the front door key |
+| `key` | `Key_Mortuary`, used for both keys |
+| `lights` | `Light_Switch` (plate and lever) and `Lamp_Pendant` (shade and bulb). Pivots on the wall and in the middle of the bulb |
+| `lock_plate` | `Lock_Plate`, a small lock for a drawer. Pivot in the middle of the hole |
 | `guardroom` | Guard room |
 | `keepsakes` | Everything named `Keepsake_...` |
 | `church_props` | Church furniture: pews, altar, hanging cross |
@@ -110,6 +113,9 @@ Scene links and code rely on these, so keep them the same:
 
 - `Church_SecretDoor`, `Mortuary_Embers`
 - `Arm_L`, `Arm_R`, `Torch`
+- `Light_Switch_Lever`, `Lamp_Bulb`
+- `Reach_Key`, `Reach_Palm`, `Reach_Grip`, `Reach_Sleeve`
+- `Church_Door`, `Gate_Leaf_L`, `Gate_Leaf_R`
 - `Spider_Leg_` + side and number, `Spider_Fang_` + side
 - names starting with `Drawer_`, `Tray_`, `DoorL_` and `DoorR_`: each has an `Openable` in the scene or prefab. A renamed or new
   one needs the component and a `MeshCollider` added by hand

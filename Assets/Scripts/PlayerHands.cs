@@ -12,6 +12,10 @@ public class PlayerHands : MonoBehaviour
     [SerializeField] Light spill;
     [Tooltip("The empty hand, which swings a little more than the one holding the torch.")]
     [SerializeField] Transform freeHand;
+    [Tooltip("Shown once the player has the flashlight: the hand that holds it, and the flashlight itself.")]
+    [SerializeField] GameObject[] withFlashlight = {};
+    [Tooltip("The right hand until then, empty.")]
+    [SerializeField] Transform emptyRightHand;
 
     [Header("Movement")]
     [Tooltip("Metres walked per full left-right step cycle.")]
@@ -24,20 +28,36 @@ public class PlayerHands : MonoBehaviour
     // Far enough down to be out of view.
     const float LoweredDistance = 0.3f;
 
-    Vector3 restPosition, freeRestPosition;
+    Vector3 restPosition, freeRestPosition, emptyRestPosition;
     float stride, effort, fall;
 
     /// <summary>0 held up as normal, 1 out of sight below the view. For cutscenes.</summary>
     public float Lowered { get; set; }
 
+    /// <summary>The same for the empty hand alone, while <see cref="ReachingHand"/> uses it for something.</summary>
+    public float FreeHandLowered { get; set; }
+
     void Awake()
     {
         restPosition = transform.localPosition;
         freeRestPosition = freeHand.localPosition;
+        emptyRestPosition = emptyRightHand.localPosition;
+        ShowRightHand();
+    }
+
+    void ShowRightHand()
+    {
+        bool held = Flashlight.IsHeld;
+        if (emptyRightHand.gameObject.activeSelf != held)
+            return;
+        emptyRightHand.gameObject.SetActive(!held);
+        foreach (GameObject part in withFlashlight)
+            part.SetActive(held);
     }
 
     void LateUpdate()
     {
+        ShowRightHand();
         Vector3 velocity = controller.velocity;
         float speed = new Vector2(velocity.x, velocity.z).magnitude;
         float blend = 1f - Mathf.Exp(-8f * Time.deltaTime);
@@ -51,7 +71,9 @@ public class PlayerHands : MonoBehaviour
         var step = new Vector3(Mathf.Sin(phase), -Mathf.Abs(Mathf.Cos(phase)), 0f) * (stepSway * effort);
         float breath = Mathf.Sin(Time.time * 1.6f) * breathing;
         transform.localPosition = restPosition + step + Vector3.up * (breath + fall - Lowered * LoweredDistance);
-        freeHand.localPosition = freeRestPosition + new Vector3(0f, breath, Mathf.Sin(phase) * stepSway * effort * 2f);
+        freeHand.localPosition = freeRestPosition + new Vector3(0f, breath - FreeHandLowered * LoweredDistance / transform.localScale.y, Mathf.Sin(phase) * stepSway * effort * 2f);
+        // Arms swing opposite ways.
+        emptyRightHand.localPosition = emptyRestPosition + new Vector3(0f, breath, -Mathf.Sin(phase) * stepSway * effort * 2f);
 
         Quaternion beam = flashlight.transform.localRotation;
         transform.localRotation = Quaternion.RotateTowards(Quaternion.identity, beam, Mathf.Min(maxLag, Quaternion.Angle(Quaternion.identity, beam) * 0.5f));

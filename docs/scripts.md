@@ -15,7 +15,13 @@ shown where it differs.
 | [WindGrass](#windgrass) | `Atmosphere/Wind Grass` | Scatters and draws the grass |
 | [FlickerLight](#flickerlight) | Lamps, lanterns, candles, furnace | Shimmer and blackouts |
 | [SecretDoor](#secretdoor) | `Church_SecretDoor` | The wall panel that hides the crypt |
+| [Story](#story) | Nothing (static) | How far the player has got, and the save file |
+| [StoryKeeper](#storykeeper) | `Story` | Puts the player back where they saved, saves, knows the current objective |
+| [Handbook](#handbook) | `Story` | The book the player carries, and its new pages |
+| [ObjectiveLine](#objectiveline) | `Interaction UI/Objective` | Shows what to do next |
 | [WakeUpScene](#wakeupscene) | `Scene 1 - Waking Up` | The opening cutscene |
+| [GameSettings](#gamesettings) | Nothing (static) | The player's options, saved between runs |
+| [Menu scripts](#menu-scripts) | `Main Menu` in `SampleScene`, `Pause Menu` | The title screen, options, credits and pause menu |
 | [Interaction scripts](interaction.md) | Drawers, doors, books, camera, spider | Facing things and using them; the spider jumpscare |
 
 How they connect:
@@ -24,11 +30,20 @@ How they connect:
 Flashlight.IsLighting() <---- Crow (caws when lit)
 WindController ---- global shader values ----> WindGrass.shader (bends the blades)
 WindController.Gust, .Openness ----> CricketChorus (quieter in gusts, silent indoors)
-PlayerInteractor ----> Interactable (Openable, Readable, SecretDoor)
+PlayerInteractor ----> Interactable (Openable, HandDoor, Readable, SecretDoor, LightSwitch)
+LightSwitch, WakeUpScene, SpiderScare ----> FlickerLight
+KeyDoor, locked Openable ----> Keyhole (turns the key)
+HandDoor, Keyhole, LightSwitch ----> ReachingHand ----> PlayerHands (the everyday left arm makes way)
 Openable ----> SpiderScare (jumpscare on first opening) ----> PlayerFear.Scare()
 Readable ----> BookReader ----> FirstPersonController.InputBlocked
 Flashlight's Light ----> PlayerHands (arms trail with the beam; hand light on and off)
+PickUp, KeyDoor, locked Openable, SpiderScare ----> Story.Set() ----> StoryKeeper (saves)
+Story.ChapterStarted ----> Handbook (new pages) ----> BookReader
+StoryKeeper.Objective ----> ObjectiveLine
+MainMenu ----> Story.NewGame(), Story.Continue()
 WindGrass ---- draws with ----> WindGrass.shader
+PauseMenu.IsPaused ----> FirstPersonController, Flashlight (ignore the mouse and F)
+OptionsMenu ----> GameSettings ----> FirstPersonController (sensitivity), AudioListener, QualitySettings
 ```
 
 ## FirstPersonController
@@ -42,24 +57,28 @@ WindGrass ---- draws with ----> WindGrass.shader
 | Jump Height | 1.2 | 1 | Metres |
 | Gravity | -20 | | Stronger than real gravity, for a snappier jump |
 | Camera Transform | | Player Camera | Tilted for looking up and down; the body turns left and right |
-| Mouse Sensitivity | 0.1 | 0.5 | Degrees per pixel of mouse movement |
+| Mouse Sensitivity | 0.1 | 0.5 | Degrees per pixel of mouse movement, multiplied by the player's [sensitivity option](#gamesettings) |
 | Max Look Angle | 85 | | Limit up and down, in degrees |
 
 - Mouse movement is already per frame, so it is not multiplied by `deltaTime`.
 - While grounded, a small downward speed holds the player to slopes so `isGrounded` stays reliable.
-- The pointer locks when the script is enabled. The player can still walk while it is unlocked, but not look.
+- The pointer locks when the script is enabled. If switching windows frees it, a click takes it back. The player can walk
+  while it is free, but not look. Esc opens the [pause menu](#menu-scripts).
 - `InputBlocked`: while true the player can't walk, jump or look, but still falls. The reading screen uses it; cutscenes can too.
-- `TurnTowards(point, maxDegrees)` turns the view towards something while input is blocked. The front door uses it.
+- `TurnTowards(point, maxDegrees)` turns the view towards something while input is blocked. The front door's lock uses it.
 - It throws an error at startup if the `Move`, `Jump` or `Sprint` action is missing from the `Player` map.
 
 ## PlayerHands
 
-`PlayerHands.cs`, on the `Hands` object (`FirstPerson_Arms`) under the camera. The right hand holds the torch.
+`PlayerHands.cs`, on the `Hands` object (`FirstPerson_Arms`) under the camera. The right hand is empty until the player has
+the torch, then holds it.
 
 | Setting | Default | Meaning |
 |---|---|---|
 | Controller | | The player's `CharacterController`, read for speed and falling |
 | Flashlight | | The arms trail quick turns by half as much as the beam does |
+| With Flashlight | `Arm_R`, `Torch` | Shown once the player has the torch |
+| Empty Right Hand | `Arm_R_Empty` | Shown until then. A mirrored copy of `Arm_L` |
 | Spill | | `Hand Light`, a small light that shows the hands. On only while the flashlight is on |
 | Free Hand | | `Arm_L`, which also swings forward and back |
 | Stride Length | 2.6 | Metres per full left-right step |
@@ -70,7 +89,61 @@ WindGrass ---- draws with ----> WindGrass.shader
 - The model is real size but the object is scaled to 0.5 around the eye. It looks the same on screen, and the hands stay
   inside the player's collider so they can't poke through walls. Keep its local position at zero.
 - The arms cast no shadows.
-- `Lowered` drops them out of view, 0 to 1, for cutscenes.
+- `Lowered` drops them out of view, 0 to 1, for cutscenes. `FreeHandLowered` does the same for the empty hand alone, while
+  [`ReachingHand`](interaction.md#handdoor-and-reachinghand) shows it doing something.
+
+## Story
+
+`Story/Story.cs`. Not on any object. It holds the chapter and a list of things that have happened, such as `Taken: Mortuary Key`. That list
+is all that is saved: when the scene loads, each object looks there and sets itself up to match.
+
+| Call | Does |
+|---|---|
+| `Story.Set("...")`, `Story.Has("...")` | Remembers something for good, and asks about it |
+| `Story.StartChapter(Chapter.X)` | Moves the story on. Never goes back, so calling it twice is harmless |
+| `Story.ChapterStarted` | Event for scripts. Doesn't run when a saved game is loaded: check `Story.Chapter` in `Start` for that |
+| `Story.NewGame()`, `Story.Continue()`, `Story.HasSave` | Used by the main menu |
+
+- **What is remembered:** things taken, locks opened with a key, the spider, the Handbook parts read, the chapter, and where the player stood.
+  Doors, drawers and light switches go back to how the scene starts.
+- **Names matter.** Things are remembered by their object's name, so every `PickUp`, `KeyItem`, `KeyDoor` and locked `Openable` needs its
+  own. Renaming one makes old saves forget it.
+- There is one save, `save.json` in Unity's `Application.persistentDataPath`. Delete it to start clean.
+- Pressing Play on `Graveyard.unity` in the editor always starts a new game, and its first save replaces the old one. To test Continue, start from `SampleScene.unity`.
+
+## StoryKeeper
+
+`Story/StoryKeeper.cs`, on `Story`.
+
+| Setting | Meaning |
+|---|---|
+| Objectives | One line per chapter, in order. Empty shows nothing |
+| Read Handbook | Shown instead while the Handbook has pages the player hasn't seen |
+| Fetch Handbook | Shown instead if the player went on without it |
+
+- It saves as soon as something new has happened **and** the player has control and is standing on the ground, never halfway through a cutscene.
+- `StartChapter(number)` is for events in the Inspector. `Mortuary/Front Doors` starts chapter 2, and `Fences/Main Gate Lock` starts 3.
+
+## Handbook
+
+`Story/Handbook.cs`, on `Story`. The player takes the book once, then Tab opens and closes it anywhere they have control.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Book | `Undertaker's Handbook` | The [`PickUp`](interaction.md#pickup) in the world |
+| Parts | 2 | A `BookText` and the chapter that makes it appear, in order. They read as one book |
+| Carry Message, New Message | | Shown after closing it the first time, and when pages appear |
+| New Delay | 1.5 | Seconds from the chapter starting until New Message |
+| Open Sound, New Sound | `Page_Turn` | |
+
+- It opens at the first pages the player hasn't read, or else at the newest part.
+- **To add pages:** make a Book Text in `Assets/Story/Books` and add it to Parts. Only `pages` is used; the title is on this component.
+- `IsHeld`, `IsReading` and `HasUnread` are there for other scripts.
+
+## ObjectiveLine
+
+`Story/ObjectiveLine.cs`, on `Interaction UI/Objective`. Shows `StoryKeeper.Objective` for Show Time (7 seconds) when it changes, and
+whenever the Handbook is open. It waits until the player has control, so a cutscene can't hide it.
 
 ## WakeUpScene
 
@@ -89,8 +162,10 @@ over to the player.
 | Fear | 0.4 | | Starting [fear](#playerfear), for the breathing |
 | Ringing | | `Wake_Ringing` | Played while the eyes are shut |
 | Steady Lamps | | `Cold Storage Lamp` | Lamps that must not black out during the scene |
+| Failing Lamp, Fail Sound | | none | Optional: a lamp that is on for the scene even if it starts switched off, then fails as the player gets control. `Lamp_Fail` is a sound for it |
 | On Started, On Finished | | | Events, for voices and what comes next |
 
+- It doesn't play when a saved game is continued.
 - `Player` must be placed where the scene ends, standing beside the slab. The camera moves; the player's body doesn't.
 - The blur is a post-processing volume made when the scene starts and removed when it ends.
 
@@ -129,6 +204,10 @@ edges go dark red and warped, then the player gasps, pants and slowly calms down
 ## Flashlight
 
 `Environment/Flashlight.cs`. Needs a `Light`, and must be a child of the camera because it follows its parent.
+
+**The player starts without it.** Taking a [`PickUp`](interaction.md#pickup) named exactly `Flashlight` gives it to them, switched on, and it is
+saved like anything else they take. `Flashlight.IsHeld` tells other scripts. To try the game with the torch before that pick-up is placed, call
+`Story.Set("Taken: Flashlight")`.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -253,6 +332,7 @@ enters Play mode without reloading scripts.
 
 | Setting | Default | Meaning |
 |---|---|---|
+| Starts On | on | Off for lamps the player has to switch on |
 | Shimmer | 0.25 | How far the light dips, from 0 to 1 |
 | Shimmer Speed | 6 | How fast it wavers |
 | Blackouts Per Minute | 0 | Average number of cut-outs; 0 means never |
@@ -266,7 +346,9 @@ enters Play mode without reloading scripts.
 - The glow only shows if the material's emission is on. See "Glowing materials" in
   [asset-pipeline.md](asset-pipeline.md#glowing-materials).
 
-`Steady`, set from scripts, stops the blackouts but not the shimmer. `Out` puts the lamp out until it is set back.
+From scripts: `On` switches it, as a [`LightSwitch`](interaction.md#lightswitch) does. `Fail()` makes it stutter and go out. `Steady`
+stops the blackouts but not the shimmer. `Out` puts the lamp out until it is set back, and leaves `On` alone, so a scare never
+turns on a lamp the player had off. While it is dark the `Light` is disabled, which saves its shadows.
 
 ## SecretDoor
 
@@ -283,3 +365,68 @@ opens once and stays open.
 
 - `IsOpen` is true from the moment it starts to move. Call `Open()` to trigger it from another script.
 - The thud in `Stone_Grind.wav` lands at 5 seconds. If you change Duration, change the sound in `make_sounds.py` too.
+
+## GameSettings
+
+`GameSettings.cs`. A static class, so it is on no object. It loads the saved options before the first scene, so they also
+apply when `Graveyard.unity` is played directly.
+
+| Option | Range | Default | What it does |
+|---|---|---|---|
+| `Volume` | 0 to 1 | 1 | Sets `AudioListener.volume`, squared so the slider sounds even. Covers every sound |
+| `Sensitivity` | 0.2 to 2.2 | 1 | Multiplies the player's Mouse Sensitivity |
+| `Quality` | Low, Medium, High | High | Picks the level of that name in Project Settings > Quality |
+
+- Setting an option applies it at once. `Save()` writes them to disk (`PlayerPrefs`).
+- Resolution and fullscreen are not here: Unity remembers them for a build by itself.
+- In the editor, quality and volume go back to normal when Play mode ends.
+
+Each quality level has its own URP asset in `Assets/Settings`:
+
+| Level | URP asset | Render scale | Main light / other shadow maps | Shadow distance | Soft shadows |
+|---|---|---|---|---|---|
+| Low | `Low_RPAsset` | 0.7 | 1024 / 1024 | 25 m | Low |
+| Medium | `Medium_RPAsset` | 0.85 | 2048 / 2048 | 35 m | Medium |
+| High | `PC_RPAsset` | 1 | 2048 / 2048 | 50 m | High |
+
+The `Mobile` level is only for phones and web, where the quality option does nothing. Renaming a level breaks the option
+unless `QualityLevels` is changed too.
+
+## Menu scripts
+
+In `Scripts/Menu`. [scene.md](scene.md#the-main-menu-scene) describes the scene.
+
+**`MenuScreen`** is the base of the two menus. It switches pages, keeps something selected, handles Esc, and fades to black
+to load another scene. It runs on real time, so it works while the game is paused.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Options Page, Options, Close Options, First Option | | The `Options Page` prefab and its parts |
+| Fade Out Time | 1.8 | Seconds to black before the next scene |
+| Page Fade Time | 0.2 | Seconds for a page to appear |
+| Page Sound | `Page_Turn` | Played on changing page |
+
+**`MainMenu`** is the title screen.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Continue Game | | Hidden unless there is a save. Play is then called New game, and asks before starting over |
+| Game Scene | `Graveyard` | Loaded by Play and Continue with `SceneManager`. Must be in the build's scene list |
+| Play Sound | `Door_Creak` | Played on Play |
+| Fade In Time | 2.5 | Seconds from black at the start. The wind fades with it |
+| Drift, Drift Time | 0.012, 50 | How far the background sways, as a fraction of its size, and the seconds per sway |
+| Wind Volume | 0.4 | Loudness of the wind behind the menu |
+
+**`PauseMenu`**, on `Pause Menu` in `Graveyard.unity`, opens on Esc or a gamepad's Start.
+
+- While paused, `Time.timeScale` is 0, all sound except the menu's is paused, and the `Player` input actions are off.
+- Scripts that read the mouse or keyboard directly must check `PauseMenu.IsPaused`. Scripts that use the input actions and
+  `Time.deltaTime` need nothing.
+- While reading, Esc closes the book instead.
+- Menu Scene (`SampleScene`) is loaded by Main menu, after saying where the player will carry on from.
+
+**`OptionsMenu`** connects the options page to `GameSettings`. Resolution and display change only on Apply, then go back
+after Confirm Seconds (10) unless the player chooses Keep. The editor ignores resolution changes: test them in a build.
+
+**`MenuStepper`** is an option picked from a list with left and right. **`MenuHighlight`** colours the selected entry;
+pointing at an entry selects it, so mouse, keyboard and gamepad share one highlight.

@@ -62,6 +62,8 @@ public class PlayerInteractor : MonoBehaviour
         Vector3 forward = view * Vector3.forward;
         bool blocked = Cast(eye, forward, reach, out RaycastHit hit);
         Interactable aimedAt = blocked ? Usable(hit.collider) : null;
+        if (aimedAt != null && hit.distance > aimedAt.Reach)
+            aimedAt = null;
         float length = blocked ? hit.distance : reach;
 
         // Not exactly on something: take whatever the crosshair passes closest to, if it is within that thing's own padding.
@@ -75,7 +77,7 @@ public class PlayerInteractor : MonoBehaviour
             if (candidate == null || candidate == aimedAt || (aimedAt != null && !candidate.transform.IsChildOf(aimedAt.transform)))
                 continue;
             float miss = Miss(nearby[i], eye, forward, length, out Vector3 nearest, out Vector3 middle);
-            if (miss >= bestMiss || miss > candidate.AimPadding * forgiveness)
+            if (miss >= bestMiss || miss > candidate.AimPadding * forgiveness || Vector3.Distance(eye, nearest) > candidate.Reach)
                 continue;
             if (!Sees(eye, nearest, candidate) && !Sees(eye, Vector3.Lerp(nearest, middle, 0.4f), candidate) && !Sees(eye, middle, candidate))
                 continue;
@@ -125,9 +127,9 @@ public class PlayerInteractor : MonoBehaviour
         return Vector3.Distance(passing, nearest);
     }
 
-    /// <summary>True if the first thing between the eye and that point, or just beyond it, belongs to the target.</summary>
+    /// <summary>True if nothing else is between the eye and that point, or just beyond it. A clear line counts, as between the bars of a gate.</summary>
     bool Sees(Vector3 eye, Vector3 point, Interactable target) =>
-        Cast(eye, (point - eye).normalized, Vector3.Distance(eye, point) + 0.1f, out RaycastHit hit) && Usable(hit.collider) == target;
+        !Cast(eye, (point - eye).normalized, Vector3.Distance(eye, point) + 0.1f, out RaycastHit hit) || Usable(hit.collider) == target;
 
     /// <summary>The first thing in that direction other than the player. The eyes sit at the very top of the player's own capsule,
     /// so looking down, a plain raycast would stop at the player's body.</summary>

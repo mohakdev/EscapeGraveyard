@@ -13,9 +13,9 @@ public class SpiderScare : MonoBehaviour
     [Tooltip("From opening it until the leap. A morgue hatch has swung clear of the player's view after 0.5.")]
     [SerializeField] float delay = 0.5f;
     [SerializeField] float leapTime = 0.16f;
-    [SerializeField] float clingTime = 1.7f;
+    [SerializeField] float clingTime = 1f;
     [Tooltip("When it bites, counted from landing. Spider_Scare has a bite at each.")]
-    [SerializeField] float[] bites = { 0.34f, 0.69f, 1.09f };
+    [SerializeField] float[] bites = { 0.34f, 0.69f };
 
     [Header("On the face")]
     [Tooltip("Where it holds on, in metres from the player's eyes.")]
@@ -42,6 +42,8 @@ public class SpiderScare : MonoBehaviour
     PlayerInteractor hands;
     bool done, torchWasOn, holding;
 
+    string DoneId => "Scared: " + name;
+
     void Awake()
     {
         foreach (Transform part in GetComponentsInChildren<Transform>(true))
@@ -58,6 +60,13 @@ public class SpiderScare : MonoBehaviour
         glow.enabled = false;
         // Hidden until it is needed, so it never shows through a gap.
         Show(false);
+    }
+
+    void Start()
+    {
+        // It already happened in the saved game.
+        if (Story.Has(DoneId))
+            gameObject.SetActive(false);
     }
 
     void OnEnable() => trigger.OnInteract.AddListener(OnUsed);
@@ -82,6 +91,7 @@ public class SpiderScare : MonoBehaviour
         if (done || view == null)
             return;
         done = true;
+        Story.Set(DoneId);
         StartCoroutine(Run(view.transform));
     }
 
@@ -139,7 +149,7 @@ public class SpiderScare : MonoBehaviour
             MoveLegs(15f, 0.8f);
             SetFangs(1f - snap);
             // The torch beam is knocked about.
-            beam.enabled = Mathf.PerlinNoise(t * 17f, 3f) > 0.42f;
+            beam.enabled = Flashlight.IsHeld && Mathf.PerlinNoise(t * 17f, 3f) > 0.42f;
             glow.enabled = Mathf.PerlinNoise(t * 23f, 9f) > 0.3f;
             yield return null;
         }

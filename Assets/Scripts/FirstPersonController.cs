@@ -12,7 +12,7 @@ public class FirstPersonController : MonoBehaviour
 
     [Header("Mouse Look")]
     [SerializeField] Transform cameraTransform;
-    [Tooltip("Degrees turned per pixel of mouse movement.")]
+    [Tooltip("Degrees turned per pixel of mouse movement, before the player's own sensitivity option.")]
     [SerializeField] float mouseSensitivity = 0.1f;
     [SerializeField] float maxLookAngle = 85f;
 
@@ -43,19 +43,14 @@ public class FirstPersonController : MonoBehaviour
 
     void Update()
     {
-        if (!InputBlocked)
-            UpdateCursor();
+        if (PauseMenu.IsPaused)
+            return;
+        // The pointer comes free when the player switches to another window, so a click takes it back.
+        if (!InputBlocked && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            SetCursorLocked(true);
         if (!InputBlocked && Cursor.lockState == CursorLockMode.Locked)
             Look();
         Move();
-    }
-
-    void UpdateCursor()
-    {
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            SetCursorLocked(false);
-        else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-            SetCursorLocked(true);
     }
 
     void Look()
@@ -64,7 +59,7 @@ public class FirstPersonController : MonoBehaviour
             return;
 
         // Mouse delta is already per-frame, so it must not be scaled by deltaTime.
-        Vector2 look = Mouse.current.delta.ReadValue() * mouseSensitivity;
+        Vector2 look = Mouse.current.delta.ReadValue() * (mouseSensitivity * GameSettings.Sensitivity);
         transform.Rotate(Vector3.up, look.x);
         pitch = Mathf.Clamp(pitch - look.y, -maxLookAngle, maxLookAngle);
         cameraTransform.localRotation = Quaternion.Euler(pitch, 0f, 0f);

@@ -16,6 +16,9 @@ public abstract class Interactable : MonoBehaviour
     /// <summary>How far beside it the player may point and still use it, in metres. Small things lying near others need less.</summary>
     public virtual float AimPadding => 0.14f;
 
+    /// <summary>How close the player's eyes must be, in metres, if that is less than they can normally reach.</summary>
+    public virtual float Reach => float.MaxValue;
+
     /// <summary>For scripts that want to react when the player uses this.</summary>
     public UnityEvent OnInteract => onInteract;
 

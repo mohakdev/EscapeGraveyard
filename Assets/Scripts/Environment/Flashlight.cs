@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>Handheld torch: F toggles it, it trails slightly behind the camera, and it dims on close objects so they don't wash out.</summary>
+/// <summary>Handheld torch. The player has to find it first; then F toggles it, it trails slightly behind the camera, and it dims on close objects so they don't wash out.</summary>
 [RequireComponent(typeof(Light))]
 public class Flashlight : MonoBehaviour
 {
@@ -16,12 +16,18 @@ public class Flashlight : MonoBehaviour
     static Flashlight current;
 
     Light lamp;
+    bool held;
     float baseIntensity, power = 1f;
     Quaternion rotation;
+
+    /// <summary>True once the player has found it. Taking a PickUp named "Flashlight" gives it to them.</summary>
+    public static bool IsHeld => Story.Has("Taken: Flashlight");
 
     void Awake()
     {
         lamp = GetComponent<Light>();
+        held = IsHeld;
+        lamp.enabled = held;
         baseIntensity = lamp.intensity;
         rotation = transform.parent.rotation;
     }
@@ -59,7 +65,13 @@ public class Flashlight : MonoBehaviour
 
     void LateUpdate()
     {
-        if (Keyboard.current != null && Keyboard.current[toggleKey].wasPressedThisFrame)
+        if (!held && IsHeld)
+        {
+            // It comes on as they take it.
+            held = true;
+            lamp.enabled = true;
+        }
+        else if (held && !PauseMenu.IsPaused && Keyboard.current != null && Keyboard.current[toggleKey].wasPressedThisFrame)
             lamp.enabled = !lamp.enabled;
         rotation = Quaternion.Slerp(rotation, transform.parent.rotation, 1f - Mathf.Exp(-followSpeed * Time.deltaTime));
         transform.rotation = rotation;
