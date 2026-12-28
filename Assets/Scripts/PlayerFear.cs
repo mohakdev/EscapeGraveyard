@@ -33,6 +33,8 @@ public class PlayerFear : MonoBehaviour
     [SerializeField] float gaspDelay = 1.9f;
     [SerializeField, Range(0f, 1f)] float breathVolume = 0.5f;
     [SerializeField, Range(0f, 1f)] float heartVolume = 0.6f;
+    [Tooltip("How much of the breathing is left while the player speaks.")]
+    [SerializeField, Range(0f, 1f)] float speakingBreath = 0.25f;
 
     [Header("Jolt")]
     [Tooltip("How far the view is thrown, in degrees.")]
@@ -121,6 +123,9 @@ public class PlayerFear : MonoBehaviour
         Jolt(strength);
     }
 
+    /// <summary>A sharp breath in, now.</summary>
+    public void Gasp() => gaspAt = Time.time;
+
     /// <summary>Only the blow to the view: shake, knock back, red edges. For each hit after the first.</summary>
     public void Jolt(float strength = 1f)
     {
@@ -144,7 +149,7 @@ public class PlayerFear : MonoBehaviour
         float breath = Breathlessness;
         float pant = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 0.75f, breath));
         // The gasp comes first, then the panting.
-        float held = gaspAt >= 0f ? 0f : 1f;
+        float held = gaspAt >= 0f ? 0f : Dialogue.IsTalking ? speakingBreath : 1f;
         SetVolume(heavySource, Mathf.Lerp(calmVolume, breathVolume, breath / 0.4f) * (1f - pant) * held);
         SetVolume(pantSource, breathVolume * pant * held);
         SetVolume(heartSource, heartVolume * Mathf.InverseLerp(0.15f, 0.8f, fear));

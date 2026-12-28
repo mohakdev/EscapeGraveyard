@@ -1417,6 +1417,17 @@ def lock_plate():                               # small lock for a drawer: a pla
         for z in (-.027, .021): m.box(x-.003, x+.003, -.0075, -.005, z-.003, z+.003, 'Iron')
     export('Lock_Plate', [obj(m.mesh('Lock_Plate'))])
 
+def padlock():                                  # four-number padlock hanging on a staple. Pivot in the middle of the row of wheels, .027 out from the surface. Wheel 1 is the left one
+    m = M(); m.box(-.052, .052, -.019, .019, -.034, .032, 'Iron'); P = [obj(m.mesh('Padlock_Body', .003))]
+    m = M(); [m.box(*sorted((s*.043, s*.049)), -.0215, -.018, -.0012, .0012, 'Chrome') for s in (-1, 1)]; P.append(obj(m.mesh('Padlock_Mark')))
+    for i in range(4):
+        m = M(); r = .0245; m.prism([(r*cos(radians(18+36*k)), r*sin(radians(18+36*k))) for k in range(10)], -.0085, .0085, 'X', 'Porcelain')
+        for d in range(10): m.xf = Matrix.Rotation(-radians(36*d), 4, 'X'); text(m, str(d), .0155, 0, -r*cos(radians(18)), -.0054, .0004, 'Rubber')       # 0 faces the front
+        P.append(obj(m.mesh(f'Padlock_Wheel_{i+1}'), loc=(-.03+.02*i, 0, 0)))
+    m = M(); m.tube([(-.056, 0, -.012), (-.056, 0, .02)]+[(-.028-.028*cos(pi*k/8), 0, .024+.026*sin(pi*k/8)) for k in range(9)]+[(0, 0, .02), (0, 0, -.004)], [.0052]*13, 8, 'Chrome'); P.append(obj(m.mesh('Padlock_Shackle'), loc=(.028, 0, .026)))
+    m = M(); m.box(-.02, .02, .0235, .027, .046, .1, 'Iron'); m.tube([(0, .008+.016*cos(2*pi*k/14), .0765+.016*sin(2*pi*k/14)) for k in range(15)], [.0024]*15, 6, 'Iron'); P.append(obj(m.mesh('Padlock_Hasp')))
+    export('Padlock', P)
+
 def lights():                                   # a wall switch (pivot on the wall, middle of the plate) and a hanging lamp (pivot in the middle of the bulb), both to be placed in Unity
     m = M(); m.box(-.042, .042, -.010, 0, -.066, .066, 'Porcelain'); m.box(-.034, .034, -.015, -.009, -.058, .058, 'Porcelain'); m.box(-.009, .009, -.0165, -.0145, -.022, .022, 'Rubber')
     for z in (-.044, .044): m.box(-.004, .004, -.018, -.014, z-.004, z+.004, 'Iron')
@@ -1424,6 +1435,58 @@ def lights():                                   # a wall switch (pivot on the wa
     export('Light_Switch', [obj(m.mesh('Light_Switch_Plate', .002)), obj(v.mesh('Light_Switch_Lever'), loc=(0, -.014, 0))])
     m = M(); m.tube([(0, 0, 1.25), (0, 0, .12)], [.012, .012], 4, 'Iron'); m.lathe([(.05, .17), (.34, -.06), (.32, -.08), (.04, .12)], 10, 'Iron')      # same shape as pend() in mortuary()
     g = M(); g.lathe([(.03, .1), (.09, 0), (.07, -.1), (.01, -.13)], 7, 'LampGlass'); export('Lamp_Pendant', [obj(m.mesh('Lamp_Shade')), obj(g.mesh('Lamp_Bulb'))])
+
+def ghost():                                    # 2.45 m, starved, arms down to its shins. The head pivots at the neck, the arms at the shoulders. Made to be read in a glimpse: pale face, black holes, wrong proportions
+    n = 28; R = random.Random(91); wob = [R.uniform(.96, 1.04) for _ in range(n)]
+    def ring(w, d, c, h, fold=0, torn=0):
+        k = [wob[i]*(1+fold*sin(9*2*pi*i/n+.6)) for i in range(n)]; return [(w*k[i]*cos(2*pi*i/n), c+d*k[i]*sin(2*pi*i/n), h+R.uniform(0, torn)) for i in range(n)]
+    m = M(); m.rings([ring(.27, .30, .10, .06, .16, .22), ring(.235, .25, .08, .40, .14), ring(.175, .17, .05, .85, .11), ring(.140, .115, .015, 1.18, .08), ring(.150, .118, -.02, 1.42, .06), ring(.168, .115, -.06, 1.64, .04), ring(.185, .095, -.09, 1.79, .02), ring(.12, .08, -.105, 1.865), ring(.055, .055, -.12, 1.90)], 'Cloth')
+    m.tube([(0, -.10, 1.84), (0, -.125, 1.95), (0, -.15, 2.07)], [.046, .036, .040], 9, 'SkinDead')
+    for sx in (-1, 1): m.tube([(sx*.01, -.165, 1.87), (sx*.08, -.17, 1.855), (sx*.165, -.12, 1.835)], [.010, .014, .012], 6, 'SkinDead')      # collarbones
+    parts = [obj(m.mesh('Ghost_Body'))]
+    for sx in (-1, 1):
+        a = M(); q = 12; c = [R.uniform(-.09, .02) for _ in range(q)]; tube = lambda r, x, y, z, k=0: [(x+r*cos(2*pi*i/q), y+r*sin(2*pi*i/q), z+k*c[i]) for i in range(q)]
+        a.rings([tube(.03, -sx*.05, 0, .045), tube(.060, 0, 0, .01), tube(.056, sx*.025, 0, -.14), tube(.070, sx*.045, -.01, -.30, 1), tube(.058, sx*.045, -.01, -.28, 1), tube(.03, sx*.03, 0, -.12)], 'Cloth')
+        a.tube([(sx*.02, 0, -.08), (sx*.05, -.01, -.30), (sx*.075, -.02, -.50), (sx*.078, -.025, -.535), (sx*.075, -.045, -.58), (sx*.065, -.09, -.82), (sx*.06, -.12, -1.02)], [.034, .028, .024, .033, .026, .023, .018], 9, 'SkinDead')      # knobbly elbow
+        a.rings([[(sx*.06+w*cos(2*pi*i/10), -.125+d*sin(2*pi*i/10), z) for i in range(10)] for w, d, z in ((.018, .016, -1.01), (.032, .016, -1.05), (.040, .015, -1.10), (.037, .012, -1.13))], 'SkinDead')
+        for f, (x, spread, ln) in enumerate(((-.030, -.34, .25), (-.010, -.10, .30), (.011, .12, .29), (.031, .36, .24), (-.038, -.95, .17))):      # the last is the thumb
+            P = [(sx*(.06+x), -.125, -1.12 if f < 4 else -1.06)]
+            for part, bend in ((.38, .15), (.34, .55), (.28, .20)): e = P[-1]; P.append((e[0]+sx*sin(spread)*ln*part, e[1]-sin(bend)*ln*part, e[2]-cos(bend)*cos(spread)*ln*part))
+            a.tube(P, [.0105, .0125, .0100, .0060], 6, 'SkinDead'); d = V(P[-1])-V(P[-2]); a.tube([V(P[-1])-d*.25, V(P[-1])+d*.2, V(P[-1])+d*.75], [.0072, .0066, .0010], 6, 'Rubber')
+        parts.append(obj(a.mesh('Ghost_Arm_'+('R' if sx < 0 else 'L')), loc=(sx*.185, -.09, 1.79)))
+    # Head, measured from the neck. The face is a sheet pushed in and out: no eyes in the sockets, and a mouth hanging open far too long
+    dip = lambda x, y, cx, cy, rx, ry, p=2: max(0, 1-(((x-cx)/rx)**2+((y-cy)/ry)**2))**(1/p); Z = .165
+    def skin(u, v):                             # u, v: -1..1. Returns the point and how deep in a hole it is
+        w = .082*(1-.42*max(0, -v)**1.5-.10*max(0, v)**3); x = u*w; y = v*.170; ax = abs(x); d = .055+.080*max(0, 1-(u*u*.90+v*v*.35))**.5
+        d += .013*dip(ax, y, .032, .085, .034, .016)+.013*dip(ax, y, .052, .022, .022, .020)+.013*dip(x, y, 0, .030, .010, .040)-.017*dip(ax, y, .050, -.040, .026, .060)       # brow, cheekbones, nose; sunken cheeks
+        eye, mouth, nose = dip(ax, y, .035, .052, .0300, .0290), dip(x, y, 0, -.080, .037+.004*sin(y*150), .076, 3), dip(ax, y, .007, .006, .006, .012)
+        d -= .036*eye+.055*mouth+.014*nose+.0016*sin(x*240+3*sin(y*70))*(1-max(eye, mouth)); return (x, -.02-d, y+Z), max(eye, mouth, nose)
+    c = M(); K = 60; N = 34; g = [skin(0, 0)[0]]+[skin(r*cos(2*pi*i/K), r*sin(2*pi*i/K))[0] for r in [((k+1)/N)**.9 for k in range(N)] for i in range(K)]       # rings from the middle out, so the edge is smooth
+    at = lambda k, i: 1+k*K+i % K; c.add(g, [[0, at(0, i), at(0, i+1)] for i in range(K)]+[[at(k, i), at(k+1, i), at(k+1, i+1), at(k, i+1)] for k in range(N-1) for i in range(K)], 'SkinDead')
+    fm = c.mesh('f', recalc=False)
+    for f in fm.polygons: f.use_smooth = True
+    h = M()
+    for cx, cz, rx, rz, back in ((-.035, .052, .0297, .0287, .020), (.035, .052, .0297, .0287, .020), (0, -.080, .0390, .0755, .022), (-.007, .006, .0055, .011, .010), (.007, .006, .0055, .011, .010)):      # what is in the holes: nothing. Each sits a little below the skin
+        y = skin(cx/.075, cz/.170)[0][1]; edge = min(skin((cx+sx*rx*1.25)/.075, cz/.170)[0][1] for sx in (-1, 1)); h.prism([(cx+rx*cos(2*pi*i/22), cz+Z+rz*sin(2*pi*i/22)) for i in range(22)], edge+back*.55, edge+back*.55+.012, 'Y', 'Feather')
+    E = lambda w, d, y, z: [(w*cos(2*pi*i/16), y+d*sin(2*pi*i/16), z) for i in range(16)]
+    h.rings([E(.045, .045, .0, -.03), E(.058, .062, .02, .06), E(.084, .078, .025, .15), E(.092, .088, .02, .24), E(.080, .082, .01, .31), E(.045, .05, .005, .352), E(.008, .01, .005, .364)], 'Feather')      # skull, under the hair
+    for up in (1, -1):                          # uneven teeth
+        for i in range(8): t = -1+2*(i+.5)/8; x = .029*t; e = -.080+up*.070*(1-t*t)**.5; ln = R.uniform(.010, .020); a0 = V((x, -.118-.010*(1-t*t), e+Z)); h.tube([a0, a0+V((-x*.1, -.002, -up*ln*.6)), a0+V((-x*.15, .002, -up*ln))], [.0034, .0028, .0008], 5, 'Bone')
+    low = M()                                   # hair below the jaw is a part of its own, so that it still hangs when the head tips
+    def strand(a_, w, long, out, wild, drift=0, over=0):  # wet hair, from the crown down
+        cx, cy = cos(a_), sin(a_); r = 1+out; j_ = lambda q: R.uniform(-q, q)*wild; f = max(0, -cy-.2)
+        P = [(.012*cx, .008+.012*cy, .362+j_(.004)), (.060*cx+j_(.006), .006+.060*cy, .344+j_(.006)), (.094*cx*r+j_(.006), .010+(.090+.012*f)*cy*r, .245), (.101*cx*r+drift*.4+j_(.010), .008+(.096+.030*f)*cy*r, .11), (.108*cx*r+drift*.8+j_(.020), (.105+.045*f)*cy*r, -.07), (.112*cx*r+drift+j_(.040), -.008+(.112+.050*f)*cy*r+j_(.02), .10-long)]
+        P = [(x, y-over*k, z) for (x, y, z), k in zip(P, (0, .55, 1, 1, .75, .3))]                      # over: clear of the face
+        h_ = [V(p) for p in P]; h.tube([*h_[:4], h_[3].lerp(h_[4], .75)], [w*.5, w*1.0, w*1.1, w*.95, w*.4], 5, 'Feather'); low.tube([h_[3].lerp(h_[4], .15), h_[4], h_[5]], [w*.8, w*.75, .0012], 5, 'Feather')
+    for i in range(96):
+        a_ = 2*pi*i/96+R.uniform(-.05, .05)
+        if sin(a_) < -.72: continue                                                                    # parted in front of the face
+        strand(a_, R.uniform(.006, .015), R.uniform(.40, .92), R.uniform(0, .16), 1)
+    for i in range(6): strand(radians(R.uniform(-132, -112)), R.uniform(.0025, .0065), R.uniform(.45, .80), R.uniform(.02, .12), .8, R.uniform(0, .035), .062)     # stuck across one eye
+    me = h.mesh('Ghost_Head'); k = len(me.materials); bm = bmesh.new(); bm.from_mesh(me); nf = len(bm.faces); bm.from_mesh(fm); bm.faces.ensure_lookup_table()
+    for f in bm.faces[nf:]: f.material_index += k
+    for t in fm.materials: me.materials.append(t)
+    bm.to_mesh(me); bm.free(); parts += [obj(me, loc=(0, -.145, 2.05)), obj(low.mesh('Ghost_Hair'), loc=(0, -.145, 2.05))]; export('Ghost', parts)
 
 grounds(); yard(); church(); graveyard()
 
@@ -1434,4 +1497,4 @@ church_props(); crypt(); skull_stake()
 ruins(); basement()
 SC = (1.15, 1.15, 1.4); names(); SC = (1, 1, 1)     # same scale as the headstones
 burial_room()
-vegetation(); hands(); reach(); furniture(); readables(); bodies(); spider(); key(); lock_plate(); lights()
+vegetation(); hands(); reach(); furniture(); readables(); bodies(); spider(); key(); lock_plate(); padlock(); lights(); ghost()

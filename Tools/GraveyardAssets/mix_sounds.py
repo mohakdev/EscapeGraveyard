@@ -37,3 +37,18 @@ x = np.tanh(peak(o)*2.4); a, b, f = int(1.12*SR), int(1.82*SR), int(.05*SR); k =
 save('Spider_Scare', np.concatenate([x[:a], x[a:a+f]*(1-k)+x[b:b+f]*k, x[b+f:]]), .97)
 # The front door: a big old key in a gate lock (the bolt goes over at about 1 s), and the key being picked up
 save('Key_Turn', np.tanh(peak(cut(load('b_0378'), .25, 1.85, .01, .2))*4)); save('Key_Pickup', np.tanh(peak(cut(load('b_0445'), .10, .95, .005, .15))*3), .8)
+# Shade_Crack: a neck breaking in three jerks, at 0, 0.28 and 0.46 s, with the bones grinding in between. The times match Apparition's jerks
+r = np.random.default_rng(152); o = np.zeros(int(1.5*SR)); ice, stab, whip, axe, branch = (peak(load(n)) for n in ('L_icecrack', 'L_dagger', 'L_whip', 'L_axe', 'L_branch'))
+def hit(x, a, b, n):                    # the loudest hit between a and b, from just before its peak, n seconds long
+    n = min(n, b-a-.01); x = x[int(a*SR):int(b*SR)]; i = max(0, int(np.argmax(np.abs(x[:len(x)-int(n*SR)])))-int(.002*SR)); return cut(peak(x[i:i+int(n*SR)]), 0, n, .0005, n*.5)
+def pop(t, k, g): put(o, peak(pitch(hit(ice, *(lambda a: (a, a+.35))(r.uniform(0, 1.7)), .035), k)), t, g)       # one small joint
+for t, g, k in ((0, .55, 1.15), (.28, .7, 1.0), (.46, 1.25, .78)):
+    put(o, peak(pitch(hit(whip, 0, len(whip)/SR, .05), k*.8)), t, g*.8); put(o, peak(pitch(hit(stab, *((1.05, 1.5) if g < 1 else (3.9, 4.4)), .16), k)), t+.003, g*.75); put(o, peak(pitch(hit(branch, 0, .3, .14), k*1.3)), t+.006, g*.55)
+    for d in np.cumsum(r.uniform(.006, .02, 5 if g < 1 else 11)): pop(t+d, r.uniform(.7, 1.2)*k, g*r.uniform(.3, .65))
+for t in np.arange(.07, .27, .034): pop(t, r.uniform(1.1, 1.6), r.uniform(.10, .22))
+for t in np.arange(.33, .45, .020): pop(t, r.uniform(1.0, 1.5), r.uniform(.16, .30))
+put(o, peak(pitch(hit(axe, 2.3, 3.2, .45), .82)), .462, .75); t = np.arange(len(o))/SR-.46; o += np.where(t > 0, np.sin(2*np.pi*(46*t+1.6*(1-np.exp(-t*18))))*np.exp(-np.maximum(t, 0)*11), 0)*.8      # flesh and weight under the last one
+put(o, peak(band(cut(load('L_shovel'), 1.0, 1.8, .01, .5), 500, 12000)), .56, .22)       # and what still trickles afterwards
+save('Shade_Crack', np.tanh(peak(o)*2.6), .97)
+# Shade_Snuff: one low hit, as if everything were swallowed. For the moment the player sees somebody among the graves
+save('Shade_Snuff', np.tanh(peak(cut(pitch(load('L_boom'), .8), 0, 1.5, .001, .9))*1.8), .95)

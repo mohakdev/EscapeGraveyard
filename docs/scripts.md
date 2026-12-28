@@ -18,8 +18,11 @@ shown where it differs.
 | [Story](#story) | Nothing (static) | How far the player has got, and the save file |
 | [StoryKeeper](#storykeeper) | `Story` | Puts the player back where they saved, saves, knows the current objective |
 | [Handbook](#handbook) | `Story` | The book the player carries, and its new pages |
+| [AppearsInStory](#appearsinstory) | `Scene 3 - The Missing Page` | Keeps things out of the world until a chapter starts |
 | [ObjectiveLine](#objectiveline) | `Interaction UI/Objective` | Shows what to do next |
+| [Dialogue](#dialogue) | `Story` | The player's spoken lines |
 | [WakeUpScene](#wakeupscene) | `Scene 1 - Waking Up` | The opening cutscene |
+| [Apparition](#apparition) | `Scene 2 - Something Moving` | The ghost outside the mortuary |
 | [GameSettings](#gamesettings) | Nothing (static) | The player's options, saved between runs |
 | [Menu scripts](#menu-scripts) | `Main Menu` in `SampleScene`, `Pause Menu` | The title screen, options, credits and pause menu |
 | [Interaction scripts](interaction.md) | Drawers, doors, books, camera, spider | Facing things and using them; the spider jumpscare |
@@ -40,6 +43,9 @@ Flashlight's Light ----> PlayerHands (arms trail with the beam; hand light on an
 PickUp, KeyDoor, locked Openable, SpiderScare ----> Story.Set() ----> StoryKeeper (saves)
 Story.ChapterStarted ----> Handbook (new pages) ----> BookReader
 StoryKeeper.Objective ----> ObjectiveLine
+WakeUpScene, Handbook, Apparition, main gate's KeyDoor ----> Dialogue.Say()
+Dialogue.IsTalking ----> ObjectiveLine, Handbook (wait), PlayerFear (breathes quieter)
+Apparition ----> WindController.Hush (silences wind and crickets), PlayerFear (Fear, Gasp)
 MainMenu ----> Story.NewGame(), Story.Continue()
 WindGrass ---- draws with ----> WindGrass.shader
 PauseMenu.IsPaused ----> FirstPersonController, Flashlight (ignore the mouse and F)
@@ -131,19 +137,44 @@ is all that is saved: when the scene loads, each object looks there and sets its
 | Setting | Default | Meaning |
 |---|---|---|
 | Book | `Undertaker's Handbook` | The [`PickUp`](interaction.md#pickup) in the world |
-| Parts | 2 | A `BookText` and the chapter that makes it appear, in order. They read as one book |
+| Parts | 4 | A `BookText` and the chapter that makes it appear, in order. They read as one book. Tick Found for pages the player picks up, so they aren't announced as writing themselves |
 | Carry Message, New Message | | Shown after closing it the first time, and when pages appear |
 | New Delay | 1.5 | Seconds from the chapter starting until New Message |
 | Open Sound, New Sound | `Page_Turn` | |
 
 - It opens at the first pages the player hasn't read, or else at the newest part.
+- The first time it is closed the player says First Read Line (2), and Carry Message follows. Not if the main gate has already been tried.
+- New Message waits until the player has stopped speaking, and is skipped if they have already read the new pages.
 - **To add pages:** make a Book Text in `Assets/Story/Books` and add it to Parts. Only `pages` is used; the title is on this component.
+- For pages the player finds, On Interact of their `PickUp` starts the chapter and then calls `Read()`, in that order.
 - `IsHeld`, `IsReading` and `HasUnread` are there for other scripts.
+
+## AppearsInStory
+
+`Story/AppearsInStory.cs`. Keeps its Objects switched off until the chapter in From, then on for good. Put it on their parent, not on one
+of them.
 
 ## ObjectiveLine
 
 `Story/ObjectiveLine.cs`, on `Interaction UI/Objective`. Shows `StoryKeeper.Objective` for Show Time (7 seconds) when it changes, and
-whenever the Handbook is open. It waits until the player has control, so a cutscene can't hide it.
+whenever the Handbook is open. It waits until the player has control and has [finished speaking](#dialogue), so it is never missed.
+`ShowAgain()` shows the same objective once more, as a reminder.
+
+## Dialogue
+
+`Story/Dialogue.cs`, on `Story`, with its own `AudioSource`. The clips are in `Assets/Audio/Dialogues`, numbered in the order they are heard.
+[story.md](story.md#spoken-lines) lists when each one plays.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Lines | 4 | Clip, and Delay: seconds of quiet before it, so that the gate finishes rattling first |
+| Voice | | The source it plays through. 2D, as it is the player's own voice |
+| Pause | 0.4 | Seconds of quiet after a line before anything else happens |
+
+- **`Say(number)`** says a line, counted from 1. Events in the Inspector can call it. A line asked for while another is being said waits its turn.
+- Each line is heard once per game, remembered as `Said: ` and the clip's name. Renaming a clip makes old saves forget it.
+- `Dialogue.IsTalking` is true from the call until just after the line. New objectives and Handbook messages wait for it.
+- **To add a line:** put the clip in the folder, add it to the end of Lines, and call `Say` with its number.
 
 ## WakeUpScene
 
@@ -169,6 +200,37 @@ over to the player.
 - `Player` must be placed where the scene ends, standing beside the slab. The camera moves; the player's body doesn't.
 - The blur is a post-processing volume made when the scene starts and removed when it ends.
 
+## Apparition
+
+`Story/Apparition.cs`, on `Scene 2 - Something Moving`. During the Locked Gate chapter a ghost hangs in the air far off among the graves, always facing the
+player. Once per game, when they look at it from the area with nothing in the way:
+
+1. They freeze, the wind and crickets stop dead, and one low hit sounds. Their view narrows, as if straining to see.
+2. Its neck breaks sideways in three jerks, the last one the loudest. After Seen Time they blink, and nobody is there. They have control again at once, about 1.6 seconds after seeing it.
+3. They gasp, and after Shock Time they say their line. Then the objective shows again. The crickets start some seconds later.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Chapter | Locked Gate | When the figure stands there |
+| Area | (12, 4, 20.8) | Where the player must be, in metres round this object |
+| View Angle | 20 | How near the middle of their view it has to be, in degrees to either side. A glance shouldn't set it off |
+| Figure, Head | `Ghost`, `Ghost_Head` | Move `Ghost` to change where it is. It is 11 m from the path, 1.5 m up, in moonlight, and the mortuary's wall hides it from everywhere indoors even with the doors open: check that again after moving it. Beyond about 12 m the fog swallows it. It has no light of its own on purpose: the moon is enough, and a lit ghost looks staged |
+| Head Rest | (14, 0, 7) | How its head hangs at first, in degrees |
+| Jerks | 0, 0.28, 0.46 s; tilted 30, 52, 92 | When its neck breaks, counted from the first jerk, and how its head hangs after each. The times match the cracks in `Shade_Crack` (`mix_sounds.py`): change both. Past about 95 degrees the hair comes apart from the head |
+| Seen Time | 1.3 | Seconds they see it. Too long, and it can be studied |
+| Jerk At | 0.45 | Seconds from being seen until the first jerk |
+| Blink Time | 0.26 | |
+| Shock Time | 1 | Seconds from the blink until they speak |
+| Fright | 0.85 | [Fear](#playerfear) it leaves behind, for the heartbeat |
+| Strain | 26 | Degrees their view narrows by. It is back to normal behind the blink |
+| Eyelids | scene 1's `Lids` | For the blink |
+| Sound, Volume | `Shade_Snuff`, 0.35 | The low hit. Quiet, so that the neck is the loudest thing |
+| Jerk Sound, Jerk Volume | `Shade_Crack`, 1 | Played a metre from the player's ear, however far off the ghost is |
+| Line, Objective | 3 | What they say, and the reminder at the end |
+
+It is remembered by this object's name, like the spider. Keep it short and at a distance: the player has to be able to doubt it, and the ghost
+in their face is kept for the church.
+
 ## PlayerFear
 
 `PlayerFear.cs`, on `Player Camera`. Breath follows whichever is higher: `Fear` (0 to 1) or tiredness from running.
@@ -183,7 +245,7 @@ Fear also brings in the heartbeat, faster the more frightened the player is.
 
 **`Scare(float strength)`** is the jolt for any jumpscare: call it the moment it lands. The view shakes and snaps inwards, its
 edges go dark red and warped, then the player gasps, pants and slowly calms down. `SpiderScare` uses it. For unease without a jolt, set `Fear`.
-`Jolt(strength)` is the blow to the view alone, for each hit after the first.
+`Jolt(strength)` is the blow to the view alone, for each hit after the first. `Gasp()` is only a sharp breath in.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -192,6 +254,7 @@ edges go dark red and warped, then the player gasps, pants and slowly calms down
 | Calm Time | 16 | Seconds for a full scare to wear off |
 | Heavy Breath, Panting, Heartbeat, Gasp | | Sound clips, the first three loop |
 | Calm, Breath and Heart Volume | 0.1, 0.5, 0.6 | Set Calm Volume to 0 for silence at rest |
+| Speaking Breath | 0.25 | How much of the breathing is left while the player [speaks](#dialogue) |
 | Gasp Delay | 1.9 | Seconds after the scare lands until the gasp, so the scare's own sound doesn't cover it |
 | Shake Angle, Shake Distance, Shake Time | 9, 0.035, 1.1 | Degrees, metres, seconds |
 | Knock Angle | 13 | Degrees the head is knocked back |
@@ -288,6 +351,7 @@ enters Play mode without reloading scripts.
 - **Under a roof:** a ray goes straight up from the camera. If it hits anything other than a tree, the wind fades down and is
   muffled by the `AudioLowPassFilter` on the same object, over about a second.
 - Other scripts can read `WindController.Gust` (0 to 1) and `WindController.Openness` (1 outdoors, 0 under a roof).
+- Story scripts can set `WindController.Hush`: 1 silences the wind and the crickets, 0 is normal. [Apparition](#apparition) does.
 - It sends `_GraveyardWind` and `_GraveyardWindTime` to the shaders; see [shaders.md](shaders.md).
 
 ## CricketChorus

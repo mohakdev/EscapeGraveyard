@@ -4,7 +4,8 @@ Crow_WingFlap    Generated for this project.
 Stone_Grind      Generated for this project (Tools/GraveyardAssets/make_sounds.py).
 Cult_Drone       Generated for this project (Tools/GraveyardAssets/make_sounds.py).
 Wind_Bed, Wind_Gust, Cricket_A-C, Drawer_Wood, Drawer_Metal, Tray_Roll, Door_Creak, Page_Turn, Locked_Rattle,
-Wake_Ringing, Cloth_Rustle, Iron_Door, Iron_Shut, Gate_Open, Gate_Shut, Door_Open, Door_Shut, Switch_Click, Lamp_Fail
+Wake_Ringing, Cloth_Rustle, Iron_Door, Iron_Shut, Gate_Open, Gate_Shut, Door_Open, Door_Shut, Switch_Click, Lamp_Fail,
+Padlock_Tick, Padlock_Open, Padlock_Drop, Floor_Knock
                  Generated for this project (Tools/GraveyardAssets/make_sounds.py).
 Wind_Loop        No longer used in the scene. Epic Stock Media, "Synthesized Nature Loops and Sounds", from the Sonniss GDC 2026 Game Audio Bundle
                  (your local SFX library). Covered by the Sonniss GDC bundle licence.
@@ -25,3 +26,10 @@ Mixed from real recordings by Tools/GraveyardAssets/mix_sounds.py. The name in b
                      Gamemaster Audio, "Punch and Combat Sounds", punch_grit_wet_impact_05 (L_grit)
                      Articulated Sounds, "Bones & Blood", stab dagger in bodyparts flesh (L_dagger)
                      BluezoneCorp, "Invader - Alien Creature", debris impact 011 (L_alien)
+    Shade_Snuff      344 Audio, "Geophonic Design Vol. 2", Cinematic Hit 2 (L_boom)
+    Shade_Crack      Gregor Quendel, "Designed Ice", HIT26 Rhythmic crack impact 6 (L_icecrack)
+                     David Dumais Audio, "Melee Weapons Sound Effects Pack 2", WHIP Snap Crack 05 (L_whip)
+                     Articulated Sounds, "Bones & Blood", stab dagger in bodyparts flesh (L_dagger)
+                     Justsoundeffects, "Melee Weapons", Long Two-Handed Axe Flesh Hit (L_axe)
+                     BluezoneCorp, "Forest Textures", tree branch leaf foliage impact short 012 (L_branch)
+                     SoundMorph, "Gore", Shovel Whoosh Impact Gore 1 (L_shovel)

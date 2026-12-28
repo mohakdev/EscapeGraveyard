@@ -56,8 +56,8 @@ public class PauseMenu : MenuScreen
             else
                 UpdatePage();
         }
-        // While reading, Esc closes the book instead.
-        else if (!BookReader.IsOpen && (StartPressed() || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)))
+        // While reading or at a number lock, Esc leaves that instead.
+        else if (!BookReader.IsOpen && !CodeLock.IsOpen && (StartPressed() || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)))
             Pause();
     }
 

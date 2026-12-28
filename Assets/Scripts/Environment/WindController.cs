@@ -39,8 +39,12 @@ public class WindController : MonoBehaviour
     /// <summary>1 when the player is under open sky, 0 under a roof, sliding between the two.</summary>
     public static float Openness { get; private set; } = 1f;
 
+    /// <summary>Story scripts can quieten the night: 1 silences the wind and the crickets, 0 is normal.</summary>
+    public static float Hush { get; set; }
+
     void OnEnable()
     {
+        Hush = 0f;
         muffle = GetComponent<AudioLowPassFilter>();
         Openness = 1f;
     }
@@ -69,7 +73,7 @@ public class WindController : MonoBehaviour
         if (listener != null)
             Openness = Mathf.MoveTowards(Openness, IsUnderRoof(listener.transform.position) ? 0f : 1f, Time.deltaTime / 1.2f);
 
-        float loudness = Mathf.Lerp(indoorVolume, 1f, Openness);
+        float loudness = Mathf.Lerp(indoorVolume, 1f, Openness) * (1f - Hush);
         if (windAudio != null)
         {
             windAudio.volume = Mathf.Lerp(minVolume, maxVolume, Gust) * loudness;

@@ -37,7 +37,11 @@ public class ScreenMessage : MonoBehaviour
 
     void Update()
     {
-        float target = Time.time < hideAt ? 1f : 0f;
+        // Waits while the player reads, so nothing is missed behind a book.
+        bool reading = BookReader.IsOpen;
+        if (reading)
+            hideAt += Time.deltaTime;
+        float target = !reading && Time.time < hideAt ? 1f : 0f;
         if (!Mathf.Approximately(text.color.a, target))
             SetAlpha(Mathf.MoveTowards(text.color.a, target, Time.deltaTime / Mathf.Max(fadeTime, 0.01f)));
     }

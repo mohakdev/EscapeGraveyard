@@ -14,6 +14,8 @@ public class Handbook : MonoBehaviour
         [Tooltip("The chapter that makes these pages appear.")]
         public Chapter from;
         public BookText text;
+        [Tooltip("On for pages the player finds. Off for pages that write themselves.")]
+        public bool found;
     }
 
     [Tooltip("The book lying in the world.")]
@@ -22,6 +24,9 @@ public class Handbook : MonoBehaviour
     [Tooltip("In order. They read as one book.")]
     [SerializeField] Part[] parts = {};
     [SerializeField] FirstPersonController player;
+    [SerializeField] Dialogue dialogue;
+    [Tooltip("The number of the line the player says when they close it for the first time.")]
+    [SerializeField] int firstReadLine = 2;
 
     [Header("Messages")]
     [Tooltip("Shown when the player closes it for the first time.")]
@@ -95,6 +100,13 @@ public class Handbook : MonoBehaviour
         StartCoroutine(TellAfterClosing());
     }
 
+    /// <summary>For events in the Inspector, such as picking up a torn page: opens the Handbook if the player carries it.</summary>
+    public void Read()
+    {
+        if (IsHeld && !BookReader.IsOpen)
+            Open(false);
+    }
+
     /// <summary>Opens at the first unread page, or where the newest part starts.</summary>
     void Open(bool fromStart)
     {
@@ -120,13 +132,18 @@ public class Handbook : MonoBehaviour
     {
         while (BookReader.IsOpen)
             yield return null;
+        // They don't believe a word of it, unless they came back for it after finding the gate locked.
+        if (Story.Chapter < Chapter.MissingPage)
+            dialogue.Say(firstReadLine);
+        while (Dialogue.IsTalking)
+            yield return null;
         ScreenMessage.Show(carryMessage);
     }
 
     void OnChapter(Chapter chapter)
     {
         foreach (Part part in parts)
-            if (part.from == chapter && IsHeld)
+            if (part.from == chapter && !part.found && IsHeld)
             {
                 StartCoroutine(TellNew());
                 return;
@@ -136,6 +153,11 @@ public class Handbook : MonoBehaviour
     IEnumerator TellNew()
     {
         yield return new WaitForSeconds(newDelay);
+        while (Dialogue.IsTalking)
+            yield return null;
+        // The player may have opened it already.
+        if (!HasUnread)
+            yield break;
         Play(newSound);
         ScreenMessage.Show(newMessage);
     }

@@ -26,6 +26,8 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 | Story | [Story progress](scripts.md#storykeeper) and the [Handbook](scripts.md#handbook) |
 | Pause Menu, EventSystem | The [pause menu](scripts.md#menu-scripts), and what lets it take clicks and keys |
 | Scene 1 - Waking Up | The opening cutscene, its camera poses and the eyelids |
+| Scene 2 - Something Moving | The [ghost outside the mortuary](scripts.md#apparition) |
+| Scene 3 - The Missing Page | The page, key, cap and lantern light on the grave at (14.4, -5.5), there from chapter 3 on |
 | Boundary | Six invisible walls round the play area |
 
 The scene uses exponential squared fog (density 0.045) and the `HorrorSky` skybox.
@@ -173,7 +175,8 @@ Two more coffins are stacked outside, and the player starts in cold storage, bes
 ## Guard room
 
 About 7.7 x 5.5 m, one room, beside the main gate. The model holds the desk, card table, lockers, cot, stove, firewood
-and key board. The two lanterns and their lights are separate scene objects.
+and key board. The two lanterns inside, the `Door Lantern` outside and their lights are separate scene objects, and so are the
+[locker puzzle](story.md#scene-4-the-guard-room)'s parts: `Guard Room Lock`, `Locker Lock`, `Under The Floor`, `Flashlight` and `Handbook Pages`.
 
 It fits tightly between the gate path, the cross path and the fence, so check those before making it any bigger.
 

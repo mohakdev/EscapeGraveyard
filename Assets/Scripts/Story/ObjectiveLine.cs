@@ -24,8 +24,8 @@ public class ObjectiveLine : MonoBehaviour
 
     void Update()
     {
-        // Waits for cutscenes and books to finish, so it is never missed.
-        if ((!player.InputBlocked || handbook.IsReading) && text.text != story.Objective)
+        // Waits for cutscenes, books and the player's own voice to finish, so it is never missed.
+        if ((!player.InputBlocked || handbook.IsReading) && !Dialogue.IsTalking && text.text != story.Objective)
         {
             text.text = story.Objective;
             hideAt = Time.time + showTime;
@@ -35,6 +35,9 @@ public class ObjectiveLine : MonoBehaviour
         if (!Mathf.Approximately(text.color.a, target))
             SetAlpha(Mathf.MoveTowards(text.color.a, target, Time.deltaTime / Mathf.Max(fadeTime, 0.01f)));
     }
+
+    /// <summary>Reminds the player of it, as if it had just changed.</summary>
+    public void ShowAgain() => hideAt = Time.time + showTime;
 
     void SetAlpha(float alpha)
     {

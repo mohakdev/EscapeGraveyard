@@ -12,6 +12,7 @@ PlayerInteractor (camera) --looks for--> Interactable
                                            |-- PickUp      something to take and carry
                                            |     '-- KeyItem  a key --> KeyDoor or a locked Openable, turned in a Keyhole
                                            |-- KeyDoor     the lock on a door, until that key is used
+                                           |-- CodeLock    a padlock with number wheels --> Knocking
 InteractablePart: an extra object that counts as part of an Interactable (the front door leaves, while locked)
 ```
 
@@ -169,6 +170,29 @@ it and is held there while the left hand puts the key in and turns it. The key s
 | Unlock Time | 1.6 | Seconds from the key going in until the hand lets go. It is timed to the bolt in `Key_Turn` |
 | Sound, Volume | `Key_Turn`, 0.9 | |
 
+## CodeLock and Knocking
+
+`CodeLock` is a padlock with number wheels, on `Guardroom/Locker Lock`. E leans in. A and D choose a wheel, W and S turn it (hold to keep
+turning), E pulls, Esc steps back. With the right code it drops off, there is a silence, and the door opens by itself. From then
+on the door is an ordinary `Openable`. An `InteractablePart` on the door points here until then.
+
+| CodeLock setting | Default | Meaning |
+|---|---|---|
+| Code, Starts At | 0140, 5829 | What opens it, and what the wheels show first. As many digits as there are wheels |
+| Door | `DoorL_Locker_1` | |
+| Wheels, Shackle | | Parts of the `Padlock` model, wheels from left to right |
+| Keys | `Interaction UI/Lock Keys` | Text shown while at the lock |
+| View Distance, Lean Time | 0.2, 0.5 | Metres from the eyes, and seconds to get there |
+| Glow | | Small light on the lock while the player is at it |
+| Knocking | `Under The Floor` | Optional |
+| Fear Per Try | 0.12 | [Fear](scripts.md#playerfear) added by each wrong try, up to 0.7 |
+| Silence | 2 | Seconds from the padlock landing until the door opens |
+| On Opened | | Runs as the door starts to open. Hook the guard's jumpscare in here |
+
+- `CodeLock.IsOpen` is true while the player is at a lock, and Esc doesn't pause the game then. `IsSolved` is [remembered](scripts.md#story).
+- `Knocking` knocks in threes from wherever its `AudioSource` is. `Begin()`, `Faster()` and `Stop()`. Pause (3.2) and Gap (0.42) are
+  the seconds between groups and between knocks at first, and Quicken (0.72) is what each Faster multiplies them by.
+
 ## LightSwitch
 
 The player's hand flips the lever and the lamps go on or off. On a `Light_Switch` model with a `BoxCollider`, against the wall with
@@ -186,7 +210,8 @@ z pointing out of it. The lever always shows whether the first lamp is on, whate
 
 ## ScreenMessage
 
-On `Interaction UI/Message`. `ScreenMessage.Show("...")` fades a line in below the hint, holds it for Show Time (3 seconds) and fades it out.
+On `Interaction UI/Message`. `ScreenMessage.Show("...")` fades a line in below the hint, holds it for Show Time (3 seconds) and fades it out. It waits
+while a book is open.
 
 ## SpiderScare
 
@@ -226,7 +251,7 @@ characters a page reads best. The font is IM Fell English, free to use under the
 |---|---|
 | Outdoors | Inner gate, two leaves. The main gate is locked: `Fences/Main Gate Lock`, a `KeyDoor` with no key |
 | Mortuary | Front doors (with the key), 15 morgue hatches with trays, 9 filing drawers, 6 desk drawers, 3 drawers and 3 doors at reception, 4 doors under the sink. 5 light switches: office, chapel, autopsy, coffin store, crematorium |
-| Guard room | Front door, 3 desk drawers, 2 lockers, bedside cabinet |
+| Guard room | Front door (with the key), 3 desk drawers, bedside cabinet, 2 lockers: one with a [number lock](#codelock-and-knocking) |
 | Burial store | 2 cupboards, 1 chest |
 | Church | Front door, 1 cupboard, 1 chest, the secret panel |
 
@@ -236,6 +261,7 @@ characters a page reads best. The font is IM Fell English, free to use under the
 |---|---|---|
 | `Desk Key` (small) | `Drawer_Files_32`: office, filing cabinet nearest the door, middle drawer | `Drawer_Reception_1` |
 | `Mortuary Key` | `Drawer_Reception_1`: reception desk, top left drawer from the staff side | Front doors |
+| `Guard Room Key` | Under the page on the grave, from chapter 3 on. Taking `Handbook Page` takes it too | Guard room |
 
 | To read | Where |
 |---|---|

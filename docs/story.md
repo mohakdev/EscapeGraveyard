@@ -12,10 +12,10 @@ move it into Story to keep it, or delete it.
 
 | Scene | Where | Status |
 |---|---|---|
-| [1. Waking up](#scene-1-waking-up) | Mortuary | Built. Hint text and voices still to come |
-| [2. The locked gate](#scene-2-the-locked-gate) | Main gate | Partly built: the gate is locked and page 2 appears |
-| [3. The missing page](#scene-3-the-missing-page) | Graves near the mortuary | Planned |
-| [4. The guard room](#scene-4-the-guard-room) | Guard room | Planned. Puzzle not chosen |
+| [1. Waking up](#scene-1-waking-up) | Mortuary | Built. Hint text still to come |
+| [2. The locked gate](#scene-2-the-locked-gate) | Main gate | Built |
+| [3. The missing page](#scene-3-the-missing-page) | Graves near the mortuary | Built |
+| [4. The guard room](#scene-4-the-guard-room) | Guard room | Built |
 | [5. Five items](#scene-5-five-items) | Whole map, burial store included | Planned. Hiding places not chosen |
 | [6. The offering](#scene-6-the-offering) | Church | Planned |
 | [7. The devil's grave](#scene-7-the-devils-grave) | Open grave and cult basement | Planned |
@@ -133,7 +133,7 @@ Scene 9 has no lines at all.
 **Still to come**
 
 - **Hints to the keys.** Nothing points to the office cabinet or the desk yet. The other notes could, indirectly.
-- **Voices.** Hook the waking lines into On Started on `Scene 1 - Waking Up`; On Finished runs when the player gets control.
+- **Voices.** The first two [spoken lines](#spoken-lines) are in. For a line during the waking itself, use On Started on `Scene 1 - Waking Up`.
 
 The Handbook's old placeholder text, in case any of it is wanted: "On the care of coffins. Timber must be dry. Handles are to be
 tested with the full weight before the day. Lids are fixed with six screws. Never fewer." / "In this parish it has long been the
@@ -161,9 +161,11 @@ custom to use twelve. The reason is not recorded."
 **How it plays**
 
 1. Leaving the mortuary: "Leave through the main gate".
-2. The gate rattles, "It's locked". That starts scene 3.
-3. A page turns by itself: "Something is being written in the Handbook". Tab opens it at the new page.
-4. Once it is read, the objective becomes the missing page. A player who left the Handbook behind is sent back for it.
+2. If the player looks left outside the doors, a ghost is hanging in the air far off among the graves, facing them: starved, far too tall, black holes for eyes. It can't be seen from indoors. The
+   night goes silent. Its neck breaks sideways in three jerks, they blink, and nobody is there. "Am I seeing things?" Nothing blocks a player who goes that way anyway, and one who never looks left misses it.
+3. The gate rattles, "It's locked", and the player says so. That starts scene 3.
+4. A page turns by itself: "Something is being written in the Handbook". Tab opens it at the new page.
+5. Once it is read, the objective becomes the missing page. A player who left the Handbook behind is sent back for it.
 
 **Suggested**
 
@@ -178,14 +180,14 @@ first we'll need ..."
 
 - On a grave near the mortuary the player finds page 3, which carries on from page 2.
 
-**Suggested**
+**How it plays**
 
-- The page is pinned under the guard's cap on a fresh mound, as if dropped by someone running. A lantern on the grave makes it findable
-  without a torch.
-- The guard room's key is folded into it, so nobody gets in early. The guard room stands beside the main gate, so the player has
-  already passed its locked door.
+1. As soon as the main gate has been tried, a lantern is burning on a grave between the mortuary and the inner gate. It wasn't before.
+2. The guard's cap and a torn page lie on it, as if dropped by someone running. The guard room key sticks out from under the page.
+3. E takes the page and the key together, and opens the Handbook with page 3 beside page 2.
+4. The objective becomes "Search the guard room". Until then its door is locked.
 
-**Handbook, page 3** (from Mohak): "a flashlight which you can find from the guardroom. There you'll find the rest of the handbook as well."
+**Handbook, page 3** (written): "... a flashlight, which you can find in the guard room. There you'll find the rest of the Handbook as well."
 
 ## Scene 4: The guard room
 
@@ -196,23 +198,28 @@ first we'll need ..."
 - The rest says this is a cursed graveyard. To get out for good, offer five items to the church: a necklace, a dagger, a bottle of
   alcohol, a dead raven and a hair.
 
-**Suggested puzzle: the locker.** It uses the Guard's Log, which is already on the desk.
+**How it plays: the locker**
 
-1. One of the two lockers is shut with a four-digit padlock.
-2. The Folded Note in the bedside cabinet is rewritten as the clue: "Changed the lock. It's the hour the birds knew."
-3. The Guard's Log has the answer: "01:40 Crows all went up at once." The code is **0140**. The other times in the log are the wrong turns.
-4. Knocking starts under the floor when the player first touches the lock, and gets quicker with each wrong try. It never locks them out.
-5. On the last right digit the knocking stops. See [the guard](#jumpscares), jumpscare 3.
+1. A lantern stands by the door. The key opens it.
+2. One of the two lockers is shut with a four-number padlock. E leans in; the player turns the wheels and pulls.
+3. The Folded Note on the bedside cabinet is the clue: "Changed the lock on my locker. Four numbers. It's the hour the crows knew."
+4. The Guard's Log on the desk has the answer: "01:40 Crows all went up at once." The code is **0140**. The other times are the wrong turns.
+5. Something knocks under the floor from the first time the player touches the lock, faster and louder with each wrong try. It never locks
+   them out, and stepping back doesn't stop it.
+6. The right code: the knocking stops at once, and the padlock drops. Two seconds of silence. The locker door swings open by itself.
+7. On the shelf are the flashlight, which comes on as it is taken, and the rest of the Handbook. Taking the pages starts scene 5.
 
-**The rest of the Handbook** (draft, one paragraph a page):
+**Suggested:** the guard himself is in the locker. See [jumpscare 3](#jumpscares), which would happen as the door opens.
 
-> There. Now you can see, and now you can read. This ground is cursed. It does not let go of what it has been given, and it has been given you.
->
-> It will take a trade. Five things, laid on the altar of the church before four o'clock.
->
-> A necklace, that was a gift. A dagger, that was used once. A bottle, not quite empty. A raven, dead. A hair, and not one of yours.
->
-> They are all here. They have always been here. Take them, and don't mind the noises.
+The words are in `Handbook 4 - The Five Offerings` in `Assets/Story/Books`.
+
+**Changing it**
+
+| To change | Do this |
+|---|---|
+| The code, or what the wheels show at first | Code and Starts At on `Guardroom/Locker Lock`. Change the Guard's Log to match |
+| The knocking | `Guardroom/Under The Floor`; see [interaction.md](interaction.md#codelock-and-knocking) |
+| What is in the locker | Move or add things on its shelf, under `Guardroom` |
 
 ## Scene 5: Five items
 
@@ -351,12 +358,24 @@ Seconds are starting points.
 | 38-42 | **Third look.** He is there, sitting upright, close | Total silence. No sting for a full second |
 | 42-45 | He leans forward. Cut to black | The sting, cut off dead. Credits in silence, then the hymn |
 
+## Spoken lines
+
+The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. How they work, and how to add one: [Dialogue](scripts.md#dialogue).
+
+| Clip | When | What waits for it |
+|---|---|---|
+| `1.WhereAmI` | The player gets control after waking | The first objective |
+| `2.NoBelief` | They close the Handbook for the first time | "Press Tab to read the Handbook again" |
+| `3.SeeingThings` | They have blinked, and the ghost outside the mortuary is gone | The objective shows again |
+| `4.LockedGate` | The main gate has rattled | The writing in the Handbook, and the new objective |
+
 ## Jumpscares
 
 | # | Scare | Scene | Size | Status |
 |---|---|---|---|---|
 | 1 | The spider | 1 | Big | Built, see [SpiderScare](interaction.md#spiderscare) |
-| 2 | Under the lamp | 2 | Unease | Suggested |
+| - | The ghost among the graves | 2 | A glimpse | Built, see [Apparition](scripts.md#apparition) |
+| 2 | Under the lamp | 2 | Unease | Suggested. Comes soon after the figure outside the mortuary, so perhaps keep only one |
 | 3 | The guard | 4 | Big | Suggested |
 | 4 | The coffin | 5 | Small | Suggested |
 | 5 | The raven | 5 | Medium | Suggested |
@@ -368,7 +387,9 @@ Seconds are starting points.
 **Rules, so they keep working**
 
 - After a big one, leave a few quiet minutes. The next one waits until the player has relaxed.
-- Never the same trick twice. The spider leaps at the face, so nothing else does that until the church.
+- Never the same trick twice. The spider leaps at the face, so nothing else does that until the church. Mohak
+  is keeping the ghost screaming in the player's face for the church (2026-12-28).
+- A scare has to fit the line the player says after it.
 - Always leave one normal exit from each room, and don't scare anyone in the middle of a puzzle or a page.
 - Each happens once per game.
 

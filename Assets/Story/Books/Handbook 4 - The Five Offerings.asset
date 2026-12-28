@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd500d457159c44978d1d9f464a680b9, type: 3}
+  m_Name: Handbook 4 - The Five Offerings
+  m_EditorClassIdentifier: Assembly-CSharp::BookText
+  title: Undertaker's Handbook
+  singleSheet: 0
+  pages:
+  - 'There. Now you can see, and now you can read.
+
+
+    This graveyard is cursed. It does not let go of what it has been given, and it has been given you.'
+  - 'It will take a trade. If you want to get out of here for good, five things must be offered to the church.
+
+
+    Before four o''clock.'
+  - 'A necklace, that was a gift.
+
+
+    A dagger, that was used once.
+
+
+    A bottle of alcohol, not quite empty.
+
+
+    A raven, dead.
+
+
+    A hair, and not one of yours.'
+  - 'They are all here. They have always been here.
+
+
+    Take them, and don''t mind the noises.'

@@ -58,7 +58,7 @@ public class CricketChorus : MonoBehaviour
     void Update()
     {
         // Crickets quieten in strong gusts and can't be heard from inside a building.
-        float weather = volume * Mathf.Lerp(1f, 0.45f, WindController.Gust) * WindController.Openness;
+        float weather = volume * Mathf.Lerp(1f, 0.45f, WindController.Gust) * WindController.Openness * (1f - WindController.Hush);
         foreach (Cricket cricket in chorus)
         {
             float away = cricket.placed ? Vector3.Distance(cricket.source.transform.position, player.position) : float.MaxValue;
