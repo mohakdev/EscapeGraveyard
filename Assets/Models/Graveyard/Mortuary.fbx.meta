@@ -12,6 +12,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: BookBlue
+    second: {fileID: 2100000, guid: f82319eacee524d56888018117059854, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BookGreen
+    second: {fileID: 2100000, guid: e7180ec95dcf84d4aa63a8bcfb7c79e5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BookRed
+    second: {fileID: 2100000, guid: 80f79a36d30ca4643a7b7995229ad029, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: BottleGlass
     second: {fileID: 2100000, guid: e300aab6e9f2e422780cce07c10c8a25, type: 2}
   - first:
@@ -82,6 +97,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: PageEdge
+    second: {fileID: 2100000, guid: 7d575657fd399466cb94e5e2485df07c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Paper
     second: {fileID: 2100000, guid: a8666fd9ea6cb4ca3a3a7d1c0a2b8283, type: 2}
   - first:
@@ -94,6 +114,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: PetalDead
     second: {fileID: 2100000, guid: 4d2911ee10ae442e893e970c680ed6fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PetalPale
+    second: {fileID: 2100000, guid: 7d68b07adaed64429a1eb8cc64adf479, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -144,6 +169,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: ToyRed
     second: {fileID: 2100000, guid: 25571ddd835c74c72877d8c38c57f3cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ToyYellow
+    second: {fileID: 2100000, guid: 29259e4d9d79f4060b94e6ed95868546, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

@@ -21,16 +21,31 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 | Keepsakes | Small objects left on graves |
 | Crows | 14 crows, and `Perches` with their landing spots |
 | Lighting | Moon, main church lights, post-processing |
-| Atmosphere | Wind, grass, ground mist, crickets |
+| Atmosphere | Wind, grass, [fog](#fog), ground mist, crickets |
 | Interaction UI | Hint, message line, [objective](scripts.md#objectiveline), aiming dot and the reading screen |
-| Story | [Story progress](scripts.md#storykeeper) and the [Handbook](scripts.md#handbook) |
+| Story | [Story progress](scripts.md#storykeeper) and the [spoken lines](scripts.md#dialogue) |
 | Pause Menu, EventSystem | The [pause menu](scripts.md#menu-scripts), and what lets it take clicks and keys |
 | Scene 1 - Waking Up | The opening cutscene, its camera poses and the eyelids |
+| Scene 1 - The Rat | The [rat in the chapel](interaction.md#ratscare), its hole, and where the scratching comes from |
 | Scene 2 - Something Moving | The [ghost outside the mortuary](scripts.md#apparition) |
-| Scene 3 - The Missing Page | The page, key, cap and lantern light on the grave at (14.4, -5.5), there from chapter 3 on |
+| Scene 2 - Wandering Off | The [spoken line](scripts.md#wanderingoff) for a player who doesn't head for the main gate |
+| Scene 3 - The Page By The Gate | The torn page on the pillar beside the main gate, there from chapter 3 on |
+| Scene 4 - The Door Opens | The [cutscene](scripts.md#opensbyitself) at the guard room's door |
+| Scene 5 - Lenora Vane | The necklace and the letter on her grave, there from chapter 5 on |
 | Boundary | Six invisible walls round the play area |
 
-The scene uses exponential squared fog (density 0.045) and the `HorrorSky` skybox.
+The sky is the `HorrorSky` skybox.
+
+## Fog
+
+There is fog outdoors and none in the buildings. `Atmosphere/Fog` ([GraveyardFog](scripts.md#graveyardfog)) sets its colour
+and density. Each child is a box covering the inside of one building: `Mortuary`, `Guard Room`, `Burial Store`, `Church Nave`,
+`Church Tower`, `Crypt Stair House`, `Crypt` and `Cult Basement`. Only the part of a view that lies outside the boxes is fogged,
+so the yard still looks foggy through a doorway or window. Ground mist stays out of the boxes too.
+
+- **Moving or adding a building:** move, resize or add its box as well. Select `Fog` to see them all. Boxes must not overlap,
+  and turning one has no effect.
+- Keep Fog switched **off** in Window > Rendering > Lighting > Environment, or everything is fogged twice.
 
 ## Church and crypt
 
@@ -127,6 +142,10 @@ The new ground is laid out in 8 m lanes. Pavement sits on a 2 m grid.
 position zero. To move one, drag it under another headstone of the same kind and zero its position. Cross, leaning and
 broken stones have no flat face, so they have no names.
 
+**Lenora Vane** lies under the cross at (-3.2, 0, 14), beside the tall obelisk in the fenced plot inside the main gate. `Name_Lenora_Vane` comes from
+`Grave_Name_Lenora` and is on the block under the cross, so it only fits crosses. Her [necklace and letter](story.md#1-the-necklace) lie on the grave.
+The necklace casts no shadow, because the torch turns the shadow of a chain into a black smear.
+
 ## Mortuary
 
 9.6 x 29 m, along the east fence, with its front doors facing the main gate. The model's pivot is at X = 20,
@@ -154,16 +173,19 @@ Z = -21.4.
 
 | Room | Built into the model | Separate scene objects |
 |---|---|---|
-| Entrance hall | Desk, bench, clock (stopped at 2 o'clock), notice board, rug | `Mortuary Lamp` |
+| Entrance hall | Desk, bench, clock (stopped at 2 o'clock), notice board, books, rug | `Mortuary Lamp`, `Missing Posters` |
 | Office | Desk, chair, bookshelf, filing cabinets (all drawers open) | `Office Lamp` |
-| Viewing chapel | Bier, candles, upside-down cross, stained glass | 1 coffin, `Chapel Lamp` and its fitting, `Chapel Candlelight` (out) |
-| Autopsy | Drain table, sink counter, jars, instrument tray | 1 body, `Autopsy Lamp` |
+| Viewing chapel | Bier, candles, upside-down cross, stained glass | 1 coffin, `Chapel Lamp` and its fitting, `Chapel Candlelight` (out), the [rat](interaction.md#ratscare) and its hole |
+| Autopsy | Drain table, counter with a sunken sink, jars, instrument tray | 1 body, `Post-Mortem Notes`, `Autopsy Lamp` |
 | Coffin store | Rack, workbench, planks | 3 coffins, `Coffin Store Lamp` |
 | Corridor | Trolley | 1 body, `Corridor Lamp` |
-| Cold storage | 15 cabinets: a hatch that swings sideways, then a tray that rolls out; floor drain | 3 slabs, 2 bodies, 6 more on trays, `Spider` ([jumpscare](interaction.md#spiderscare)), `Cold Storage Lamp` |
+| Cold storage | 15 cabinets: a hatch that swings sideways, then a tray that rolls out; floor drain | 3 slabs, 2 bodies, 6 more on trays, the `Undertaker's Handbook` on the nearest body, `Spider` ([jumpscare](interaction.md#spiderscare)), `Cold Storage Lamp` |
 | Crematorium | Furnace, loading tray, urns, ash heap | 1 body, `Crematorium Lamp` and its fitting |
 
 Two more coffins are stacked outside, and the player starts in cold storage, beside the empty slab they wake on.
+
+- **The Handbook** lies on `Body_Uncovered`, straight ahead of the player as they stand up. That body's box collider is only as high as its sheet; any higher and it
+  gets in the way of aiming at the book. Moving the body means moving the book with it.
 
 - **Cold storage, the corridor and the entrance hall (reception) are always lit.** The other five rooms start dark, each with a
   switch just inside its doorway, under `Mortuary/Light Switches`.
@@ -172,11 +194,27 @@ Two more coffins are stacked outside, and the player starts in cold storage, bes
 - All the lamps cast shadows, so the building costs most with every room switched on. If the frame rate drops here, turn shadows
   off on the corridor and office lamps first.
 
+### The missing posters
+
+`Mortuary/Missing Posters` holds five copies of `Poster.fbx`, pinned to the notice board beside the clock. Each has its own material.
+
+| Poster | Last seen |
+|---|---|
+| Arthur Pike | 2 November 1998 |
+| Edith Marsh | 17 March 2007 |
+| Caleb Thorne | 9 June 2016 |
+| Clara Vane | 21 October 2024 |
+| A question mark, and a blank for the name | Today's real date, written by [TodaysDate](scripts.md#todaysdate) |
+
+The older the poster, the browner it is; the last is almost new. Names and dates are printed in the pictures: to change them, edit
+`PEOPLE` in [`make_posters.py`](asset-pipeline.md).
+
 ## Guard room
 
 About 7.7 x 5.5 m, one room, beside the main gate. The model holds the desk, card table, lockers, cot, stove, firewood
-and key board. The two lanterns inside, the `Door Lantern` outside and their lights are separate scene objects, and so are the
-[locker puzzle](story.md#scene-4-the-guard-room)'s parts: `Guard Room Lock`, `Locker Lock`, `Under The Floor`, `Flashlight` and `Handbook Pages`.
+and key board, plus three sculpted parts of its own: `Guardroom_Coat_1` on the hooks, `Guardroom_Coat_2` in the locker and
+`Guardroom_Pillow`. The two lanterns inside, the `Door Lantern` outside and their lights are separate scene objects, and so are the
+[locker puzzle](story.md#scene-4-the-guard-room)'s parts: `Locker Lock`, `Under The Floor`, `Flashlight` and `Page In The Locker`. `Under The Cot` is the [hand](interaction.md#grabscare).
 
 It fits tightly between the gate path, the cross path and the fence, so check those before making it any bigger.
 

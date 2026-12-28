@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Post-Mortem Notes
   m_EditorClassIdentifier: Assembly-CSharp::BookText
   title: Post-Mortem Notes
-  singleSheet: 0
+  singleSheet: 1
+  largestText: 0
   pages:
   - 'Subject 11.
 
@@ -23,8 +24,10 @@ MonoBehaviour:
     No wound that would account for death.
 
 
-    Soil under every fingernail, packed hard, as though from digging.'
-  - 'The direction of the scratches on the palms suggests he was not digging down.
+    Soil under every fingernail, packed hard, as though from digging.
+
+
+    The direction of the scratches on the palms suggests he was not digging down.
 
 
     He was digging up.'

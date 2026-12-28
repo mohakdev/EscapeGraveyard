@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BookText
   title: Burial Book
   singleSheet: 0
+  largestText: 50
   pages:
   - 'BURIAL BOOK
 

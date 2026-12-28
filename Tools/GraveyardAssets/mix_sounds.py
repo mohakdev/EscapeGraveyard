@@ -52,3 +52,36 @@ put(o, peak(band(cut(load('L_shovel'), 1.0, 1.8, .01, .5), 500, 12000)), .56, .2
 save('Shade_Crack', np.tanh(peak(o)*2.6), .97)
 # Shade_Snuff: one low hit, as if everything were swallowed. For the moment the player sees somebody among the graves
 save('Shade_Snuff', np.tanh(peak(cut(pitch(load('L_boom'), .8), 0, 1.5, .001, .9))*1.8), .95)
+# ---- the rat in the chapel. Rat_Shriek is at the player's feet, Rat_Run and Rat_Dash are its claws, Rat_Scratch is in the wall, Coffin_Scratch is one slow stroke under the lid
+rat, claws = load('F_rat'), load('F_claws'); o = np.zeros(int(1.5*SR)); put(o, peak(pitch(cut(rat, .26, 1.48, .002, .25), .93)), 0, 1); put(o, peak(pitch(cut(rat, .26, .70, .002, .15), .55)), 0, .55); put(o, peak(band(cut(load('L_grit'), 0, .4), 60, 900)), 0, .5)
+save('Rat_Shriek', np.tanh(peak(o)*2.2), .97)
+def paws(a, b, k): x = band(pitch(cut(claws, a, b, .005, .06), k), 500, 13000); return np.tanh(peak(x)*2.2)
+save('Rat_Run', paws(2.2, 3.85, 1.4), .9); save('Rat_Dash', paws(6.93, 8.3, 1.75), .9)
+o = np.zeros(int(2.1*SR)); card = load('F_card')
+for t, a, b, k, g in ((0, 1.10, 1.32, 1.5, .6), (.17, 1.50, 1.72, 1.45, .8), (.34, 2.0, 2.27, 1.55, 1), (.85, 4.5, 4.72, 1.4, .75), (1.03, 5.05, 5.27, 1.5, .9), (1.20, 5.5, 5.82, 1.35, 1), (1.42, 6.7, 6.92, 1.5, .55)): put(o, peak(pitch(cut(card, a, b, .005, .05), k)), t, g)
+save('Rat_Scratch', np.tanh(peak(band(o, 180, 2600))*1.8), .85)
+o = np.zeros(int(2.6*SR)); put(o, peak(pitch(cut(load('F_drag'), 4.35, 5.08, .08, .15), .42)), 0, 1); nail = load('F_nails')
+for t, a, g in ((.05, 8.93, .55), (.42, 9.53, .4), (.85, 10.72, .45), (1.2, 11.43, .35)): put(o, peak(pitch(cut(nail, a, a+.16, .01, .08), .5)), t, g)
+save('Coffin_Scratch', np.tanh(peak(band(o, 110, 2100))*1.7), .85)
+# Page_Tuck: a loose page sliding into the Handbook and coming to rest at about 0.6 s, which is HandbookScreen's Slide Time
+save('Page_Tuck', band(cut(load('F_insert'), .95, 2.0, .05, .15), 120, 12500), .8)
+# ---- the guard room. Door_Invite: the latch, a short creak (0.45 to 2.2 s), nothing, a long creak (2.55 to 5.5 s), and the door touching the wall. OpensByItself's curve on the scene follows these times
+hinge, low = load('F_hinge'), load('F_hinge2'); o = np.zeros(int(6.3*SR)); latch = peak(load('L_latch')); slam = load('L_creak')
+put(o, latch, .02, .5); put(o, peak(pitch(latch, .7)), .06, .3)
+put(o, peak(pitch(cut(hinge, .62, 2.36, .02, .10), .96)), .45, .8); put(o, peak(pitch(cut(low, .62, 1.75, .05, .3), .62)), .47, .22)
+put(o, peak(pitch(cut(hinge, 3.26, 6.06, .02, .12), .95)), 2.55, 1); put(o, peak(pitch(cut(low, 1.0, 3.6, .15, .3), .88)), 2.6, .26)
+put(o, peak(band(cut(slam, 0, .9, .002, .6), 50, 900)), 5.48, .5)
+save('Door_Invite', np.tanh(peak(band(o, 70, 9000))*1.5), .9)
+# Cot_Grab: nails skitter on the boards, it has the ankle at 0.12 s, pulls at 0.58 s and lets go at 1.10 s. The times match GrabScare
+o = np.zeros(int(2.4*SR)); H = .12; claws, nail = load('F_claws'), load('F_nails'); string = load('L_strriser'); i = np.argmax(np.convolve(np.abs(string), np.ones(4410)/4410, 'same'))/SR
+put(o, peak(band(pitch(cut(claws, 6.93, 7.3, .001, .05), 1.9), 600, 13000)), 0, .5); put(o, peak(pitch(load('L_swing'), .8)), 0, .45)
+put(o, peak(pitch(cut(string, i-1.0, min(i+.15, len(string)/SR), .001, .04), 1.12)), H, .85); put(o, peak(cut(pitch(load('L_paranoia'), .82), 0, 2.2, .001, 1.2)), H-.005, .8)
+put(o, peak(pitch(cut(load('L_slasher'), 0, 1.6, .001, .6), .8)), H, .55); put(o, peak(cut(load('L_chef'), .30, 1.9, .001, 1.1)), H, .6)
+put(o, peak(pitch(cut(load('L_orc'), .1, 1.6, .02, .25), 1.7)), H+.02, .35); put(o, peak(pitch(cut(load('L_orc'), .5, 1.3, .03, .2), .8)), H+.04, .45)
+for t, k, g in ((H, 1, .8), (.58, .82, .9)): put(o, peak(pitch(load('L_grit'), k)), t, g); put(o, peak(pitch(load('L_splat'), k*.8)), t, .5)
+put(o, peak(pitch(cut(load('L_bones'), .2, .8, .01, .2), 1.2)), .56, .5)
+o[int(1.10*SR):] *= np.exp(-np.arange(len(o)-int(1.10*SR))/SR*9)       # it lets go: the music stops with it
+put(o, peak(band(cut(load('F_drag'), 4.35, 4.90, .02, .10), 90, 4500)), 1.13, .45)
+for t, a in ((1.13, 8.93), (1.24, 9.53), (1.33, 10.72), (1.45, 11.43)): put(o, peak(band(pitch(cut(nail, a, a+.13, .003, .05), .85), 350, 9000)), t, .32)
+put(o, peak(band(cut(slam, 0, .5, .001, .35), 40, 500)), 1.66, .4)
+save('Cot_Grab', np.tanh(peak(o)*2.5), .97)

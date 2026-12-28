@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BookText
   title: Diary Under the Grave
   singleSheet: 0
+  largestText: 0
   pages:
   - 'He brings the bread himself. He never speaks. He only stands and listens.
 

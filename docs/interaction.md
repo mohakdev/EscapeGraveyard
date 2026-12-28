@@ -10,6 +10,7 @@ PlayerInteractor (camera) --looks for--> Interactable
                                            |-- SecretDoor  the church panel
                                            |-- LightSwitch a switch on the wall --> FlickerLight
                                            |-- PickUp      something to take and carry
+                                           |     |-- Handbook, TornPage  the book the player carries, and its pages
                                            |     '-- KeyItem  a key --> KeyDoor or a locked Openable, turned in a Keyhole
                                            |-- KeyDoor     the lock on a door, until that key is used
                                            |-- CodeLock    a padlock with number wheels --> Knocking
@@ -54,7 +55,7 @@ On `Player Camera`.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| Reach | 2.6 | Metres from the eyes |
+| Reach | 2.6 | Metres from the eyes. A `Readable` can have a shorter one of its own |
 | Forgiveness | 1 | Scales the room for error round everything usable. 0 means the crosshair must be exactly on it |
 | Prompt Text, Dot | | In `Interaction UI` |
 
@@ -90,6 +91,7 @@ read, and the drawer round it is closed. `Find()` answers "what would a player s
 
 - Place the object in its **closed** position. `Starts Open` opens it when the game starts.
 - `IsOpen` changes as soon as it starts to move; `IsMoving` is true until it stops.
+- `OpenAlong(curve, sound)` opens it by itself along a curve of its own, for cutscenes such as [OpensByItself](scripts.md#opensbyitself).
 - A tray pushes the player away from itself; a door pushes them straight back from its frame. If there is no room behind them, it
   waits until they step aside.
 
@@ -235,15 +237,93 @@ nothing flickers, sounds or shows beforehand.
 
 The spider is invisible until it is set off. `Scare()` starts it from a story script.
 
+## RatScare
+
+On `Scene 1 - The Rat`, in the middle of the mortuary's viewing chapel. Once per game.
+
+1. Set off by the chapel's light switch, or by standing in the room for Wait seconds without using it. The lamp stutters and something
+   scratches in the wall, then stops.
+2. Silence. It waits here until the player is in the room, free to move, looking roughly towards the coffin and not too close to it.
+3. A shriek at their feet. The view is pulled down, and a rat runs out from between them, stops, looks back as the lamp goes out, and
+   bolts into the gnawed hole under the coffin. The player can't move for about 2 seconds.
+4. They gasp. Last Delay seconds later comes one slow scratch from inside the coffin.
+
+| Setting | Default | In scene | Meaning |
+|---|---|---|---|
+| Trigger, Wait | , 1.5 | `Light Switch Chapel` | What sets it off, and the seconds in the room that do so too |
+| Area | (2.6, 4, 5) | | Where the player has to be, in metres round this object. Drawn as a box when it is selected |
+| Rat, Glow, Hole | | children | The model, a small light so it can be made out in the dark, and where it goes. The hole's z points out of the wood |
+| Glow In Dark | 0.25 | | How much of that light is left while the lamp is off |
+| Run Speed, Dash Speed | 1.9, 2.8 | | Metres per second, before and after it stops |
+| Stop Before, Look Time | 0.7, 0.8 | | Metres from the hole, and seconds it looks back |
+| Fright | 0.75 | | [Fear](scripts.md#playerfear) it leaves them with |
+| Turn Speed, Strain | 420, 28 | | How fast the view is pulled down, in degrees per second, and how far it narrows on the rat |
+| Lamp | | `Chapel Lamp` | |
+| Wall, Last Place | | children | Where the first and last scratching come from |
+| Silence, Last Delay | 1.1, 2.6 | | Seconds |
+| Wall Sound, Shriek, Run Sound, Dash Sound, Last Sound | | `Rat_Scratch`, `Rat_Shriek`, `Rat_Run`, `Rat_Dash`, `Coffin_Scratch` | |
+
+The rat is moved by code, with no animation clips: `Gallop` bends the back and swings the legs and tail, `Freeze` holds it still. The room is
+only 3 m across, so without the pull on the view the player would never see the floor at their feet. `Scare()` starts it from a story script.
+
+## GrabScare
+
+On `Guardroom/Under The Cot`, on the floor at the middle of the cot's edge, z pointing into the room. Once per game, with no warning on purpose.
+
+1. Set off by walking up to the Folded Note beside the bed: near it, facing it, and close enough to the cot for the arm.
+2. A hand shoots out from under the cot and takes the player's ankle. The view is pulled down to it, the lanterns stutter, and the leg is pulled twice.
+3. It lets go in the middle of the second pull, one finger after another, and slides back into the dark. The player stumbles back, looking at the bed.
+   About 2.4 seconds in all. The heartbeat and panting follow, and the note can be read as usual.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Bait, Bait Distance | `Folded Note`, 1.35 | What they are on their way to, and how near they must be, in metres. The note's own Reach is 1.45, so it can't be read from anywhere the hand wouldn't come |
+| Arm Reach, Width | 1.3, 2.1 | The strip along the bed where it can happen, in metres. Drawn as a box when it is selected |
+| Strike Time, Second Pull, Let Go At, Gone At, End At | 0.12, 0.58, 1.1, 1.65, 2.4 | Seconds. `Cot_Grab` is mixed to these, so change both together |
+| Hand, Grip Height, Glow | `Grab_Hand`, 0.17, `Glow` | The hand's five blend shapes open the fingers. The glow is a small light, on only while it is out |
+| Legs, Held Leg, Other Leg | `Player_Legs` | The player's own legs, seen only now |
+| Pull Angle, Stand Back | 42, 0.8 | How far the leg is pulled, in degrees, and how far from the bed the player starts back to. Any nearer and they would look straight down |
+| Sag, Lean, Stumble | 0.3, 0.08, 0.5 | Metres their eyes drop and go back, and that they stumble |
+| Turn Speed, Strain, Fright | 620, 18, 1 | Degrees per second, degrees the view narrows, and the jolt passed to [`PlayerFear`](scripts.md#playerfear) |
+| Lamps, Sound | the two lanterns inside, `Cot_Grab` | |
+
+`Scare()` starts it from a story script, if the player is beside the bed.
+
 ## Readable and BookReader
 
-`Readable` holds a `BookText` and a sound. `BookReader`, on `Interaction UI`, shows it: A and D turn pages, E or Esc closes.
+`Readable` holds a `BookText`, a sound, and a Reach in metres (0: as far as the player can normally reach). `BookReader`, on `Interaction UI`, shows it: A and D turn pages, E or Esc closes.
 The player can't move while reading, but the game doesn't pause.
 
-From code: `BookReader.Open(text)`, or a title and list of pages. The [Handbook](scripts.md#handbook) uses the second.
+From code: `BookReader.Open(text)`. `IsOpen` is true until the player has control again.
 
-`BookText`: a title, the pages, and Single Sheet (one loose page instead of an open book). Text shrinks to fit; about 450
-characters a page reads best. The font is IM Fell English, free to use under the licence beside it in `Assets/Fonts`.
+`BookText` holds the words of one book or note:
+
+| Setting | Meaning |
+|---|---|
+| Title, Pages | About 450 characters a page reads best |
+| Single Sheet | One loose page instead of an open book |
+| Largest Text | 0: as large as fits. Set a size where bigger writing would break lines that belong whole, such as a verse, a log or a list |
+
+The writing fills the paper: `BookReader` uses the largest size, from Smallest Text (18) to Largest Text (56), at which the longest page
+still fits, and keeps that size for the whole book. The margins are those of each page's `Text` under `Interaction UI/Reading Screen`;
+the inner ones leave room for the torn edges.
+
+### The Handbook on the reading screen
+
+`HandbookScreen`, also on `Interaction UI`, adds what only the [Undertaker's Handbook](scripts.md#handbook) has:
+
+- **Its end is torn out.** The right side has no page: only the inside of the cover and the stubs (`Bare Cover`), until a found page lies there.
+- **Pages put back** have a ragged inner edge (`PageTorn`), lie a little crooked, and let the stubs show beside them.
+- **Putting one in:** the page the player was reading moves aside, the book comes up from below, and the page slides in to the spine. About 1.5 seconds;
+  E, Tab or Esc skips it. The book then stays open, with the new objective above it.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Rise Time, Slide Time, Settle Time | 0.6, 0.65, 0.2 | Seconds. `Page_Tuck` is cut so that the page comes to rest with the slide: change both together |
+| Rise Sound, Slide Sound | `Cloth_Rustle`, `Page_Tuck` | And how loud |
+| Loose | `Loose Page` | The sheet that is read on its own and then moves. The same size as a page in the book, so nothing jumps as it lands |
+
+The font is IM Fell English, free to use under the licence beside it in `Assets/Fonts`.
 
 ## What opens now
 
@@ -251,7 +331,7 @@ characters a page reads best. The font is IM Fell English, free to use under the
 |---|---|
 | Outdoors | Inner gate, two leaves. The main gate is locked: `Fences/Main Gate Lock`, a `KeyDoor` with no key |
 | Mortuary | Front doors (with the key), 15 morgue hatches with trays, 9 filing drawers, 6 desk drawers, 3 drawers and 3 doors at reception, 4 doors under the sink. 5 light switches: office, chapel, autopsy, coffin store, crematorium |
-| Guard room | Front door (with the key), 3 desk drawers, bedside cabinet, 2 lockers: one with a [number lock](#codelock-and-knocking) |
+| Guard room | Front door, 3 desk drawers, bedside cabinet, 2 lockers: one with a [number lock](#codelock-and-knocking) |
 | Burial store | 2 cupboards, 1 chest |
 | Church | Front door, 1 cupboard, 1 chest, the secret panel |
 
@@ -261,15 +341,17 @@ characters a page reads best. The font is IM Fell English, free to use under the
 |---|---|---|
 | `Desk Key` (small) | `Drawer_Files_32`: office, filing cabinet nearest the door, middle drawer | `Drawer_Reception_1` |
 | `Mortuary Key` | `Drawer_Reception_1`: reception desk, top left drawer from the staff side | Front doors |
-| `Guard Room Key` | Under the page on the grave, from chapter 3 on. Taking `Handbook Page` takes it too | Guard room |
 
 | To read | Where |
 |---|---|
-| Mortuary Register, Torn Page | Reception desk: on top, and in the middle drawer |
+| Mortuary Register, Torn Page | Reception desk: on top, and in the middle drawer. This Torn Page is the mortuary's own, and isn't part of the Handbook |
 | Unsent Letter | Mortuary office desk |
-| Post-Mortem Notes | Autopsy counter |
-| Undertaker's Handbook (the player takes it along) | Reception desk, on top |
+| Post-Mortem Notes | Autopsy counter. A single note |
+| Undertaker's Handbook | Cold storage, open on the body nearest to where the player wakes. The player [takes it along](scripts.md#handbook) |
+| Page By The Gate | Pillar beside the main gate, once the gate has been tried. Goes into the Handbook. Starts chapter 4 |
+| Page In The Locker | In the guard room's locker. Goes into the Handbook. Starts chapter 5 |
 | Guard's Log, Folded Note | Guard room desk and bedside cabinet |
+| Lenora's Letter | On her grave, just below the necklace, from chapter 5 on |
 | Pulpit Bible, Hymn Book | Church altar, and inside the cupboard |
 | Burial Book | Chest in the burial store's preparation room |
 | Diary Under the Grave | Shelves in the cult basement |

@@ -5,8 +5,8 @@ from math import sin, cos, pi, radians
 from mathutils import Vector as V, Matrix, noise
 from mathutils.geometry import tessellate_polygon
 OUT = sys.argv[sys.argv.index('--')+1]; TEX = OUT+'/Textures'
-TILE = dict(Stone=2, StoneBrick=2, RoofSlate=2, Wood=1.5, Iron=1, Bark=1, Grass=5, Gravel=1.5, Pavement=2, StainedGlass=1, Asphalt=4, CarPaintRed=2, CarPaintBlue=2, CarPaintGreen=2, CarPaintCream=2, CarGlass=1.5, Rubber=.5, Needles=1.2, Feather=.4, LinePaint=1.5, LampGlass=1, CarPaintCleanRed=2, CarPaintCleanBlue=2, CarPaintCleanSilver=2, CarPaintCleanBlack=2, CarGlassClean=1.5, Chrome=1, Cloth=1.2,
-            PetalDead=.2, PetalPale=.2, StemDead=.2, Plush=.4, ToyRed=.4, ToyBlue=.4, ToyYellow=.4, Porcelain=.4, Paper=.3, Leather=.3, BottleGlass=.4, ChurchBrick=4, Bone=.4, Embers=.6, Eyes=1, Dirt=2, Skin=.25, Leaf=.3, BrickRed=2, Fieldstone=3, Limestone=2, PlasterGreen=5, PlasterCream=4, Wallpaper=2.4, FloorTiles=2, WallTiles=1.2, FloorBoards=2.4, FloorSlabs=3, SkinDead=1.1, PageText=.3)  # metres per repeat
+TILE = dict(Stone=2, StoneBrick=2, RoofSlate=2, Wood=1.5, Iron=1, Gold=1, Bark=1, Grass=5, Gravel=1.5, Pavement=2, StainedGlass=1, Asphalt=4, CarPaintRed=2, CarPaintBlue=2, CarPaintGreen=2, CarPaintCream=2, CarGlass=1.5, Rubber=.5, Needles=1.2, Feather=.4, LinePaint=1.5, LampGlass=1, CarPaintCleanRed=2, CarPaintCleanBlue=2, CarPaintCleanSilver=2, CarPaintCleanBlack=2, CarGlassClean=1.5, Chrome=1, Cloth=1.2,
+            PetalDead=.2, PetalPale=.2, StemDead=.2, Plush=.4, ToyRed=.4, ToyBlue=.4, ToyYellow=.4, Porcelain=.4, Paper=.3, Leather=.3, BottleGlass=.4, ChurchBrick=4, Bone=.4, Embers=.6, Eyes=1, Dirt=2, Skin=.25, Leaf=.3, BrickRed=2, Fieldstone=3, Limestone=2, PlasterGreen=5, PlasterCream=4, Wallpaper=2.4, FloorTiles=2, WallTiles=1.2, FloorBoards=2.4, FloorSlabs=3, SkinDead=1.1, PageText=.3, PageEdge=.12, BookRed=.3, BookBlue=.3, BookGreen=.3, CoatWool=.35, Ticking=.3, RatFur=.12)  # metres per repeat
 bpy.ops.wm.read_factory_settings(use_empty=True)
 MATS = {}
 for n in TILE:
@@ -463,9 +463,10 @@ PARTS = []
 def part(m, name, xf, x, y, z): PARTS.append(obj(m.mesh(name), loc=xf@V((x, y, z)), rz=xf.to_euler().z))
 def take(): o = PARTS[:]; PARTS.clear(); return o
 def face(x, y, a): return Matrix.Translation((x, y, 0))@Matrix.Rotation(a, 4, 'Z')      # a: 0 faces -Y, pi/2 faces +X, pi faces +Y, -pi/2 faces -X
-def shell(m, xf, x0, x1, y0, y1, z0, z1, mat, xs=(), zs=(), t=.022):       # open at the front; xs: upright dividers, zs: shelves
+def shell(m, xf, x0, x1, y0, y1, z0, z1, mat, xs=(), zs=(), t=.022, top=True):       # open at the front; xs: upright dividers, zs: shelves
     o = m.xf; m.xf = xf; B = lambda *a: m.box(*a, mat, True)
-    B(x0, x1, y1-t, y1, z0, z1); B(x0, x1, y0, y1, z0, z0+t); B(x0, x1, y0, y1, z1-t, z1)
+    B(x0, x1, y1-t, y1, z0, z1); B(x0, x1, y0, y1, z0, z0+t)
+    if top: B(x0, x1, y0, y1, z1-t, z1)
     for x in (x0, x1-t)+tuple(x-t/2 for x in xs): m.box(x, x+t, y0, y1, z0, z1, mat)
     for z in zs: B(x0+t, x1-t, y0+.01, y1, z-t/2, z+t/2)
     m.xf = o
@@ -491,6 +492,51 @@ def loose(m, w, d, h):                          # a few papers lying in the bott
     R = random.Random(int(w*999+d*777+h*555)); o = m.xf
     for i in range(3): m.xf = o@Matrix.Translation((R.uniform(-w*.3, w*.3), d*R.uniform(.35, .6), .025+.002*i))@Matrix.Rotation(R.uniform(-.7, .7), 4, 'Z'); m.box(-.07, .07, -.1, .1, 0, .002, 'Paper')
     m.xf = o
+BOOKS = ('Leather', 'Leather', 'BookRed', 'BookBlue', 'BookGreen', 'PetalDead')
+def book(m, w, h, d, k, R, flat=False):         # closed book standing on z 0 with its spine at y 0 facing -Y, w thick, h tall, d deep. flat: turn the lines of the page edges for a book lying down
+    t = min(.0035, w*.12); bow = min(.009, w*.22); arc = lambda o, n=5: [(w/2-(w/2+o)*cos(pi*i/n), .007-(bow+.007+o)*sin(pi*i/n)**.8) for i in range(n+1)]
+    for x in (0, w-t): m.box(x, x+t, .006, d, 0, h, k)                                                      # boards, standing proud of the pages
+    m.prism(arc(0)+[(w-t, .010), (t, .010)], 0, h, 'Z', k); m.box(t, w-t, .008, d-.005, .004, h-.005, 'PageEdge', flat)
+    if w > .022:                                # raised bands and a label on the thicker ones
+        for z in R.choice(((.14, .32, .62, .82), (.18, .80), (.12, .30, .48, .66, .84))): m.prism(arc(.0018)+[(w-t, .009), (t, .009)], h*z, h*z+.005, 'Z', k)
+        if R.random() < .75: z = h*R.choice((.67, .5)); m.prism(arc(.0010)[1:-1], z, z+h*.11, 'Z', R.choice(('Paper', 'PetalPale', 'Leather', 'PetalPale', 'ToyYellow')))
+    elif R.random() < .6: m.prism(arc(.0008)[1:-1], h*.72, h*.735, 'Z', 'PetalPale'); m.prism(arc(.0008)[1:-1], h*.2, h*.215, 'Z', 'PetalPale')
+def shelf_of_books(m, x0, x1, y, z, hmax, R):   # fill a shelf from x0 to x1, spines at y facing -Y: standing, leaning, lying in piles, with gaps
+    o = m.xf; at = lambda *p: o@Matrix.Translation(p); x = x0; gap = False
+    while x < x1-.03:
+        w = R.uniform(.018, .062); h = min(hmax, R.uniform(.19, .33)); d = R.uniform(.62, .78)*h; k = R.choice(BOOKS); q = R.random()
+        if q < .07: x += R.uniform(.03, .09); gap = True; continue
+        if gap and R.random() < .75:            # leans back on the book before the gap
+            a = R.uniform(.16, .30)
+            if x+h*sin(a)+w*cos(a) > x1: break
+            m.xf = at(x+h*sin(a), y+R.uniform(0, .02), z)@Matrix.Rotation(-a, 4, 'Y'); book(m, w, h, d, k, R); x += h*sin(a)+w*cos(a)+.002; gap = False; continue
+        gap = False
+        if q > .93 and x+.30 < x1:              # a pile lying flat, spines out
+            zz = z
+            for _ in range(R.randint(2, 4)):
+                w, h = R.uniform(.025, .055), R.uniform(.22, .28)
+                if zz+w > z+hmax: break
+                m.xf = at(x+R.uniform(0, .015), y+R.uniform(0, .02), zz+w)@Matrix.Rotation(R.uniform(-.05, .05), 4, 'Z')@Matrix.Rotation(pi/2, 4, 'Y'); book(m, w, h, h*.7, R.choice(BOOKS), R); zz += w+.001
+            x += .30; continue
+        if x+w > x1: break
+        m.xf = at(x, y+R.uniform(0, .022), z)@Matrix.Rotation(R.uniform(-.015, .015), 4, 'Z'); book(m, w, h, d, k, R); x += w+R.uniform(.001, .004)
+    m.xf = o
+def lay(m, x, y, z, a, w, h, k, R): o = m.xf; m.xf = o@Matrix.Translation((x, y, z+w))@Matrix.Rotation(a, 4, 'Z')@Matrix.Rotation(pi/2, 4, 'Y')@Matrix.Translation((0, -h*.36, -h/2)); book(m, w, h, h*.72, k, R); m.xf = o       # one book lying flat, centred on x, y
+def basin(m, x0, x1, y0, y1, zt, depth):        # sink let into a worktop whose top is at zt: rolled rim, sloping sides, waste
+    def loop(g, z, r=.05): return [(cx+(r-g*.3)*cos(a), cy+(r-g*.3)*sin(a), z) for cx, cy, s_ in ((x1-r-g, y1-r-g, 0), (x0+r+g, y1-r-g, 1), (x0+r+g, y0+r+g, 2), (x1-r-g, y0+r+g, 3)) for a in [pi/2*(s_+i/4) for i in range(5)]]
+    b = zt-depth; m.rings([loop(.05, b-.02), loop(.012, b+.02), loop(0, zt-.03), loop(-.018, zt-.004), loop(-.022, zt+.002), loop(-.016, zt+.009), loop(-.004, zt+.009), loop(.006, zt+.001), loop(.012, zt-.03), loop(.026, b+.035), loop(.040, b+.010), loop(.062, b+.002)], 'Porcelain')
+    cx, cy = (x0+x1)/2, (y0+y1)/2; m.lathe([(.032, b), (.032, b+.005), (.026, b+.007), (.022, b+.003)], 14, 'Iron', (cx, cy)); m.lathe([(.022, b), (.022, b+.0045)], 14, 'Rubber', (cx, cy))
+    for i in range(3): m.box(cx-.021, cx+.021, cy-.011+i*.009, cy-.007+i*.009, b, b+.006, 'Iron')
+def wrap(o, mats, cx=0, cy=0, r=.2, axis='Z'):  # texture wrapped once round an upright (Z) or lying (Y) shape, instead of a new patch on every facet. Also shades it smooth
+    L_ = o.data.uv_layers[0].data
+    for f in o.data.polygons:
+        k = o.data.materials[f.material_index].name
+        if k not in mats: continue
+        f.use_smooth = True; co = [o.data.vertices[i].co for i in f.vertices]; a = [math.atan2(c.y-cy, c.x-cx) if axis == 'Z' else math.atan2(c.x-cx, c.z-cy) for c in co]
+        if max(a)-min(a) > pi: a = [q+2*pi if q < 0 else q for q in a]                                      # the facet that crosses the seam
+        for li, q, c in zip(f.loop_indices, a, co): L_[li].uv = (q*r/TILE[k], (c.z if axis == 'Z' else c.y)/TILE[k])
+def join(objs):
+    bpy.ops.object.select_all(action='DESELECT'); [q.select_set(True) for q in objs]; bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); return objs[0]
 def morgue(m, xf, X0, cw, cols, FL):            # refrigerated cabinet, 3 high and 2.2 m deep so a whole body fits; front at y 1.3
     X1 = X0+cw*cols; shell(m, xf, X0, X1, 1.3, 3.5, FL, FL+3.3, 'Iron', [X0+cw*c for c in range(1, cols)], [FL+.16+1.02*q for q in range(1, 3)], .05); o = m.xf; m.xf = xf
     m.box(X0, X1, 1.29, 1.36, FL, FL+.17, 'Iron'); m.box(X0, X1, 1.29, 1.36, FL+3.18, FL+3.3, 'Iron'); m.xf = o
@@ -566,7 +612,7 @@ def mortuary():                                 # the dead house, 9.6 x 29 m: ga
     m.box(1.92, 2.75, -7.0, -4.6, 1.2, 1.27, 'Wood'); xf = face(2.62, -5.8, pi/2); shell(m, xf, -1.1, 1.1, 0, .62, FL, 1.2, 'Wood', (-.367, .367), (.95,))
     for i in range(3): a = -1.09+i*.733; drawer(xf, f'Reception_{i+1}', a, a+.715, .965, 1.175, 0, .5, fill=loose); cdoor(xf, f'Reception_{i+1}', a, a+.715, FL+.03, .94, 0, i != 1)
     m.xf = Matrix(); m.lathe([(.07, 1.27), (.06, 1.31), (.015, 1.34), (.01, 1.36)], 8, 'Chrome', (2.2, -5.1))
-    for i in range(4): B(4.02, 4.3, -6.9+i*.56, -6.42+i*.56, .9, 1.0, 'Wood'); m.box(4.05, 4.28, -6.8+i*.56, -6.55+i*.56, 1.0, 1.22+.04*(i % 3), ('Leather', 'ToyRed', 'ToyBlue', 'Leather')[i])
+    for i in range(4): B(4.02, 4.3, -6.9+i*.56, -6.42+i*.56, .9, 1.0, 'Wood'); m.xf = Matrix.Translation((3.2, -4.68, 0))@Matrix.Rotation(-pi/2, 4, 'Z'); shelf_of_books(m, .02+i*.56, (.44, .30, .46, .36)[i]+i*.56, .87, 1.0, .27, random.Random(70+i)); m.xf = Matrix()
     def bench(x0, x1, y0, y1, back):            # back: which side carries the backrest
         m.box(x0, x1, y0, y1, FL+.42, FL+.48, 'Wood', x1-x0 < y1-y0)
         ln = x1-x0 > y1-y0
@@ -579,14 +625,14 @@ def mortuary():                                 # the dead house, 9.6 x 29 m: ga
     for i in range(12): hand(i, .175 if i % 3 else .16, .2, .004 if i % 3 else .007)
     hand(2, -.02, .10, .010); hand(0, -.03, .155, .007)     # stopped at 2 o'clock
     m.box(-3.2, -1.7, Y1-P-.05, Y1-P, 1.5, 2.5, 'Wood', True)
-    for i, (x, z) in enumerate(((-3.1, 1.95), (-2.7, 1.65), (-2.65, 2.08), (-2.2, 1.8), (-2.05, 2.12))): m.box(x, x+.28, Y1-P-.06-.002*i, Y1-P-.05, z, z+.34, 'Paper')
+    for a in ((-3.24, -1.66, 1.46, 1.51), (-3.24, -1.66, 2.49, 2.54), (-3.24, -3.19, 1.51, 2.49), (-1.71, -1.66, 1.51, 2.49)): m.box(a[0], a[1], Y1-P-.075, Y1-P, a[2], a[3], 'Wood', a[1]-a[0] > 1)      # frame; the posters on it are scene objects
     # ---- office and records (-X side): each group is drawn facing its wall, then turned into place
     m.xf = turn(3.2, 5.5, -pi/2)                # desk under the window
     m.box(5.6, 7.4, -6.55, -5.85, .96, 1.03, 'Wood'); d_ = m.xf
     for n_, a in (('L', 5.65), ('R', 6.85)):
         shell(m, d_, a, a+.5, -6.5, -5.9, FL, .96, 'Wood', (), (FL+.33, FL+.54))
         for q, (z0, z1) in enumerate(((FL+.02, FL+.32), (FL+.34, FL+.53), (FL+.55, .945))): drawer(d_, f'Desk_{n_}{q+1}', a+.01, a+.49, z0, z1, -6.5, .5, fill=files if q == 0 else loose)
-    m.box(6.25, 6.7, -6.4, -6.08, 1.03, 1.045, 'Paper'); m.box(6.85, 7.15, -6.4, -6.0, 1.03, 1.09, 'Leather'); m.box(6.87, 7.16, -6.38, -6.02, 1.09, 1.14, 'ToyBlue'); m.lathe([(.05, 1.03), (.05, 1.1), (.02, 1.12)], 7, 'BottleGlass', (6.0, -6.2))
+    m.box(6.25, 6.7, -6.4, -6.08, 1.03, 1.045, 'Paper'); R = random.Random(21); lay(m, 7.0, -6.2, 1.03, .08, .055, .33, 'Leather', R); lay(m, 7.02, -6.2, 1.086, -.12, .042, .29, 'BookBlue', R); lay(m, 6.99, -6.19, 1.129, .3, .026, .23, 'BookRed', R); m.lathe([(.05, 1.03), (.05, 1.1), (.02, 1.12)], 7, 'BottleGlass', (6.0, -6.2))
     m.xf = m.xf@Matrix.Translation((6.6, -6.95, FL))@Matrix.Rotation(pi-.25, 4, 'Z'); m.box(-.23, .23, -.23, .23, .46, .51, 'Wood'); m.box(-.2, .2, .165, .2, .72, 1.0, 'Wood', True)
     for x in (-.2, .16):
         for y in (-.2, .16): m.box(x, x+.045, y, y+.045, 0, .46 if y < 0 else 1.05, 'Wood')
@@ -599,12 +645,9 @@ def mortuary():                                 # the dead house, 9.6 x 29 m: ga
     for q in range(5):
         z = FL+.06+q*.53; m.box(4.8, 5.18, -7.1, -4.45, z, z+.05, 'Wood', True)
         if q == 4: continue
-        for y0 in (-7.02, -5.7):
-            y = y0
-            while y < y0+1.06:
-                w = R.uniform(.04, .1)
-                if R.random() > .14: m.box(4.88, 4.8+R.uniform(.27, .34), y, y+w-.006, z+.05, z+R.uniform(.3, .43), R.choice(('Leather', 'Leather', 'ToyRed', 'ToyBlue', 'Paper', 'PetalDead')))
-                y += w
+        o_ = m.xf; m.xf = o_@Matrix.Rotation(pi/2, 4, 'Z')                                                  # spines towards the room (+X)
+        for y0 in (-7.02, -5.7): shelf_of_books(m, y0, y0+1.17, -5.15, z+.05, .42, R)
+        m.xf = o_
     # ---- viewing chapel (+X side): bier under the coloured window (coffin is a separate model), candles
     m.xf = turn(-3.2, CY, pi/2)
     m.box(-1.0, 1.0, -6.85, -6.25, FL, .8, 'Wood', True); m.box(-1.15, 1.15, -6.98, -6.12, .8, .88, 'Wood'); m.box(-1.18, 1.18, -7.0, -6.1, .5, .82, 'Cloth')
@@ -617,9 +660,12 @@ def mortuary():                                 # the dead house, 9.6 x 29 m: ga
     AX = -2.6; m.box(AX-.2, AX+.2, 3.4, 4.4, FL, .84, 'WallTiles'); m.box(AX-.45, AX+.45, 2.8, 5.0, .84, .92, 'Chrome')
     for a in ((AX-.45, AX-.4, 2.8, 5.0), (AX+.4, AX+.45, 2.8, 5.0), (AX-.45, AX+.45, 2.8, 2.85), (AX-.45, AX+.45, 4.95, 5.0)): m.box(*a, .9, .98, 'Chrome')
     m.xf = Matrix.Translation((-9.1, Y3-3.5, 0))
-    xf = m.xf.copy(); shell(m, xf, 4.85, 7.8, 2.92, 3.47, FL, 1.08, 'Wood', (5.587, 6.325, 7.062), (.64,))
+    xf = m.xf.copy(); shell(m, xf, 4.85, 7.8, 2.92, 3.47, FL, 1.08, 'Wood', (5.587, 6.325, 7.062), (.64,), top=False)
     for i in range(4): cdoor(xf, f'Sink_{i+1}', 4.87+i*.732, 4.87+i*.732+.715, FL+.03, 1.055, 2.92, i % 2 == 0)
-    m.box(4.83, 7.85, 2.86, 3.47, 1.08, 1.14, 'Chrome'); m.box(5.3, 6.1, 2.95, 3.38, 1.135, 1.15, 'Rubber'); m.tube([(5.7, 3.42, 1.14), (5.7, 3.42, 1.5), (5.7, 3.3, 1.56), (5.7, 3.18, 1.48)], [.02]*4, 6, 'Chrome')
+    m.prism(rect(6.34, 3.02, 2.86, 3.47), 1.08, 1.14, 'Z', 'Chrome', [rect(5.955, .64, 2.955, 3.345)]); basin(m, 5.628, 6.282, 2.945, 3.355, 1.14, .21)                 # hangs between two of the cupboard's dividers
+    m.box(4.83, 7.85, 3.44, 3.47, 1.14, 1.20, 'Chrome'); m.box(5.80, 6.11, 3.385, 3.435, 1.14, 1.165, 'Chrome')
+    m.tube([(5.955, 3.41, 1.16)]+[(5.955, 3.41-.10*(1-cos(a)), 1.40+.10*sin(a)) for a in [pi*i/8 for i in range(9)]]+[(5.955, 3.21, 1.355)], [.016]*10+[.018], 10, 'Chrome')
+    for x in (5.83, 6.08): m.lathe([(.016, 1.16), (.014, 1.20), (.022, 1.205), (.022, 1.22), (.008, 1.226)], 10, 'Chrome', (x, 3.41)); m.box(x-.038, x+.038, 3.404, 3.416, 1.208, 1.219, 'Chrome'); m.box(x-.006, x+.006, 3.372, 3.448, 1.208, 1.219, 'Chrome')      # cross-head taps
     m.box(6.2, 7.8, 3.22, 3.47, 1.9, 1.95, 'Wood')
     for i in range(6): x = 6.33+i*.26; r = (.07, .09, .06, .08)[i % 4]; h = (.24, .2, .3)[i % 3]; m.lathe([(r, 1.95), (r, 1.95+h*.75), (r*.5, 1.95+h*.85), (r*.5, 1.95+h)], 8, 'BottleGlass', (x, 3.34)); m.lathe([(r*.55, 1.95+h), (r*.5, 1.98+h)], 8, 'Leather', (x, 3.34))
     m.xf = Matrix.Translation((-9.75, 4.4, 0))
@@ -635,7 +681,7 @@ def mortuary():                                 # the dead house, 9.6 x 29 m: ga
     m.box(9.2, 9.85, .4, 2.6, 1.02, 1.1, 'Wood', True); m.box(9.25, 9.8, .5, 2.5, .5, .54, 'Wood', True)
     for x in (9.22, 9.75):
         for y in (.45, 2.47): m.box(x, x+.08, y, y+.08, FL, 1.02, 'Wood')
-    m.box(9.4, 9.5, .6, 1.05, 1.1, 1.13, 'Chrome'); m.box(9.38, 9.52, .48, .62, 1.1, 1.15, 'Wood'); m.box(9.45, 9.49, 1.4, 1.75, 1.1, 1.14, 'Wood'); m.box(9.38, 9.56, 1.72, 1.8, 1.1, 1.17, 'Iron')
+    m.box(9.4, 9.5, .54, .98, 1.1, 1.13, 'Chrome'); m.box(9.38, 9.52, .42, .56, 1.1, 1.15, 'Wood'); m.box(9.45, 9.49, 1.62, 1.97, 1.1, 1.14, 'Wood'); m.box(9.38, 9.56, 1.94, 2.02, 1.1, 1.17, 'Iron')      # tools, with room for the Handbook between them
     for i in range(4): m.prism([(2.92+i*.02, FL), (2.96+i*.02, FL), (3.49, 2.5-.12*i), (3.45, 2.5-.12*i)], 9.95+i*.2, 10.12+i*.2, 'X', 'Wood', swap=True)
     # ---- gurney left in the corridor
     m.xf = turn(2.85, 14.4, -pi/2); C1 = -1.9
@@ -696,6 +742,64 @@ def mortuary():                                 # the dead house, 9.6 x 29 m: ga
     for sx in (-1, 1):
         for y in (-.55, .15): m.box(*sorted((sx*(.27+.07*(y > 0)), sx*(.34+.05*(y > 0)))), y-.1, y+.1, .17, .2, 'Iron')
     export('Coffin', [obj(m.mesh('Coffin', .01))])
+def place(o, x, y, z, a): o.location = (x, y, z); o.rotation_euler = (0, 0, a); return o
+def curve(P, t):                                # smooth value at t from (t, value) pairs
+    for (a, p), (b, q) in zip(P, P[1:]):
+        if t <= b: k = max(0, (t-a)/(b-a)); return p+(q-p)*k*k*(3-2*k)
+    return P[-1][1]
+def coat(name, seed, L, wide=1):                # heavy overcoat hung up by its collar. Pivot at the hook, front faces -Y, back flat against y 0
+    R = random.Random(seed); ph = [R.uniform(0, 6) for _ in range(6)]; WOOL = 'CoatWool'; pw = lambda c, k: abs(c)**k*(1 if c > 0 else -1)
+    HW = ((0, .050), (.04, .075), (.10, .150), (.17, .196), (.24, .200), (.5, .196), (1, .262)); DP = ((0, .055), (.05, .080), (.15, .100), (.35, .118), (1, .165))
+    def S(a, t, off=0):                         # the coat's surface: a goes round (-pi/2 is the front), t runs from the collar (0) to the hem (1)
+        hw, d = curve(HW, t)*wide, curve(DP, t); x, y = hw*pw(cos(a), .75), -d/2-.012+d/2*pw(sin(a), .75)
+        f = (.0015+.017*t**1.4)*(sin(7*a+ph[0]+1.6*t)+.65*sin(12*a+ph[1]-2.4*t)+.35*sin(19*a+ph[2]))+.0045*math.exp(-((t-.16)/.09)**2)*sin(t*95+abs(x)*30+ph[3])+.010*(noise.noise(V((x*9+seed, y*9, t*7)))) *(.3+t)
+        c = max(0, -sin(a))**6*(t > .05)        # the front edge: one side laps over the other
+        f += c*(.007 if x > .012 else 0)+off; return V((x+f*cos(a), min(-.006, y+f*sin(a)), -t*L))
+    N_, K = 84, 46; m = M(); rs = [[S(-pi/2+2*pi*i/N_+1e-4, (k/K)**.85) for i in range(N_)] for k in range(K+1)]
+    c = V((0, -.09, -L+.05)); rs.append([c+(p-c)*.93+V((0, 0, .03)) for p in rs[-1]]); rs.append([c+(p-c)*.86+V((0, 0, .10)) for p in rs[-2]]); m.rings(rs, WOOL); O = [obj(m.mesh(name))]; wrap(O[0], (WOOL,), 0, -.07, .19)
+    def patch(a0, a1, edge, t0, t1, off, th, nu=8, nv=14):  # cloth laid on the coat: edge(u, v) returns how far to pull each point in
+        P = M(); g = [[(lambda e: (a0+(a1-a0)*e[0], t0+(t1-t0)*e[1]))(edge(u/nu, v/nv)) for u in range(nu+1)] for v in range(nv+1)]; top = [S(a, t, off+th) for r_ in g for a, t in r_]; low = [S(a, t, off-.004) for r_ in g for a, t in r_]; n = len(top); q = nu+1
+        F = [[v*q+u, v*q+u+1, (v+1)*q+u+1, (v+1)*q+u] for v in range(nv) for u in range(nu)]; F += [[i+n for i in f[::-1]] for f in F]; B_ = [u for u in range(q)]+[v*q+nu for v in range(1, nv+1)]+[nv*q+u for u in range(nu-1, -1, -1)]+[v*q for v in range(nv-1, 0, -1)]
+        F += [[B_[(i+1) % len(B_)], B_[i], B_[i]+n, B_[(i+1) % len(B_)]+n] for i in range(len(B_))]; P.add(top+low, F, WOOL); o = obj(P.mesh('p')); wrap(o, (WOOL,), 0, -.07, .19); O.append(o)
+    g_ = lambda t: math.exp(-((t-.52)/.05)**2)     # the crook of the elbow
+    for s_ in (-1, 1):
+        mid = -pi/2+s_*.03; patch(mid, -pi/2+s_*1.02, lambda u, v: (u*max(.04, (1-v)**.8*(1 if v > .24 else .72+v*1.17)), v), .055, .42, .006 if s_ < 0 else .009, .005)                   # lapels
+        patch(-pi/2+s_*.50, -pi/2+s_*1.08, lambda u, v: (u, v+(.10*u if s_ > 0 else .10*u)), .60, .66, .003, .005, 8, 4)                      # pocket flaps
+        x0, x1 = s_*.165*wide, s_*.232*wide; z0, z1 = -.17*L-.01, -.70*L; J, Q = 26, 16; m = M(); rs = []      # sleeve, hanging empty
+        for j in range(J+1):
+            t = j/J; b = sin(pi*t); cx, cy, cz = x0+(x1-x0)*t**.7+s_*.012*b, -.075-.022*b-.01*t, z0+(z1-z0)*t; r = .066-.016*t+(.004 if t > .93 else 0); ring = []
+            for i in range(Q*2): a = 2*pi*i/(Q*2); w_ = 1+.26*(noise.noise(V((cos(a)*1.3+seed, sin(a)*1.3+s_*4, t*7.5+a*.25)))+.45*noise.noise(V((cos(a)*2.4, sin(a)*2.4+seed, t*17+s_*3))))+.05*sin(a*3+ph[5]+t*3)-.09*g_(t); ring.append((cx+r*.80*w_*cos(a), min(-.004, cy+r*1.02*w_*sin(a)), cz))
+            rs.append(ring)
+        e = V((x1, -.085, z1)); rs = [[(e.x*0+x0*.72+(p[0]-x0)*.55, p[1], p[2]+.07) for p in rs[0]]]+rs+[[tuple(e+(V(p)-e)*.80+V((0, 0, .004))) for p in rs[-1]], [tuple(e+(V(p)-e)*.70+V((0, 0, .06))) for p in rs[-1]]]
+        m.rings(rs, WOOL); o = obj(m.mesh('sl')); wrap(o, (WOOL,), (x0+x1)/2, -.08, .062); O.append(o)
+    patch(-pi/2-2.5, -pi/2+2.5, lambda u, v: (u, v-.012*sin(u*pi)), .018, .115, .004, .006, 30, 6)                                            # collar, folded down
+    m = M()
+    for i in range(4): p = S(-pi/2+.16, .36+i*.115, .010); o_ = m.xf; m.xf = Matrix.Translation(p)@Matrix.Rotation(pi/2, 4, 'X'); m.lathe([(.013, -.004), (.014, .002), (.011, .0045), (.009, .003), (.001, .003)], 12, 'Rubber'); m.xf = o_      # horn buttons
+    m.tube([(-.022, -.030, -.012), (-.012, -.022, .012), (0, -.018, .016), (.012, -.022, .012), (.022, -.030, -.012)], [.0035]*5, 6, 'Leather')                     # hanging loop
+    O.append(obj(m.mesh('trim'))); return join(O)
+def pillow(name, mass=.02, press=4, grow=-.04):                               # old striped pillow, blown up with Blender's cloth simulation, with a dent where a head has been. Pivot underneath, long side along X
+    nx, ny, w, d = 44, 26, .39, .225; vs = []; id_ = {}; fs = []
+    for s_ in (1, -1):
+        for j in range(ny+1):
+            for i in range(nx+1):
+                if s_ < 0 and (i in (0, nx) or j in (0, ny)): id_[s_, i, j] = id_[1, i, j]; continue
+                id_[s_, i, j] = len(vs); vs.append((w*(2*i/nx-1), d*(2*j/ny-1), .02+s_*.006*(i not in (0, nx) and j not in (0, ny))))
+        for j in range(ny):
+            for i in range(nx): q = [id_[s_, i, j], id_[s_, i+1, j], id_[s_, i+1, j+1], id_[s_, i, j+1]]; fs.append(q if s_ > 0 else q[::-1])
+    me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs); o = obj(me); c = o.modifiers.new('c', 'CLOTH'); q = c.settings; q.quality = 8; q.mass = mass; q.effector_weights.gravity = .05; q.air_damping = 5; q.tension_stiffness = q.compression_stiffness = 18; q.shear_stiffness = 8; q.bending_stiffness = .06; q.use_pressure = True; q.uniform_pressure_force = press; q.shrink_min = grow
+    tm = M(); tm.box(-.6, .6, -.5, .5, -.05, 0, 'Chrome'); tb = obj(tm.mesh('bed')); tb.modifiers.new('c', 'COLLISION'); tb.collision.thickness_outer = .004; c.collision_settings.distance_min = .004
+    sc = bpy.context.scene; sc.frame_start = 1; sc.frame_end = 60; c.point_cache.frame_start = 1; c.point_cache.frame_end = 60
+    for f in range(1, 61): sc.frame_set(f)
+    e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; P = [v.co.copy() for v in e.vertices]; F = [list(p.vertices) for p in e.polygons]; bpy.data.objects.remove(o); bpy.data.objects.remove(tb); sc.frame_set(1); hi = max(p.z for p in P); lo = min(p.z for p in P); print('PILLOW height', hi-lo)
+    for p in P:
+        p.z = (p.z-lo)*.56; k = math.exp(-(p.x/.13)**2-((p.y+.01)/.105)**2); p.z -= p.z*.34*k; p.z += p.z*.10*k*sin(p.x*70+p.y*25)*.5
+    m = M(); m.add(P, F, 'Ticking'); E = [id_[1, i, 0] for i in range(nx)]+[id_[1, nx, j] for j in range(ny)]+[id_[1, i, ny] for i in range(nx, 0, -1)]+[id_[1, 0, j] for j in range(ny, 0, -1)]
+    m.tube([P[i] for i in E+E[:1]], [.0042]*(len(E)+1), 6, 'Paper'); o = obj(m.mesh(name), name); L_ = o.data.uv_layers[0].data      # corded seam
+    for f in o.data.polygons:
+        f.use_smooth = True
+        if f.material_index == 0:
+            for li, vi in zip(f.loop_indices, f.vertices): i = o.data.vertices[vi].co; L_[li].uv = (i.x/TILE['Ticking'], i.y/TILE['Ticking'])
+    return o
 def guardroom():                                # 5.5 x 7.7 m, door and serving window face -Y
     W, L, H, T, FL = 2.75, 3.85, 3.7, .32, .16; m = M(); BR = 'StoneBrick'; win = lambda a, b: [(a, 1.25), (b, 1.25), (b, 2.65), (a, 2.65)]; dx = -W+.6
     m.prism(run(-W, W, H, [(dx+.55, 1.1, 2.75)]), -L, -L+T, 'Y', BR, [win(.2, 2.1)]); m.prism(run(-W, W, H), L-T, L, 'Y', BR)
@@ -735,7 +839,7 @@ def guardroom():                                # 5.5 x 7.7 m, door and serving 
     for i in range(6): x = -.62+i*.24; m.box(x, x+.02, L-T-.1, L-T-.04, 2.05, 2.07, 'Iron'); (i != 3) and m.box(x-.02, x+.04, L-T-.085, L-T-.07, 1.85-.03*(i % 2), 2.06, 'Chrome')
     px, py = 1.95, 3.0; m.lathe([(.24, FL), (.26, FL+.1), (.26, .85), (.2, .95), (.07, .98), (.07, H+2.6), (.12, H+2.62), (.1, H+2.8)], 8, 'Iron', (px, py)); m.box(px-.1, px+.1, py-.28, py-.23, .4, .65, 'Rubber')  # stove
     for i in range(5): m.box(1.05+.13*(i % 3), 1.16+.13*(i % 3), 2.85, 3.4, FL+.12*(i//3), FL+.11+.12*(i//3), 'Bark')   # firewood
-    x0, c0 = -W+T+.03, 1.2; m.box(x0, x0+.95, c0, c0+2.1, .5, .58, 'Wood'); m.box(x0+.02, x0+.93, c0+.02, c0+2.08, .58, .72, 'Cloth'); m.box(x0+.1, x0+.85, c0+1.62, c0+2.0, .72, .82, 'Cloth')   # cot
+    x0, c0 = -W+T+.03, 1.2; m.box(x0, x0+.95, c0, c0+2.1, .5, .58, 'Wood'); m.box(x0+.02, x0+.93, c0+.02, c0+2.08, .58, .72, 'Cloth')   # cot; the pillow is a separate object
     for x in (x0+.02, x0+.87):
         for y in (c0+.02, c0+2.02): m.box(x, x+.06, y, y+.06, FL, .9, 'Iron')
     for i in range(2):                          # lockers
@@ -743,13 +847,13 @@ def guardroom():                                # 5.5 x 7.7 m, door and serving 
         def vents(d, q, w, h): [d.box(*q(w*.25, w*.75), -.03, -.022, z, z+.02, 'Rubber') for z in (h-.36, h-.29, h-.22, .2, .27)]
         cdoor(xf, f'Locker_{i+1}', -.285, .285, FL+.03, 2.03, 0, i == 0, 'CarPaintCream', 'Chrome', vents)
         m.box(X-.27, X-.25, y+.02, y+.58, 1.62, 1.64, 'Iron')
-        if i == 0: m.rings([[(X-.26+d*a, y+.3+w*b, z) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for z, w, d in ((.62, .20, .10), (1.3, .17, .09), (1.52, .18, .07), (1.6, .05, .04))], 'Rubber')       # a coat still hanging
-    m.box(-W+T, -W+T+.05, -.75, .55, 1.75, 1.87, 'Wood', True)                                              # coat hooks and an old coat
+        if i == 0: m.tube([(X-.26, y+.3, 1.645), (X-.26, y+.3, 1.60), (X-.26, y+.3, 1.585)], [.004]*3, 5, 'Iron')      # hanger; Guardroom_Coat_2 hangs from it
+    m.box(-W+T, -W+T+.05, -.75, .55, 1.75, 1.87, 'Wood', True)                                              # coat hooks; Guardroom_Coat_1 hangs from the second
     for i in range(4): m.box(-W+T+.05, -W+T+.13, -.6+i*.33, -.575+i*.33, 1.78, 1.8, 'Iron')
-    m.rings([[(-W+T+.02+d*a, -.27+w*b, z) for a, b in ((0, -1), (1, -1), (1, 1), (0, 1))] for z, w, d in ((.75, .27, .2), (1.4, .2, .16), (1.68, .2, .14), (1.8, .05, .08))], 'Rubber')
     retint(m, BR, lambda p: 'PlasterCream' if abs(p.x) < W-T and abs(p.y) < L-T and 0 < p.z < H else None, 'Fieldstone'); body = m.mesh('Guardroom_Body'); d = M(); d.box(.02, 1.08, -.035, .035, FL+.02, 2.73, 'Wood')
     for z in (.5, 1.4, 2.3): d.box(.02, .9, -.05, .05, z, z+.08, 'Iron')
-    d.box(.94, 1.0, -.1, .1, 1.3, 1.36, 'Chrome'); export('Guardroom', take()+[obj(body), obj(d.mesh('Guardroom_Door'), loc=(dx, -L+.16, 0))])
+    d.box(.94, 1.0, -.1, .1, 1.3, 1.36, 'Chrome'); soft = [place(coat('Guardroom_Coat_1', 3, 1.08), -W+T+.055, -.258, 1.80, pi/2), place(coat('Guardroom_Coat_2', 8, .92, .82), W-T-.17, -.4, 1.60, -pi/2), place(pillow('Guardroom_Pillow'), x0+.475, c0+1.80, .72, .05)]
+    export('Guardroom', take()+soft+[obj(body), obj(d.mesh('Guardroom_Door'), loc=(dx, -L+.16, 0))])
 
 # ---------------------------------------------------------------- grave keepsakes: small, faded, each one different (pivot: ground centre)
 def keepsakes():
@@ -1281,9 +1385,35 @@ def furniture():
     for x in (-.24, .2):
         for y in (0, .34): m.box(x, x+.04, y, y+.04, 0, .06, 'Wood')
     drawer(xf, 'Bedside_1', -.22, .22, .455, .60, 0, .33, fill=loose); cdoor(xf, 'Bedside_1', -.22, .22, .085, .43, 0, True); export('Furn_Bedside', take()+[obj(m.mesh('Bedside_Body'))])
+def poster():                                   # a sheet 0.27 x 0.36 m pinned to a board: pivot in the middle of its back, front faces -Y. Its picture is set in Unity, and it is flat where the date goes
+    nx, ny, w, h = 10, 14, .135, .18; m = M(); P = lambda i, j: (lambda x, z: (x, -.003-.09*max(0, -z/h-.82)**1.6*(1.2+x/w)-.006*max(0, abs(x)/w-.6)*(.5-z/h*.5), z))(w*(2*i/nx-1), h*(2*j/ny-1))
+    m.add([P(i, j) for j in range(ny+1) for i in range(nx+1)], [[j*(nx+1)+i, j*(nx+1)+i+1, (j+1)*(nx+1)+i+1, (j+1)*(nx+1)+i] for j in range(ny) for i in range(nx)], 'Paper'); s_ = obj(m.mesh('Poster', recalc=False)); L_ = s_.data.uv_layers[0].data
+    for f in s_.data.polygons:
+        f.use_smooth = True
+        for li, vi in zip(f.loop_indices, f.vertices): c = s_.data.vertices[vi].co; L_[li].uv = (c.x/w/2+.5, c.z/h/2+.5)
+    m = M()
+    for x in (-.118, .118): m.xf = Matrix.Translation((x, -.004, .163))@Matrix.Rotation(pi/2, 4, 'X'); m.lathe([(.0055, 0), (.0065, .002), (.004, .0045), (.0005, .0055)], 10, 'Chrome')
+    export('Poster', [join([s_, obj(m.mesh('pins'))])])
+def torn_book():                                # the Undertaker's Handbook, open: the one page that is left, and on the bare back cover the ragged stubs of all those ripped out after it
+    R = random.Random(44); m = M(); m.box(-.185, .185, -.13, .13, 0, .005, 'BookRed'); m.box(-.012, .012, -.13, .13, .004, .007, 'Leather'); Z = list(zip((.004, .03, .08, .14, .176), (.012, .029, .031, .024, .015)))
+    m.rings([[(-x, y, .004) for x, _ in Z]+[(-x, y, z) for x, z in Z[::-1]] for y in (-.122, .122)], 'PageEdge'); m.add([(-x, y, z+.0012) for x, z in Z for y in (-.118, .118)], [[2*i+1, 2*i+3, 2*i+2, 2*i] for i in range(4)], 'PageText')
+    m.box(.010, .172, -.119, .119, .004, .0056, 'Leather')                                                  # the lining of the back cover
+    def sheet(P, F, k): m.add(P, F, k); m.add([V(p)-V((0, 0, .0004)) for p in P], [f[::-1] for f in F], 'Paper')
+    n = 40
+    for q in range(11):                         # stubs: each one leans a little further over, torn unevenly down its length
+        lean = .10+q*.13; base = R.uniform(.016, .034); a, b = R.uniform(0, 9), R.uniform(12, 30); P = []
+        for i in range(n+1):
+            y = -.119+.238*i/n; w_ = max(.005, base+.016*noise.noise(V((y*b, a, q)))+.007*noise.noise(V((y*140, a, q)))+R.uniform(-.0018, .0018))
+            if q in (6, 9): w_ += .035*math.exp(-((y-(.07 if q == 6 else -.085))/.022)**2)                     # a longer strip that held on
+            for t in (0, .5, 1): g_ = lean*(.55+.7*t); P.append((.003+q*.0011+w_*t*sin(g_), y, .008+w_*t*cos(g_)*(1-.25*t)))
+        sheet(P, [[3*i+k, 3*i+3+k, 3*i+4+k, 3*i+1+k][::-1] for i in range(n) for k in (0, 1)], 'PageText')
+    for x, y, r in ((.095, -.075, .016), (.135, .03, .010), (.08, .088, .008), (-.10, -.095, .009)):         # scraps
+        z = (.0064 if x > 0 else .034); a0 = R.uniform(0, 6); P = [(x, y, z)]+[(x+r*R.uniform(.55, 1.25)*cos(a0+2*pi*i/9), y+r*.7*R.uniform(.55, 1.25)*sin(a0+2*pi*i/9), z+R.uniform(0, .003)) for i in range(9)]; sheet(P, [[0, i+1, (i+1) % 9+1] for i in range(9)], 'PageText')
+    export('Book_Torn', [obj(m.mesh('Book_Torn', recalc=False))])
 def readables():
+    poster(); torn_book()
     for name, k in (('Book_Leather', 'Leather'), ('Book_Red', 'ToyRed'), ('Book_Blue', 'ToyBlue')):
-        m = M(); m.box(-.09, .09, -.125, .125, 0, .005, k); m.box(-.09, .09, -.125, .125, .037, .042, k); m.rings([[(-.088, y, .001), (-.099, y, .012), (-.099, y, .030), (-.088, y, .041)] for y in (-.125, .125)], k); m.box(-.086, .083, -.119, .119, .005, .037, 'Paper')
+        m = M(); m.box(-.09, .09, -.125, .125, 0, .005, k); m.box(-.09, .09, -.125, .125, .037, .042, k); m.rings([[(-.088, y, .001), (-.099, y, .012), (-.099, y, .030), (-.088, y, .041)] for y in (-.125, .125)], k); m.box(-.086, .083, -.119, .119, .005, .037, 'PageEdge', True)
         for y in (-.085, .075): m.box(-.101, -.09, y, y+.01, .006, .036, 'Iron')
         for a in ((-.07, .07, -.105, -.1), (-.07, .07, .1, .105), (-.07, -.065, -.1, .1), (.065, .07, -.1, .1)): m.box(*a, .041, .0435, 'ToyYellow')
         export(name, [obj(m.mesh(name))])
@@ -1295,22 +1425,27 @@ def readables():
 # ---------------------------------------------------------------- the dead: sculpted, then a sheet is dropped over them with Blender's cloth simulation (head at +Y, lies on z 0)
 def corpse(name, seed, sheets, tag, cut, hair, arm_out=False, face=False):       # sheets: (from y, to y, half width, thread spacing); face: lay a small cloth over the face (leave hair 0 under it)
     from mathutils.bvhtree import BVHTree
-    R = random.Random(seed); m = M(); T_ = 'SkinDead'; j = lambda a=.012: R.uniform(-a, a)
+    R = random.Random(seed); m = M(); digits = []; T_ = 'SkinDead'; j = lambda a=.012: R.uniform(-a, a)
     def blob(c, r, n=12): m.lathe([(max(1e-4, sin(pi*i/8)), -cos(pi*i/8)) for i in range(9)], n, T_); [m.v.__setitem__(k, V((c[0]+m.v[k][0]*r[0], c[1]+m.v[k][1]*r[1], c[2]+m.v[k][2]*r[2]))) for k in range(len(m.v)-9*n, len(m.v))]
     m.rings([[(w*(abs(cos(a))**.8)*(1 if cos(a) > 0 else -1), y, z+h*(abs(sin(a))**.85)*(1 if sin(a) > 0 else -1)) for a in [2*pi*i/20 for i in range(20)]] for y, w, z, h in ((.70, .052, .085, .052), (.62, .058, .09, .056), (.575, .10, .095, .062), (.535, .165, .098, .075), (.47, .185, .10, .088), (.38, .178, .108, .102), (.28, .162, .11, .106), (.18, .146, .10, .092), (.08, .142, .092, .078), (-.02, .152, .093, .082), (-.10, .165, .095, .090), (-.17, .150, .092, .082))], T_)
     for sx in (-1, 1):
         m.tube([(sx*.02, .55, .155), (sx*.09, .555, .165), (sx*.17, .55, .145)], [.010, .011, .010], 6, T_); blob((sx*.085, .40, .165), (.082, .075, .040)); blob((sx*.185, .505, .10), (.055, .065, .062))
         out = arm_out and sx > 0; E = (sx*(.30 if out else .245), .20+j(), .07); H = (sx*(.42 if out else .265), -.05+j(), .045); m.tube([(sx*.185, .50, .10), (sx*.225, .36, .088), E, ((E[0]+H[0])/2, (E[1]+H[1])/2, .064), H], [.050, .046, .037, .036, .024], 10, T_)
         d = (V(H)-V(E)).normalized(); u = V((d.y, -d.x, 0))*sx; P0 = V(H)+d*.055; m.tube([V(H)-d*.005, P0, P0+d*.035], [.026, .035, .033], 10, T_)
-        for i, (o, l) in enumerate(((-.028, .068), (-.010, .078), (.010, .072), (.027, .055))): q = P0+d*.03-u*o; a = R.uniform(.25, .5); m.tube([q, q+d*l*.45+V((0, 0, .008)), q+d*l*.8+V((0, 0, .002-a*.02)), q+d*l*cos(a)+V((0, 0, -.016))], [.0098, .0092, .0085, .006], 7, T_)
-        q = P0-d*.03+u*.028; m.tube([q, q+d*.035+u*.022+V((0, 0, .008)), q+d*.07+u*.026+V((0, 0, .004))], [.0135, .0115, .008], 7, T_)
+        for i, (o, l) in enumerate(((-.028, .068), (-.010, .078), (.010, .072), (.027, .055))): q = P0+d*.022-u*o; a = R.uniform(.25, .5); digits.append(([q, q+d*(.008+l*.45)+V((0, 0, .008)), q+d*(.008+l*.8)+V((0, 0, .002-a*.02)), q+d*(.008+l*cos(a))+V((0, 0, -.014))], .0096, V((0, 0, 1))))
+        q = P0-d*.03+u*.022; digits.append(([q, q+d*.035+u*.024+V((0, 0, .008)), q+d*.056+u*.029+V((0, 0, .007)), q+d*.074+u*.030+V((0, 0, .003))], .0122, V((u.x*.5, u.y*.5, .8))))
         f = .035+j(); m.tube([(sx*.085, -.12, .095), (sx*.10, -.30, .098), (sx*.10, -.47, .088), (sx*.102, -.52, .092), (sx*.105, -.64, .075), (sx*.108, -.78, .062), (sx*.11, -.875, .055)], [.086, .076, .056, .053, .052, .036, .031], 12, T_); blob((sx*.10, -.50, .122), (.036, .042, .026))
-        m.tube([(sx*.11, -.895, .035), (sx*.113, -.915, .075), (sx*(.122+f), -.935, .15), (sx*(.13+f), -.94, .205)], [.030, .034, .034, .026], 9, T_)
-        for i in range(5): x = sx*(.105+f+.0145*i); l = (.045, .036, .032, .027, .022)[i]; z = .212-.006*i; m.tube([(x, -.938, z-.01), (x, -.935, z+l*.6), (x, -.925, z+l)], [.0125 if i == 0 else .0085, .012 if i == 0 else .008, .007 if i == 0 else .005], 7, T_)
+        m.tube([(sx*.11, -.895, .035), (sx*.113, -.915, .075), (sx*(.122+f), -.935, .15), (sx*(.13+f), -.94, .200)], [.030, .034, .034, .026], 9, T_); m.tube([(sx*(.108+f), -.938, .13), (sx*(.103+f), -.940, .195)], [.022, .0165], 9, T_); m.tube([(sx*(.140+f), -.938, .12), (sx*(.163+f), -.942, .180)], [.020, .0135], 9, T_)
+        for i in range(5):                      # toes: the big one on the inside, each with its own bend
+            x = sx*(.101+f+(0, .0245, .0420, .0580, .0725)[i]); l = (.050, .046, .041, .035, .028)[i]; z = (.205, .207, .203, .196, .186)[i]; k = j(.004); digits.append(([V((x-sx*.001*i, -.940, z-.014)), V((x, -.934+k, z+l*.42)), V((x+sx*.001*i, -.937+k, z+l*.78)), V((x+sx*.0015*i, -.944+k, z+l))], (.0150, .0112, .0107, .0100, .0094)[i], V((0, 1, .15))))
     o = obj(m.mesh('raw')); bpy.context.view_layer.objects.active = o
     a = o.modifiers.new('r', 'REMESH'); a.mode = 'VOXEL'; a.voxel_size = .0045
     a = o.modifiers.new('s', 'SMOOTH'); a.factor = .5; a.iterations = 7
-    a = o.modifiers.new('d', 'DECIMATE'); dg = bpy.context.evaluated_depsgraph_get(); a.ratio = min(1, 6500/max(1, len(o.evaluated_get(dg).data.polygons)*2)); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); g = lambda q, c, w: math.exp(-((q-c)/w)**2)
+    for v in me.vertices:                       # what the smoothing washes out: navel, ribs, breastbone, hollow under the ribs
+        x, y, z = v.co
+        if v.normal.z > .25 and abs(x) < .19 and -.05 < y < .52 and z > .1: q = abs(x); v.co.z += -.011*g(q, 0, .0075)*g(y, .065, .010)+.0025*g(q, 0, .017)*g(y, .080, .006)-.0035*g(q, 0, .012)*g(y, .38, .09)+.0026*sin((y+.42*q)*2*pi/.036)*g(q, .092, .045)*g(y, .255, .065)-.007*g(q, 0, .06)*g(y, .19, .045)-.002*g(q, 0, .006)*g(y, .15, .06)
+    o = obj(me); bpy.context.view_layer.objects.active = o; a = o.modifiers.new('d', 'DECIMATE'); me.calc_loop_triangles(); a.ratio = min(1, 9500/len(me.loop_triangles)); bpy.context.view_layer.update()
     e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; m = M(); m.add([v.co.copy() for v in e.vertices], list({frozenset(p.vertices): list(p.vertices) for p in e.polygons}.values()), T_); bpy.data.objects.remove(o)
     # head: an egg with the features raised or sunk on the face side. x sideways, u towards the crown, f out of the face
     turn_ = Matrix.Translation((0, .765, .098))@Matrix.Rotation(R.uniform(-.28, .28), 4, 'Y')@Matrix.Rotation(-.10, 4, 'X'); g = lambda q, c, w: math.exp(-((q-c)/w)**2)
@@ -1333,7 +1468,15 @@ def corpse(name, seed, sheets, tag, cut, hair, arm_out=False, face=False):      
     head(1)
     if hair: head(hair, True)
     for sx in (-1, 1): o_ = m.xf; m.xf = turn_@Matrix.Translation((sx*.072, .004, -.008))@Matrix.Rotation(sx*.35, 4, 'Y'); m.rings([[(sx*h, r*.019*sin(2*pi*i/9)*1.5, r*.017*cos(2*pi*i/9)) for i in range(9)] for h, r in ((-.006, .9), (.006, 1), (.010, .85), (.008, .6), (.004, .45), (.006, .1))], T_); m.xf = o_
+    for P_, r, up in digits:                    # fingers and toes go on after the smoothing, or they melt together: knuckles, pads and nails
+        n_ = 11; q = [V(p) for p in P_]; cat = lambda t: (lambda k, u: .5*((2*q[k])+(q[min(k+1, 3)]-q[max(k-1, 0)])*u+(2*q[max(k-1, 0)]-5*q[k]+4*q[min(k+1, 3)]-q[min(k+2, 3)])*u*u+(3*q[k]-q[max(k-1, 0)]-3*q[min(k+1, 3)]+q[min(k+2, 3)])*u**3))(min(int(t*3), 2), t*3-min(int(t*3), 2))
+        C_ = [cat(t) for t in (0, .14, .28, .38, .50, .62, .72, .82, .90, .96, 1)]; m.tube(C_, [r*k for k in (1.05, .98, .95, 1.07, .92, .93, 1.02, 1.03, .92, .68, .22)], 10, T_)
+        d_ = (C_[9]-C_[6]).normalized(); n__ = (up-d_*up.dot(d_)).normalized(); s__ = d_.cross(n__); toe = up.y > .9; c_ = C_[8 if toe else 7]; ln, hi = (.86, 1) if toe else (.80, .93); rs = []
+        for h_, k in ((-.25*r, .8), (.93*r*hi, 1), (.99*r*hi, .86)): rs.append([c_+n__*(h_-.30*r*abs(cos(2*pi*i/12))**2)+s__*(r*.66*k*cos(2*pi*i/12))+d_*(r*ln*k*sin(2*pi*i/12)) for i in range(12)])
+        m.rings(rs, 'Bone')
     skin = BVHTree.FromPolygons([V(v) for v in m.v], m.f)
+    down = lambda x, y, h: (x, y, (skin.ray_cast(V((x, y, 1)), V((0, 0, -1)))[0] or V((0, 0, .19))).z+h)
+    for sx in (-1, 1): m.rings([[down(sx*.090+r*cos(2*pi*i/16), .388+r*.92*sin(2*pi*i/16), h) for i in range(16)] for r, h in ((.0135, -.003), (.0130, .0003), (.0070, .0008), (.0046, .0014), (.0040, .0042), (.0018, .0050))], 'Skin')
     ray = turn_.to_3x3()@V((0, 0, -1)); on = lambda x, u, h=.0004: (lambda q: (q[0] if q[0] else turn_@V((x, u, .09)))-ray*h)(skin.ray_cast(turn_@V((x, u, .3)), ray))
     for sx in (-1, 1):                          # closed lashes, brows
         m.tube([on(sx*(.0175+.0245*k/6), .0085-.0035*sin(pi*k/6)) for k in range(7)], [.0004, .0011, .0014, .0015, .0014, .0012, .0004], 4, 'Rubber')
@@ -1363,17 +1506,91 @@ def corpse(name, seed, sheets, tag, cut, hair, arm_out=False, face=False):      
         a_ = np.arctan2(X, Y-.765); fall = np.clip((.17-Z)/.17, 0, 1)*np.clip(Z/.05, 0, 1); Z = Z+fall*(.009*np.sin(a_*11+seed)+.006*np.sin(a_*19+seed*2)); Z = np.maximum(Z, .004+.003*np.sin(X*70+seed)**2*np.cos(Y*43)**2)
         for _ in range(3): P_ = np.pad(Z, 1, mode='edge'); Z = np.maximum((P_[:-2, 1:-1]+P_[2:, 1:-1]+P_[1:-1, :-2]+P_[1:-1, 2:]+4*Z)/8, top_)
         ny, nx = Z.shape; m = M(); m.add([(X[j_, i]+.006*sin(Y[j_, i]*31+seed), Y[j_, i]+.005*sin(X[j_, i]*37+seed), Z[j_, i]+.006) for j_ in range(ny) for i in range(nx)], [[j_*nx+i, j_*nx+i+1, (j_+1)*nx+i+1, (j_+1)*nx+i] for j_ in range(ny-1) for i in range(nx-1)], 'Cloth'); objs.append(obj(m.mesh(name+'_f', recalc=False)))
-    for q in objs:                              # wrap skin and sheet textures round the body, or every facet would show a different patch
-        L_ = q.data.uv_layers[0].data
-        for f in q.data.polygons:
-            k = q.data.materials[f.material_index].name
-            if k in ('SkinDead', 'Cloth'):
-                for li, vi in zip(f.loop_indices, f.vertices): c = q.data.vertices[vi].co; L_[li].uv = (math.atan2(c.x, c.z+.05)*.2/TILE[k], c.y/TILE[k])
+    for q in objs: wrap(q, ('SkinDead', 'Cloth', 'Skin', 'Bone'), 0, -.05, .2, 'Y')                             # skin and sheet textures run round the body
     for q in objs: q.data.shade_smooth() if hasattr(q.data, 'shade_smooth') else [setattr(p, 'use_smooth', True) for p in q.data.polygons]
-    if len(objs) > 1:
-        bpy.ops.object.select_all(action='DESELECT'); [q.select_set(True) for q in objs]; bpy.context.view_layer.objects.active = B; bpy.ops.object.join()
+    if len(objs) > 1: join(objs)
     export(name, [B])
 def bodies(): corpse('Body_Autopsy', 5, [(.02, -.74, .46, .0164)], False, True, 0, face=True); corpse('Body_Sheeted', 11, [(.99, -.80, .46, .0164)], True, False, 0); corpse('Body_Uncovered', 23, [(.36, -.78, .46, .0164)], True, False, 0, face=True); corpse('Body_ArmOut', 31, [(.99, -1.02, .46, .0164)], False, False, 0, True)
+def cot_hand():                                 # what is under the guard's cot, and the player's own legs for it to take hold of. Both only show during GrabScare
+    # Grab_Hand: a dead arm 0.95 m long, reaching towards -Y. Pivot in the middle of the ankle it grips, which stands along Z. The mesh is closed; the shape keys Open_0 (first finger) to Open_4 (thumb) each open one finger
+    S_ = (0, .14, .28, .38, .50, .62, .72, .82, .90, .96, 1); K_ = (.72, .98, .93, 1.10, .90, .92, 1.08, 1.0, .90, .66, .22); RA = .046
+    FIN = [(.036, .0088, .120), (.012, .0092, .134), (-.012, .0088, .126), (-.034, .0078, .102)]; st = lambda a, r: V((r*sin(radians(a)), r*cos(radians(a)), 0))
+    def path(i, open_):                         # centre line of a finger, and which way its back faces
+        s_, (z, r, l), a0 = (1, FIN[i], 38) if i < 4 else (-1, (.010, .0108, .096), 30); p0 = st(s_*a0, .060)+V((0, 0, z)); P = [p0]; N = []; n = 40
+        for k in range(n):
+            s = (k+.5)/n; q = P[-1]
+            if open_: a = s_*radians((40 if i < 4 else 58)-(78 if i < 4 else 62)*s); d = V((sin(a), -cos(a), ((.020, .006, -.008, -.024)[i] if i < 4 else .10*l)/l*(1-s*.6)*1.6)).normalized()
+            else:
+                a = math.atan2(q.x, q.y); d = V((s_*cos(a), -s_*sin(a), (0 if i < 4 else .24))); c = V((q.x, q.y, 0)); d = (d+c.normalized()*((RA+r-c.length)*18)).normalized()
+            P.append(q+d*(l/n)); N.append(V((-d.y*s_, d.x*s_, 0)).normalized())
+        at = lambda t: P[min(n, round(t*n))]
+        return [at(t) for t in S_], N[int(n*.84)], (at(1)-at(.8)).normalized(), at(.87), r
+    def fingers(m, open_):
+        R_ = []
+        for i in range(5):
+            a = len(m.v); C, up, d, c, r = path(i, open_); T_ = [(C[min(j+1, 10)]-C[max(j-1, 0)]).normalized() for j in range(11)]; U_ = [t.cross(V((0, 0, 1))).normalized() for t in T_]; m.rings([[c_+r*k*(cos(2*pi*j/10)*u+sin(2*pi*j/10)*t.cross(u)) for j in range(10)] for c_, k, t, u in zip(C, K_, T_, U_)], 'SkinDead'); s = d.cross(up).normalized(); up = s.cross(d).normalized(); rs = []
+            for h, k, e in ((.35*r, .8, 0), (.80*r, 1, .10), (.90*r, .84, .16)): rs.append([c+up*(h-.28*r*cos(2*pi*j/12)**2)+s*(r*.66*k*cos(2*pi*j/12))+d*(r*((1.75+e) if sin(2*pi*j/12) > 0 else .8)*k*sin(2*pi*j/12)) for j in range(12)])        # a long, broken nail
+            m.rings(rs, 'Bone'); R_.append((a, len(m.v)))
+        return R_
+    m = M(); w = V((0, .160, 0))
+    for i in range(4): k = st(38, .060)+V((0, 0, FIN[i][0])); m.tube([w+V((.002, .012, FIN[i][0]*.42)), w.lerp(k, .45)+V((.004, 0, 0)), k+V((-.001, .010, 0)), k+V((.001, 0, 0)), k+V((.002, -.007, 0))], [.0125, .0108, .0124, .0128, .0080], 10, 'SkinDead'); i < 3 and m.tube([w.lerp(k, .35)+V((-.002, 0, -.011)), k+V((-.007, .012, -.011))], [.010, .0085], 8, 'SkinDead')
+    t0 = st(-30, .060)+V((0, 0, .010)); m.tube([w+V((-.006, .004, .006)), w.lerp(t0, .5)+V((-.006, 0, .003)), t0, t0+V((-.003, -.008, .001))], [.0135, .0142, .0136, .0085], 10, 'SkinDead')
+    m.tube([(0, .150, 0), (0, .185, 0), (.002, .26, -.002), (0, .36, -.008), (0, .46, -.018), (0, .70, -.030), (0, .95, -.045)], [.0185, .0178, .0205, .0265, .0300, .034, .038], 14, 'SkinDead')
+    for x, z in ((.013, .011), (-.012, .008), (.012, -.012)): m.tube([(x*.9, .165, z*.9), (x*1.15, .25, z*1.2), (x*1.1, .36, z*1.3)], [.0062, .0074, .008], 7, 'SkinDead')     # bones and sinews under the skin
+    m.tube([(.0165, .182, -.004), (.0175, .192, -.004)], [.0065, .0065], 8, 'SkinDead')
+    o = obj(m.mesh('raw')); bpy.context.view_layer.objects.active = o; a = o.modifiers.new('r', 'REMESH'); a.mode = 'VOXEL'; a.voxel_size = .0024; a = o.modifiers.new('s', 'SMOOTH'); a.factor = .5; a.iterations = 4
+    a = o.modifiers.new('d', 'DECIMATE'); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); a.ratio = min(1, 3400/max(1, len(e.data.polygons)*2)); bpy.context.view_layer.update()
+    e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; arm = ([v.co.copy() for v in e.vertices], list({frozenset(p.vertices): list(p.vertices) for p in e.polygons}.values())); bpy.data.objects.remove(o)
+    def build(open_, name):
+        m = M(); m.add(*arm, 'SkinDead'); own = fingers(m, open_); R = random.Random(41); Y = [.30, .335, .37, .43, .50, .58, .68, .80, .96]; rs = []      # a rotten sleeve, torn off short
+        for j, y in enumerate(Y): rs.append([((.046+.030*(y-.3)/.66)*(1+R.uniform(-.07, .07))*cos(2*pi*k/18), y+(R.choice((-.030, -.008, .012, .026)) if j == 0 else R.uniform(-.008, .008)), -.004-.045*(y-.16)/.8+(.043+.030*(y-.3)/.66)*(1+R.uniform(-.07, .07))*sin(2*pi*k/18)) for k in range(18)])
+        m.rings(rs, 'Cloth'); return m.mesh(name), own, len(m.v)
+    me, own, n = build(False, 'Grab_Hand'); me2, _, n2 = build(True, 'open'); assert n == n2 == len(me.vertices) == len(me2.vertices), (n, n2, len(me.vertices), len(me2.vertices))
+    H = obj(me); wrap(H, ('SkinDead', 'Cloth', 'Bone'), 0, 0, .05, 'Y'); H.shape_key_add(name='Basis', from_mix=False)
+    for i, (a, b) in enumerate(own):
+        k = H.shape_key_add(name=f'Open_{i}', from_mix=False)
+        for v in range(a, b): k.data[v].co = me2.vertices[v].co
+    export('Grab_Hand', [H])
+    # Player_Leg_L, _R: pivot at the hip, sole 0.93 m below it, toes towards -Y. Dark trousers over a work boot. Player_Hem: the bottom of their jacket, between the hips, so the legs don't end in mid-air
+    legs = []; m = M(); R = random.Random(60); m.rings([[(a*(1+R.uniform(-.02, .02))*cos(2*pi*k/22), b*(1+R.uniform(-.02, .02))*sin(2*pi*k/22), z+(.008*sin(k*1.9) if j == 0 else 0)) for k in range(22)] for j, (z, a, b) in enumerate(((-.17, .205, .150), (-.155, .212, .156), (-.05, .205, .150), (.08, .185, .135), (.22, .19, .14), (.34, .20, .15)))], 'Leather'); m.tube([(0, -.158, z) for z in (-.16, -.05, .08, .2, .33)], [.006]*5, 5, 'Chrome'); o = obj(m.mesh('Player_Hem')); wrap(o, ('Leather',), 0, 0, .18, 'Z'); legs.append(o)
+    for side in (-1, 1):
+        m = M(); R = random.Random(52+side); Z = [0]; rs = []
+        while Z[-1] > -.80: Z.append(Z[-1]-R.uniform(.022, .040))
+        Z = Z[:-1]+[-.812, -.832, -.846, -.852]
+        for j, z in enumerate(Z):
+            r = curve([(-.86, .061), (-.80, .060), (-.70, .058), (-.60, .062), (-.50, .062), (-.44, .064), (-.25, .078), (0, .092)], z)*(1.03 if j % 2 else .975)*(.985 if j == len(Z)-1 else 1); y = curve([(-.86, .012), (-.62, .012), (-.46, -.012), (-.2, 0), (0, .004)], z)+R.uniform(-.0015, .0015)
+            rs.append([(r*cos(2*pi*k/18)*(1+.012*sin(k*2.3+j)), y+r*1.06*sin(2*pi*k/18), z+.006*sin(2*pi*k/18+j*1.7)) for k in range(18)])
+        m.rings(rs, 'CoatWool'); m.tube([(0, .012, -.80), (0, .010, -.86), (0, .002, -.895)], [.047, .046, .044], 14, 'Leather'); shoe = []; sole = []
+        for y, w_, h, x in ((.090, .020, .052, 0), (.080, .032, .078, 0), (.045, .0375, .098, 0), (0, .0375, .104, 0), (-.045, .0385, .088, .001), (-.095, .0455, .066, .003), (-.140, .0460, .056, .004), (-.172, .0370, .047, .002), (-.192, .0200, .034, 0)):
+            shoe.append([(-side*x+w_*(abs(cos(t))**.8)*(1 if cos(t) > 0 else -1), y, -.915+h*.5+h*.5*sin(t)) for t in [2*pi*k/14 for k in range(14)]]); sole.append([(-side*x+(w_+.004)*q, y-(.004 if y < 0 else -.004), z) for q, z in ((-1, -.93), (1, -.93), (1, -.908), (-1, -.908))])
+        m.rings(shoe, 'Leather'); m.rings(sole, 'Rubber')
+        for k in range(5): y = -.022-.021*k; z = -.915+curve([(-.14, .056), (-.095, .066), (-.045, .088), (0, .104)], y)-.001; m.tube([(-.017, y-.004, z-.006), (0, y, z), (.017, y+.004, z-.006)], [.0022]*3, 5, 'Rubber')
+        o = obj(m.mesh(f'Player_Leg_{"L" if side < 0 else "R"}')); wrap(o, ('CoatWool', 'Leather'), 0, 0, .065, 'Z'); legs.append(o)
+    export('Player_Legs', legs)
+def lenora():                                   # a necklace left on a grave, and the name for the cross there
+    from mathutils.bvhtree import BVHTree
+    g = G['Mound']; tree = BVHTree.FromPolygons([v.co for v in g.vertices], [p.vertices for p in g.polygons]); K = 1.9; P_ = 3.0; X0, Y0 = .06, .70       # shares the pivot of Grave_Plot and lies on its gravel, at the head end
+    def ground(x, y): h = tree.ray_cast(V((x, y, 2)), V((0, 0, -1)))[0]; return h.z if h else 0
+    def lie(x, y): c, s = cos(.35), sin(.35); x, y = K*(c*x-s*y)+X0, K*(s*x+c*y)+Y0; return V((x, y, ground(x, y)+.0125))
+    m = M(); n = 144; C = [lie(.052*cos(t)*(1+.16*sin(3*t+.7)), .060*sin(t)*(1+.10*sin(2*t))+.022) for t in [2*pi*i/n-pi/2 for i in range(n)]]; L_ = [0]
+    for _ in range(6): C = [V((c.x, c.y, max(c.z, (C[i-1].z+c.z+C[(i+1) % n].z)/3))) for i, c in enumerate(C)]       # a chain bridges the smallest hollows
+    for a, b in zip(C, C[1:]+C[:1]): L_.append(L_[-1]+(b-a).length)
+    def at(s): s %= L_[-1]; i = next(j for j in range(n) if L_[j+1] >= s); return C[i].lerp(C[(i+1) % n], (s-L_[i])/(L_[i+1]-L_[i]))
+    links = 2*round(L_[-1]/.0500)       # thick, so that it can be made out from standing height by torchlight
+    for i in range(links):
+        s = L_[-1]*i/links; c, d = at(s), (at(s+.005)-at(s-.005)).normalized(); u = d.cross(V((0, 0, 1))).normalized(); up = u.cross(d); tilt = .35 if i % 2 else 1.15; w = (u*cos(tilt)+up*sin(tilt)).normalized(); N_ = d.cross(w); vs = []
+        for j in range(10): q = 2*pi*j/10; p = c+d*(.0185*cos(q))+w*(.0110*sin(q)); o_ = (p-c).normalized(); vs += [p+(o_*cos(e)+N_*sin(e))*.0050 for e in [2*pi*k/5 for k in range(5)]]
+        m.add(vs, [[j*5+e, j*5+(e+1) % 5, ((j+1) % 10)*5+(e+1) % 5, ((j+1) % 10)*5+e] for j in range(10) for e in range(5)], 'Gold')
+    a, b = C[0], lie(0, -.038-.022); z = max(ground(b.x+dx, b.y+dy) for dx in (-.02, 0, .02) for dy in (-.04, -.02, 0, .02))+.0150; d = V((b.x-a.x, b.y-a.y, 0)).normalized()       # a drop of dark red glass in a gold claw
+    m.xf = Matrix.Translation((a.x+d.x*.016, a.y+d.y*.016, z))@Matrix.Rotation(math.atan2(d.y, d.x)+pi/2, 4, 'Z')@Matrix.Rotation(radians(90), 4, 'X')@Matrix.Diagonal((P_, P_*.62, P_, 1))
+    m.lathe([(.0008, .0), (.0060, .0040), (.0092, .0100), (.0086, .0160), (.0050, .0215), (.0008, .0250)], 9, 'CarPaintCleanRed'); m.lathe([(.0070, .0040), (.0080, .0052), (.0070, .0064)], 12, 'Gold'); m.tube([(0, 0, -.004), (0, 0, .002)], [.0018, .0042], 7, 'Gold')
+    for q in (-1, 1): m.tube([(q*.0088, 0, .013), (q*.0072, 0, .005), (q*.002, 0, 0)], [.0010, .0013, .0012], 5, 'Gold')
+    N = obj(m.mesh('Necklace'))
+    for p in N.data.polygons: p.use_smooth = N.data.materials[p.material_index].name == 'Gold'
+    export('Lenora_Necklace', [N])
+    global SC; sc, SC = SC, (1.15, 1.15, 1.4); m = M()       # on the block under the cross, and shares the headstone's pivot like the others
+    for s, size, z in (('LENORA VANE', .078, .268), ('1851-1874', .056, .205)): text(m, s, size, 0, -.200, z, .006)
+    O = obj(m.mesh('Name_Lenora')); SC = sc; export('Grave_Name_Lenora', [O])
 def spider():                                   # leg span about 0.45 m, faces -Y. Legs pivot at the hip along their own X; fangs hang from their own pivots and point down
     R = random.Random(8); m = M(); H_, J_ = 'Feather', 'PetalDead'
     def ball(m, c, r, mat, n=14, k=10): m.rings([[(c[0]+r[0]*sin(pi*j/k)*cos(2*pi*i/n), c[1]+r[1]*-cos(pi*j/k), c[2]+r[2]*sin(pi*j/k)*sin(2*pi*i/n)) for i in range(n)] for j in range(1, k)], mat)
@@ -1399,6 +1616,41 @@ def spider():                                   # leg span about 0.45 m, faces -
             t = -radians(a) if sx > 0 else pi+radians(a); P.append(obj(m.mesh(f'Spider_Leg_{"RL"[sx > 0]}{i+1}'), loc=(sx*.024, -.032+.012*i, .045), rz=t))
     for o in P: o.data.shade_smooth()
     export('Spider', P)
+
+def rat():                                      # nose to tail root about 0.26 m, faces -Y, feet at z 0. RatScare hangs the parts on each other: legs, head and tail on the two halves of the back, which bend at the middle
+    R = random.Random(23); m = M(); F_, S_ = 'RatFur', 'Skin'
+    def ball(m, c, r, mat, n=12, k=8): m.rings([[(c[0]+r[0]*sin(pi*j/k)*cos(2*pi*i/n), c[1]+r[1]*-cos(pi*j/k), c[2]+r[2]*sin(pi*j/k)*sin(2*pi*i/n)) for i in range(n)] for j in range(1, k)], mat)
+    def hide(m, prof, n, l, lie=1.5):           # prof: (y, half width, half height, z). A lumpy skin, then wet tufts lying backwards
+        k = 18; m.rings([[((rx*(1+.05*sin(5*a+y*90)))*cos(a), y, z+rz*(1+.04*sin(3*a+y*130))*sin(a)) for a in [2*pi*i/k for i in range(k)]] for y, rx, rz, z in prof], F_)
+        for _ in range(n):
+            j = R.randrange(len(prof)-1); f = R.random(); y, rx, rz, z = [a+(b-a)*f for a, b in zip(prof[j], prof[j+1])]; a = R.uniform(-.5, pi+.5); o = V((cos(a), 0, sin(a)))
+            p = V((rx*.97*cos(a), y, z+rz*.97*sin(a))); q = p+(o*R.uniform(.35, .9)+V((R.gauss(0, .3), lie, R.gauss(0, .2)))).normalized()*l*R.uniform(.5, 1.4); m.tube([p, p.lerp(q, .6)+o*.0008, q], [.0013, .0009, .0002], 3, F_ if R.random() > .06 else 'PetalDead')
+    P = []; Z = .055                            # the back bends at (0, 0, Z)
+    hide(m, [(-.030, .027, .030, -.003), (.005, .035, .038, -.001), (.040, .041, .043, 0), (.075, .038, .040, -.004), (.100, .024, .026, -.011), (.116, .010, .011, -.015)], 900, .015); P.append(obj(m.mesh('Rat_Rump'), loc=(0, 0, Z)))
+    m = M(); hide(m, [(.034, .030, .032, -.002), (.002, .034, .036, -.001), (-.028, .031, .034, -.003), (-.052, .025, .029, -.004), (-.074, .018, .021, -.003)], 700, .012); P.append(obj(m.mesh('Rat_Chest'), loc=(0, 0, Z)))
+    m = M(); hide(m, [(.014, .015, .017, 0), (-.010, .0205, .021, .002), (-.028, .018, .018, .001), (-.046, .0118, .0115, -.004), (-.060, .0074, .0070, -.008), (-.067, .0040, .0040, -.009)], 380, .007)
+    ball(m, (0, -.0675, -.008), (.0042, .0034, .0034), S_)
+    for sx in (-1, 1):
+        ball(m, (sx*.0182, -.003, .0225), (.0105, .0026, .0125), S_, 12, 8); ball(m, (sx*.0182, -.0050, .0220), (.0078, .0018, .0095), 'PetalDead', 10, 6)       # ragged ears
+        ball(m, (sx*.0150, -.0300, .0080), (.0046, .0052, .0050), 'Rubber', 10, 8); ball(m, (sx*.0172, -.0322, .0092), (.0026, .0028, .0028), 'Eyes', 9, 7)
+        m.tube([(sx*.0014, -.0610, -.0125), (sx*.0015, -.0635, -.0185), (sx*.0012, -.0620, -.0250)], [.0014, .0013, .0005], 6, 'Bone')
+        for i in range(8): a = R.uniform(-.5, .5); l = R.uniform(.020, .036); m.tube([(sx*.006, -.056, -.008), (sx*(.006+l*.6), -.060-l*.15, -.008+a*l*.5), (sx*(.006+l), -.054, -.010+a*l)], [.00035, .00025, .0001], 3, 'Bone')
+    P.append(obj(m.mesh('Rat_Head'), loc=(0, -.066, Z)))
+    def foot(m, y, z, L):                       # bare foot flat on the floor, claws forward
+        m.tube([(0, y, z+.004), (0, y-L*.6, z+.0032)], [.0036, .0044], 7, S_)
+        for a in (-.55, -.18, .18, .55): e = V((L*.55*sin(a), y-L*.55-L*.45*cos(a), z+.0024)); m.tube([(0, y-L*.5, z+.0034), e], [.0020, .0014], 5, S_); m.tube([e, e+V((.003*sin(a), -.0048, -.0018))], [.0010, .0001], 4, 'Bone')
+    for sx in (-1, 1):
+        h = .043; m = M(); m.tube([(0, 0, .004), (sx*.003, .008, -.015), (sx*.003, 0, -.028)], [.0105, .0085, .0050], 9, F_); m.tube([(sx*.003, 0, -.026), (0, -.001, -h+.004)], [.0040, .0032], 7, S_); foot(m, .001, -h, .017); P.append(obj(m.mesh(f'Rat_Front_{"RL"[sx > 0]}'), loc=(sx*.021, -.046, h)))
+        h = .050; m = M(); ball(m, (0, -.004, -.008), (.0125, .0230, .0210), F_); m.tube([(sx*.002, -.012, -.020), (sx*.002, .012, -.034)], [.0095, .0052], 9, F_); m.tube([(sx*.002, .011, -.032), (0, .014, -h+.005)], [.0046, .0036], 7, S_); foot(m, .015, -h, .034); P.append(obj(m.mesh(f'Rat_Back_{"RL"[sx > 0]}'), loc=(sx*.030, .064, h)))
+    n = 10; L = .026; r = lambda i: .0062*(1-i/n)**.8+.0011
+    for i in range(n):                          # bare, ringed tail
+        m = M(); q = 5; pts = [(0, -.002+(L+.004)*j/(q*2), 0) for j in range(q*2+1)]; m.tube(pts, [(r(i)+(r(i+1)-r(i))*j/(q*2))*(1.0 if j % 2 else .90) for j in range(q*2+1)], 8, S_); P.append(obj(m.mesh(f'Rat_Tail_{i}'), loc=(0, .110+L*i, .041)))
+    for o in P: o.data.shade_smooth()
+    export('Rat', P)
+    m = M(); k = 15; r = [R.uniform(.90, 1.12) for _ in range(k+1)]; arc = lambda s, w: [(s*.072*r[i]*w(i)*cos(pi*i/k), s*.105*r[i]*w(i)*sin(pi*i/k)) for i in range(k+1)]      # a gnawed hole for a board: lies on the surface, faces -Y, floor at z 0
+    m.prism(arc(1, lambda i: 1), -.002, 0, 'Y', 'Rubber')
+    for i in range(k): a = pi*(i+R.random())/k; c = V((.074*cos(a), 0, .108*sin(a))); t = V((-sin(a), 0, cos(a))); u = V((cos(a), 0, sin(a))); w = R.uniform(.006, .011); m.add([c-t*w+u*.007, c+t*w+u*.007, c+t*w*.5-u*R.uniform(.004, .016), c-t*w*.4+u*.002+V((0, -.007, 0)), c+t*w*.4+u*.002+V((0, -.007, 0))], [[0, 1, 4, 3], [1, 2, 4], [2, 3, 4], [2, 0, 3], [0, 2, 1]], 'Wood')
+    export('Rat_Hole', [obj(m.mesh('Rat_Hole'))])
 
 def key():                                      # old iron key about 0.13 m long with a paper tag, lying flat; bow at -Y
     m = M(); m.tube([(.021*cos(2*pi*i/16), -.048+.024*sin(2*pi*i/16), .006) for i in range(17)], [.0042]*17, 7, 'Iron')
@@ -1497,4 +1749,4 @@ church_props(); crypt(); skull_stake()
 ruins(); basement()
 SC = (1.15, 1.15, 1.4); names(); SC = (1, 1, 1)     # same scale as the headstones
 burial_room()
-vegetation(); hands(); reach(); furniture(); readables(); bodies(); spider(); key(); lock_plate(); padlock(); lights(); ghost()
+vegetation(); hands(); reach(); furniture(); readables(); bodies(); spider(); rat(); cot_hand(); lenora(); key(); lock_plate(); padlock(); lights(); ghost()

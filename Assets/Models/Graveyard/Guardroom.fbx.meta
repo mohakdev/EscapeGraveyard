@@ -32,6 +32,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: CoatWool
+    second: {fileID: 2100000, guid: 0cef648826b204997b11db1c0fab4e7b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Fieldstone
     second: {fileID: 2100000, guid: 3a5df50b316d24dfdacf275a7d8a1627, type: 2}
   - first:
@@ -79,6 +84,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: StoneBrick
     second: {fileID: 2100000, guid: 9ae7d1f47d256451d8c30fca80f293e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ticking
+    second: {fileID: 2100000, guid: f934670a45e4f4d77be4c258fb9317f9, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: PageEdge
+    second: {fileID: 2100000, guid: 7d575657fd399466cb94e5e2485df07c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Paper
     second: {fileID: 2100000, guid: a8666fd9ea6cb4ca3a3a7d1c0a2b8283, type: 2}
   - first:

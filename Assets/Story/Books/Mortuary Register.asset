@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BookText
   title: Mortuary Register
   singleSheet: 0
+  largestText: 44
   pages:
   - 'MORTUARY REGISTER
 

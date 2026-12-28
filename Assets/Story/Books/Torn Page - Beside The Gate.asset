@@ -10,9 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cd500d457159c44978d1d9f464a680b9, type: 3}
-  m_Name: Handbook 2 - After The Gate
+  m_Name: Torn Page - Beside The Gate
   m_EditorClassIdentifier: Assembly-CSharp::BookText
-  title: Undertaker's Handbook
-  singleSheet: 0
+  title: Torn Page
+  singleSheet: 1
+  largestText: 0
   pages:
-  - Well, that didn't work did it. Now if you really want to get out of here, follow my lead. First things first we'll need ...
+  - 'Well, that didn''t work did it.
+
+
+    Now if you really want to get out of here, follow my lead.
+
+
+    First things first we''ll need a flashlight, which you can find in the guard room.
+
+
+    There you''ll find the rest of the pages as well.'

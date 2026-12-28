@@ -13,19 +13,24 @@ shown where it differs.
 | [WindController](#windcontroller) | `Atmosphere/Wind` | One wind for the grass and the sound; knows when the player is under a roof |
 | [CricketChorus](#cricketchorus) | `Atmosphere/Crickets` | Crickets in the grass around the player |
 | [WindGrass](#windgrass) | `Atmosphere/Wind Grass` | Scatters and draws the grass |
+| [GraveyardFog](#graveyardfog) | `Atmosphere/Fog` | Fog outdoors, none in the buildings |
+| [TodaysDate](#todaysdate) | `Date`, on the last missing poster | Writes today's real date |
 | [FlickerLight](#flickerlight) | Lamps, lanterns, candles, furnace | Shimmer and blackouts |
 | [SecretDoor](#secretdoor) | `Church_SecretDoor` | The wall panel that hides the crypt |
 | [Story](#story) | Nothing (static) | How far the player has got, and the save file |
 | [StoryKeeper](#storykeeper) | `Story` | Puts the player back where they saved, saves, knows the current objective |
-| [Handbook](#handbook) | `Story` | The book the player carries, and its new pages |
-| [AppearsInStory](#appearsinstory) | `Scene 3 - The Missing Page` | Keeps things out of the world until a chapter starts |
+| [Handbook](#handbook) | `Undertaker's Handbook` | The book the player carries and opens with Tab |
+| [TornPage](#handbook) | `Page By The Gate`, `Page In The Locker` | A page that goes into the Handbook |
+| [AppearsInStory](#appearsinstory) | `Scene 3 - The Page By The Gate`, `Scene 5 - Lenora Vane` | Keeps things out of the world until a chapter starts |
+| [OpensByItself](#opensbyitself) | `Scene 4 - The Door Opens` | The cutscene in which the guard room's door creaks open |
 | [ObjectiveLine](#objectiveline) | `Interaction UI/Objective` | Shows what to do next |
 | [Dialogue](#dialogue) | `Story` | The player's spoken lines |
 | [WakeUpScene](#wakeupscene) | `Scene 1 - Waking Up` | The opening cutscene |
 | [Apparition](#apparition) | `Scene 2 - Something Moving` | The ghost outside the mortuary |
+| [WanderingOff](#wanderingoff) | `Scene 2 - Wandering Off` | A spoken line for a player who doesn't head for the main gate |
 | [GameSettings](#gamesettings) | Nothing (static) | The player's options, saved between runs |
 | [Menu scripts](#menu-scripts) | `Main Menu` in `SampleScene`, `Pause Menu` | The title screen, options, credits and pause menu |
-| [Interaction scripts](interaction.md) | Drawers, doors, books, camera, spider | Facing things and using them; the spider jumpscare |
+| [Interaction scripts](interaction.md) | Drawers, doors, books, camera, spider, rat, cot | Facing things and using them; the spider, rat and hand jumpscares |
 
 How they connect:
 
@@ -34,20 +39,25 @@ Flashlight.IsLighting() <---- Crow (caws when lit)
 WindController ---- global shader values ----> WindGrass.shader (bends the blades)
 WindController.Gust, .Openness ----> CricketChorus (quieter in gusts, silent indoors)
 PlayerInteractor ----> Interactable (Openable, HandDoor, Readable, SecretDoor, LightSwitch)
-LightSwitch, WakeUpScene, SpiderScare ----> FlickerLight
+LightSwitch ----> RatScare ----> PlayerFear (Fear, Jolt, Gasp), PlayerHands (lowered)
+LightSwitch, WakeUpScene, SpiderScare, RatScare, GrabScare, OpensByItself ----> FlickerLight
 KeyDoor, locked Openable ----> Keyhole (turns the key)
 HandDoor, Keyhole, LightSwitch ----> ReachingHand ----> PlayerHands (the everyday left arm makes way)
 Openable ----> SpiderScare (jumpscare on first opening) ----> PlayerFear.Scare()
 Readable ----> BookReader ----> FirstPersonController.InputBlocked
+TornPage by the gate ----> OpensByItself ----> Openable.OpenAlong()
+Readable's On Interact ----> StoryKeeper.Remember() ----> the next objective
+TornPage ----> Handbook ----> BookReader ----> HandbookScreen (torn pages, objective)
 Flashlight's Light ----> PlayerHands (arms trail with the beam; hand light on and off)
-PickUp, KeyDoor, locked Openable, SpiderScare ----> Story.Set() ----> StoryKeeper (saves)
-Story.ChapterStarted ----> Handbook (new pages) ----> BookReader
-StoryKeeper.Objective ----> ObjectiveLine
-WakeUpScene, Handbook, Apparition, main gate's KeyDoor ----> Dialogue.Say()
-Dialogue.IsTalking ----> ObjectiveLine, Handbook (wait), PlayerFear (breathes quieter)
+PickUp, KeyDoor, locked Openable, OpensByItself, SpiderScare, RatScare, GrabScare ----> Story.Set() ----> StoryKeeper (saves)
+Story.ChapterStarted ----> AppearsInStory
+StoryKeeper.Objective ----> ObjectiveLine, HandbookScreen
+WakeUpScene, Handbook, Apparition, WanderingOff, main gate's KeyDoor ----> Dialogue.Say()
+Dialogue.IsTalking ----> ObjectiveLine (waits), PlayerFear (breathes quieter)
 Apparition ----> WindController.Hush (silences wind and crickets), PlayerFear (Fear, Gasp)
 MainMenu ----> Story.NewGame(), Story.Continue()
 WindGrass ---- draws with ----> WindGrass.shader
+GraveyardFog ---- global shader values ----> GraveyardFog.shader, GroundMist.shader
 PauseMenu.IsPaused ----> FirstPersonController, Flashlight (ignore the mouse and F)
 OptionsMenu ----> GameSettings ----> FirstPersonController (sensitivity), AudioListener, QualitySettings
 ```
@@ -106,11 +116,12 @@ is all that is saved: when the scene loads, each object looks there and sets its
 | Call | Does |
 |---|---|
 | `Story.Set("...")`, `Story.Has("...")` | Remembers something for good, and asks about it |
+| `Story.Order("...")` | What happened first has the lowest number. The Handbook sorts its pages by it |
 | `Story.StartChapter(Chapter.X)` | Moves the story on. Never goes back, so calling it twice is harmless |
 | `Story.ChapterStarted` | Event for scripts. Doesn't run when a saved game is loaded: check `Story.Chapter` in `Start` for that |
 | `Story.NewGame()`, `Story.Continue()`, `Story.HasSave` | Used by the main menu |
 
-- **What is remembered:** things taken, locks opened with a key, the spider, the Handbook parts read, the chapter, and where the player stood.
+- **What is remembered:** things taken, locks opened with a key, the spider, lines spoken, the chapter, and where the player stood.
   Doors, drawers and light switches go back to how the scene starts.
 - **Names matter.** Things are remembered by their object's name, so every `PickUp`, `KeyItem`, `KeyDoor` and locked `Openable` needs its
   own. Renaming one makes old saves forget it.
@@ -124,40 +135,74 @@ is all that is saved: when the scene loads, each object looks there and sets its
 | Setting | Meaning |
 |---|---|
 | Objectives | One line per chapter, in order. Empty shows nothing |
-| Read Handbook | Shown instead while the Handbook has pages the player hasn't seen |
-| Fetch Handbook | Shown instead if the player went on without it |
+| Details | More about each objective, in the same order, such as where to look. Only above the Handbook |
+| Steps | Objectives for getting further **within** a chapter. Each has a Chapter, what must have happened (After), an Objective and a Detail. The last one that fits is used instead of the chapter's own |
+
+After uses the words the story remembers things by: `Taken: Necklace` for a `PickUp`, or anything passed to `Remember`. In the scene, chapter 5 has:
+
+| After | Objective |
+|---|---|
+| (the chapter's own) | Find the necklace |
+| `Taken: Necklace` | Read the letter on the grave |
+| `Taken: Necklace`, `Read: Lenora's Letter` | Find the dagger |
+
+To add the next item: a `PickUp` with its own name, a letter whose On Interact calls `StoryKeeper.Remember`, and two more steps.
+
 
 - It saves as soon as something new has happened **and** the player has control and is standing on the ground, never halfway through a cutscene.
 - `StartChapter(number)` is for events in the Inspector. `Mortuary/Front Doors` starts chapter 2, and `Fences/Main Gate Lock` starts 3.
+- `Remember(what)` is too: it remembers that something has happened, for a step to wait for.
 
 ## Handbook
 
-`Story/Handbook.cs`, on `Story`. The player takes the book once, then Tab opens and closes it anywhere they have control.
+`Story/Handbook.cs`, on `Mortuary/Undertaker's Handbook`. A [`PickUp`](interaction.md#pickup): once taken, the player carries it and opens
+it with Tab (`Player/Handbook`), at the newest page. Tab, E or Esc closes it. The objective and its details stand above it.
 
-| Setting | Default | Meaning |
+`Story/TornPage.cs` is a page torn out of it, also a `PickUp`. E takes it off the wall and shows it; closing it puts it in the
+Handbook, [with an animation](interaction.md#the-handbook-on-the-reading-screen). Pages go in at the end, in the order they are found.
+
+**To add a page:** give a `Note` a `TornPage` instead of its `Readable`, a name of its own, and a Book Text with **one page**. Nothing else: the Handbook
+finds it by itself, and it survives a reload. To move the story on, call `StoryKeeper.StartChapter` from its On Interact. That runs as the
+player starts to read; for something that must happen after the page is in the book, wait until `BookReader.IsOpen` is false.
+
+| Handbook setting | In scene | Meaning |
 |---|---|---|
-| Book | `Undertaker's Handbook` | The [`PickUp`](interaction.md#pickup) in the world |
-| Parts | 4 | A `BookText` and the chapter that makes it appear, in order. They read as one book. Tick Found for pages the player picks up, so they aren't announced as writing themselves |
-| Carry Message, New Message | | Shown after closing it the first time, and when pages appear |
-| New Delay | 1.5 | Seconds from the chapter starting until New Message |
-| Open Sound, New Sound | `Page_Turn` | |
+| Text | `Undertaker's Handbook` | The part that was never torn out. Its Largest Text (26) sets the size of the writing on **every** page. A page that is too long for it makes the whole book smaller |
+| First Read Line | 2 | What the player says after closing it for the first time, unless the main gate has already been tried |
+| Carry Message, Loose Message | | Shown when they first close it, and when they find a page without having it |
 
-- It opens at the first pages the player hasn't read, or else at the newest part.
-- The first time it is closed the player says First Read Line (2), and Carry Message follows. Not if the main gate has already been tried.
-- New Message waits until the player has stopped speaking, and is skipped if they have already read the new pages.
-- **To add pages:** make a Book Text in `Assets/Story/Books` and add it to Parts. Only `pages` is used; the title is on this component.
-- For pages the player finds, On Interact of their `PickUp` starts the chapter and then calls `Read()`, in that order.
-- `IsHeld`, `IsReading` and `HasUnread` are there for other scripts.
+- **Without the Handbook**, pages are kept as loose sheets and Tab shows those. They go in when it is taken. With nothing at all, Tab only shows the objective.
+- What the player has is remembered by the objects' names, like every `PickUp`.
 
 ## AppearsInStory
 
 `Story/AppearsInStory.cs`. Keeps its Objects switched off until the chapter in From, then on for good. Put it on their parent, not on one
-of them.
+of them. With Behind Their Back ticked they wait until the player is looking elsewhere.
+
+## OpensByItself
+
+`Story/OpensByItself.cs`, on `Scene 4 - The Door Opens`. A cutscene of about 7 seconds: the player has put the page by the gate away, and the guard room's
+door opens by itself. Once per game, and only if the story has got exactly as far as Chapter (4) by then.
+
+1. If the player had left the door open, it shuts while they read. Then 0.6 seconds of nothing: wind and crickets stop.
+2. The latch lifts and the lanterns gutter. The player turns to the door and backs away from it while it creaks open a little, stops, and then opens wide.
+3. Control comes back at once. Holding E for a second gives it back early, and the door goes on by itself.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Page, Chapter | `Page By The Gate`, Guard Room | What sets it off, once the player has finished with it |
+| Door | `Guardroom_Door` | |
+| Opening, Sound | , `Door_Invite` | How far open the door is over time, drawn to match the creaks in the sound. Change both together |
+| Lamps | the three guard room lights | |
+| Look At, Watch From | child `Look Here`, 2.6 | Where they look, and how far from it they back away, in metres |
+| Step Speed, Turn Speed, Strain, Fright | 0.9, 150, 10, 0.5 | Metres and degrees per second, degrees the view narrows, and the [fear](#playerfear) it leaves |
+| Silence, Turn Delay, Linger, Hold To Skip | 0.6, 0.5, 0.7, 1 | Seconds |
 
 ## ObjectiveLine
 
-`Story/ObjectiveLine.cs`, on `Interaction UI/Objective`. Shows `StoryKeeper.Objective` for Show Time (7 seconds) when it changes, and
-whenever the Handbook is open. It waits until the player has control and has [finished speaking](#dialogue), so it is never missed.
+`Story/ObjectiveLine.cs`, on `Interaction UI/Objective`. Shows `StoryKeeper.Objective` for Show Time (7 seconds) when it changes.
+After that, Tab shows it above the [Handbook](#handbook). It is out of the way while the player reads, and doesn't show what they
+have just read there. It waits until the player has control and has [finished speaking](#dialogue), so it is never missed.
 `ShowAgain()` shows the same objective once more, as a reminder.
 
 ## Dialogue
@@ -167,13 +212,13 @@ whenever the Handbook is open. It waits until the player has control and has [fi
 
 | Setting | In scene | Meaning |
 |---|---|---|
-| Lines | 4 | Clip, and Delay: seconds of quiet before it, so that the gate finishes rattling first |
+| Lines | 5 | Clip, and Delay: seconds of quiet before it, so that the gate finishes rattling first |
 | Voice | | The source it plays through. 2D, as it is the player's own voice |
 | Pause | 0.4 | Seconds of quiet after a line before anything else happens |
 
 - **`Say(number)`** says a line, counted from 1. Events in the Inspector can call it. A line asked for while another is being said waits its turn.
 - Each line is heard once per game, remembered as `Said: ` and the clip's name. Renaming a clip makes old saves forget it.
-- `Dialogue.IsTalking` is true from the call until just after the line. New objectives and Handbook messages wait for it.
+- `Dialogue.IsTalking` is true from the call until just after the line. New objectives wait for it.
 - **To add a line:** put the clip in the folder, add it to the end of Lines, and call `Say` with its number.
 
 ## WakeUpScene
@@ -390,6 +435,30 @@ enters Play mode without reloading scripts.
 - Grass is placed once. After moving something in the editor, call `Rebuild()` or change any setting to refresh it.
 - Clumps are grouped into 8 m cells, and cells that are out of view or too far away are skipped.
 
+## GraveyardFog
+
+`Environment/GraveyardFog.cs`, on `Atmosphere/Fog`. Also runs in the editor. Tells the [fog shader](shaders.md#graveyardfog) how thick
+the fog is and where the buildings are. See [scene.md](scene.md#fog) for the boxes.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Colour | dark blue-grey | Colour of the fog |
+| Density | 0.045 | The same scale as Unity's exponential squared fog |
+
+- Every child is one fog-free box: its position is the middle and its scale is the size. 16 at most, the limit in `FogFree.hlsl`.
+- A scene without this component has no fog.
+
+## TodaysDate
+
+`Environment/TodaysDate.cs`, on `Mortuary/Missing Posters/Poster_Unknown/Date`. Needs a `TextMesh`. Writes the date from the player's
+computer, and changes it at midnight.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Format | `d MMMM yyyy` | As in 28 December 2026. Month names are always English |
+
+The text saved in the scene is only a stand-in. Its material, `Poster_Ink`, uses the font's own texture.
+
 ## FlickerLight
 
 `Environment/FlickerLight.cs`. Needs a `Light`.
@@ -429,6 +498,20 @@ opens once and stays open.
 
 - `IsOpen` is true from the moment it starts to move. Call `Open()` to trigger it from another script.
 - The thud in `Stone_Grind.wav` lands at 5 seconds. If you change Duration, change the sound in `make_sounds.py` too.
+
+## WanderingOff
+
+`Story/WanderingOff.cs`, on `Scene 2 - Wandering Off`. While the player should be on their way somewhere, they say a line if they aren't: when they are
+Too Far, or when Patience runs out. Once per game, as with every [spoken line](#dialogue).
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Chapter | Locked Gate | Only during this one |
+| Goal | `Fences/Main Gate Lock` | Where they should be going |
+| Too Far | 12 | Metres further from the goal than the nearest they have been, in a straight line |
+| Patience | 75 | Seconds without getting nearer by a metre |
+| Building | `Atmosphere/Fog/Mortuary` | A box. Nothing counts while they are inside it, so they can go back for something they missed |
+| Line | 5 | |
 
 ## GameSettings
 

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BookText
   title: Guard's Log
   singleSheet: 0
+  largestText: 48
   pages:
   - 'GUARD ROOM. NIGHT LOG
 

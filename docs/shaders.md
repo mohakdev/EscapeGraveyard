@@ -1,6 +1,6 @@
 # Shaders
 
-Both are hand-written URP shaders in `Assets/Shaders`.
+Hand-written URP shaders in `Assets/Shaders`.
 
 ## Graveyard/Wind Grass
 
@@ -21,10 +21,22 @@ Both are hand-written URP shaders in `Assets/Shaders`.
 
 - Bending combines a broad wave rolling downwind with a small flutter on each blade. It grows with the square of the
   height up the blade, so roots stay still. The mesh stores that height in `uv.y` (0 at the root, 1 at the tip).
-- Lit by the main light and additional lights, with shadows and fog, so the flashlight and lamps light it.
+- Lit by the main light and additional lights, with shadows, so the flashlight and lamps light it. [Graveyard/Fog](#graveyardfog) adds the fog.
 - The `DepthOnly` and `DepthNormals` passes use the same bending function. Change the motion in `WindPosition` so all
   passes stay in step.
 - There is no shadow caster pass: grass receives shadows but doesn't cast them.
+
+## Graveyard/Fog
+
+`GraveyardFog.shader`, drawn over the finished picture before post-processing. It replaces Unity's fog, which can't be kept out of
+buildings, and looks the same outdoors.
+
+- For each pixel it works out how much of the straight line from the camera is outside the buildings, and fogs only that part.
+  The sky is left alone, as Unity does.
+- `FogFree.hlsl` holds the box maths, shared with Ground Mist. [GraveyardFog](scripts.md#graveyardfog) sets the values.
+- It runs as the renderer feature **Graveyard Fog** on `PC_Renderer` and `Mobile_Renderer`, with the material
+  `Assets/Settings/GraveyardFog.mat`. It needs the depth texture. A new renderer needs both this feature and Ground Mist, in that order.
+- It costs about 0.5 ms at 1080p on the Mac it was measured on, and 1 ms in the thick mist of the wood.
 
 ## Graveyard/Ground Mist
 
@@ -37,6 +49,9 @@ Both are hand-written URP shaders in `Assets/Shaders`.
 - Each particle is a soft round puff worked out in the shader, so it needs no texture.
 - Puffs fade out between 5 m and 1 m from the camera, so mist never pops in the player's face.
 - It is unlit: lamps and the flashlight don't brighten it.
+- It thins out within 0.6 m of a building and never shows inside one.
+- Its pass has its own name, `GroundMist`, so only the renderer feature **Ground Mist** draws it, after the fog. Without that feature
+  there is no mist.
 
 ## Eyelids
 

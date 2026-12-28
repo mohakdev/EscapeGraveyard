@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BookText
   title: Unsent Letter
   singleSheet: 1
+  largestText: 48
   pages:
   - 'I have asked twice to be moved to the day shift and twice been refused.
 

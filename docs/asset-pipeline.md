@@ -8,8 +8,9 @@ next time it is generated.
 |---|---|
 | `make_textures.py` | Writes a colour and a normal map for each surface |
 | `make_models.py` | Builds the models and exports FBX files |
+| `make_posters.py` | Writes the five missing posters. It sculpts and photographs the faces, then prints them badly. Run it like the textures. `ONLY=Poster_2` writes just that one. `PEOPLE` lists the names, dates and faces |
 | `make_sounds.py` | Writes every generated sound: `Stone_Grind`, `Cult_Drone`, `Wind_Bed`, `Wind_Gust`, `Cricket_A` to `_C`, `Drawer_Wood`, `Drawer_Metal`, `Tray_Roll`, `Door_Creak`, `Page_Turn`, `Locked_Rattle`, `Wake_Ringing`, `Cloth_Rustle`, `Iron_Door`, `Iron_Shut`, `Gate_Open`, `Gate_Shut`, `Door_Open`, `Door_Shut`, `Switch_Click`, `Lamp_Fail`, `Padlock_Tick`, `Padlock_Open`, `Padlock_Drop`, `Floor_Knock`. Run it like the textures, with `Assets/Audio` as the output folder. `ONLY=Wind_Bed,Cricket_A` writes just those |
-| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup`, `Key_Turn`, `Shade_Snuff` and `Shade_Crack`. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them |
+| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup`, `Key_Turn`, `Shade_Snuff`, `Shade_Crack`, `Rat_Shriek`, `Rat_Run`, `Rat_Dash`, `Rat_Scratch`, `Coffin_Scratch`, `Page_Tuck`, `Door_Invite` and `Cot_Grab`. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them |
 | `render_previews.py` | Renders preview pictures of some of the models |
 | `UnitySetup.cs.txt` | First-time import helper. A `.txt` file, so Unity does not compile it |
 
@@ -71,6 +72,9 @@ Shared helpers:
 | `run(a, b, h, doors)` | Wall outline with door openings |
 | `rect`, `arch`, `arcdoor` | Outlines for windows and doors |
 | `text` | Raised lettering |
+| `book`, `shelf_of_books`, `lay` | A closed book with boards, rounded spine, bands and label; a shelf of them, some leaning or in piles; one lying flat |
+| `basin` | A sink sunk into a worktop. Give the `shell` below it `top=False` |
+| `wrap`, `join` | Wraps a texture round a rounded shape and shades it smooth; merges objects |
 | `shell`, `drawer`, `cdoor`, `morgue` | Furniture that opens: hollow body, drawer, door, morgue cabinet. `take()` collects the moving parts for `export` |
 | `skull`, `candle`, `candles`, `chain`, `invcross`, `acolyte` | Horror props shared by the church, crypt and mortuary (no skulls there) |
 
@@ -91,15 +95,18 @@ What builds what:
 | `cars`, `clean_cars` | Vehicles |
 | `lamp`, `lot` | Street lamp, parking lot |
 | `mortuary` | Mortuary (with the lock on front door leaf L), slab, shrouded body, coffin. `retint` gives each wall the covering of the room it faces |
-| `furniture`, `readables` | `Furn_...`; books and note |
-| `bodies` | `Body_...` except the shrouded one. Sculpted, then a sheet is dropped on with Blender's cloth simulation, so it takes a minute or two. `face=True` lays a small cloth over the face; that one is shaped by formula |
+| `furniture`, `readables` | `Furn_...`; books and note, `Poster` and `Book_Torn` (the Undertaker's Handbook: one written page, then a bare cover with the stubs of the missing ones) |
+| `bodies` | `Body_...` except the shrouded one. Sculpted, with fingers, toes and nails added after the smoothing so they stay sharp, then a sheet is dropped on with Blender's cloth simulation, so it takes a minute or two. `face=True` lays a small cloth over the face; that one is shaped by formula |
+| `rat` | `Rat`: two halves of a back, head, four legs and ten tail pieces, each a separate object that pivots where it joins. `Rat_Hole`: a gnawed hole to lay on a board |
+| `cot_hand` | `Grab_Hand`: the arm under the cot, pivot in the middle of the ankle it holds, with blend shapes `Open_0` to `Open_4` that open one finger each. `Player_Legs`: two legs that pivot at the hips, and the bottom of the jacket |
+| `lenora` | `Lenora_Necklace`, laid on the gravel of a `Grave_Plot` and sharing its pivot, so it only fits there. Its links are oversized and its `Gold` material glows very faintly: a thin or grey chain can't be made out on gravel by torchlight. `Grave_Name_Lenora`, for the block under a cross. Needs `yard` first |
 | `spider` | `Spider`: body, two fangs and eight legs, each a separate object that pivots where it joins the body |
 | `ghost` | `Ghost`: 2.45 m tall. `Ghost_Head` pivots at the neck, `Ghost_Arm_L` and `_R` at the shoulders. `Ghost_Hair`, below the jaw, is separate so that it still hangs when the head tips |
 | `key` | `Key_Mortuary`, used for both keys |
 | `lights` | `Light_Switch` (plate and lever) and `Lamp_Pendant` (shade and bulb). Pivots on the wall and in the middle of the bulb |
 | `lock_plate` | `Lock_Plate`, a small lock for a drawer. Pivot in the middle of the hole |
 | `padlock` | `Padlock`: body, shackle, staple and four number wheels. Pivot in the middle of the wheels |
-| `guardroom` | Guard room |
+| `guardroom` | Guard room, with its two coats (`coat`) and pillow (`pillow`, blown up with the cloth simulation) as separate objects |
 | `keepsakes` | Everything named `Keepsake_...` |
 | `church_props` | Church furniture: pews, altar, hanging cross |
 | `crypt` | Stair house, stairs and crypt, plus the ground tile with the stair hole |
@@ -119,6 +126,8 @@ Scene links and code rely on these, so keep them the same:
 - `Padlock_Shackle`, `Padlock_Wheel_1` to `_4`
 - `Reach_Key`, `Reach_Palm`, `Reach_Grip`, `Reach_Sleeve`
 - `Church_Door`, `Gate_Leaf_L`, `Gate_Leaf_R`
+- `Player_Leg_L`, `Player_Leg_R`, and the order of the hand's blend shapes
+- `Rat_Rump`, `Rat_Chest`, `Rat_Head`, `Rat_Front_` and `Rat_Back_` + side, `Rat_Tail_` + number from 0
 - `Spider_Leg_` + side and number, `Spider_Fang_` + side
 - names starting with `Drawer_`, `Tray_`, `DoorL_` and `DoorR_`: each has an `Openable` in the scene or prefab. A renamed or new
   one needs the component and a `MeshCollider` added by hand
@@ -140,6 +149,7 @@ Scene links and code rely on these, so keep them the same:
 - One-off marks are separate `Mark_<name>.png` files with transparency, made by `mark`, `drips`, `brush` and `write`.
   For new writing, add a `write('Name', ['LINE 1', 'LINE 2'], seed)` call. `FONT` only has the letters listed there.
 - `ONLY=` takes mark names too, for example `ONLY=Mark_Sigil`.
+- `TornStubs` and `PageTorn` are for the reading screen: copy them to `Assets/UI`. They are not used from `Textures`.
 - A new mark needs a material: duplicate an existing `Mark_...` material and swap its Base Map.
 
 - A mark made without a colour is dried blood: `DRIED` and `DRIED_D` set its browns, `OLD` its cracks and flaking.

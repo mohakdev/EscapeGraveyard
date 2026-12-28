@@ -50,6 +50,9 @@ public static class Story
     /// <summary>True if this has happened.</summary>
     public static bool Has(string what) => record.done.Contains(what);
 
+    /// <summary>What happened first has the lowest number. -1 if it hasn't happened.</summary>
+    public static int Order(string what) => record.done.IndexOf(what);
+
     /// <summary>Remembers that something has happened, for good.</summary>
     public static void Set(string what)
     {

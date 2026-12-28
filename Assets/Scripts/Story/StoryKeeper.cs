@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>Connects the story to the scene: puts the player back where they saved, saves when something happens, and knows what
@@ -5,29 +6,51 @@ using UnityEngine;
 [DefaultExecutionOrder(-100)] // the player must be in place before anything looks for them
 public class StoryKeeper : MonoBehaviour
 {
+    [Serializable]
+    struct Step
+    {
+        public Chapter chapter;
+        [Tooltip("Everything that must have happened, in the words the story remembers it by, such as Taken: Necklace.")]
+        public string[] after;
+        public string objective;
+        [Tooltip("More about it. Only above the Handbook. Empty shows nothing.")]
+        public string detail;
+    }
+
     [SerializeField] FirstPersonController player;
-    [SerializeField] Handbook handbook;
     [Tooltip("What the player is told to do in each chapter, in order. Empty shows nothing.")]
     [SerializeField] string[] objectives = {};
-    [Tooltip("Shown instead while the Handbook has writing the player hasn't seen.")]
-    [SerializeField] string readHandbook = "Read the Handbook  (Tab)";
-    [Tooltip("Shown instead from the Missing Page chapter on, if the player left the Handbook behind.")]
-    [SerializeField] string fetchHandbook = "Go back to the mortuary for the Undertaker's Handbook";
+    [Tooltip("More about each objective, in the same order. Only above the Handbook. Empty shows nothing.")]
+    [SerializeField] string[] details = {};
+
+    [Tooltip("What the player is told to do as they get further within a chapter, in order. The last one that fits is used instead of the chapter's own.")]
+    [SerializeField] Step[] steps = {};
 
     CharacterController body;
 
     /// <summary>What the player should do now.</summary>
-    public string Objective
+    public string Objective => FindStep(out Step step) ? step.objective : ForChapter(objectives);
+
+    /// <summary>More about it, such as a list of things to find.</summary>
+    public string Detail => FindStep(out Step step) ? step.detail : ForChapter(details);
+
+    bool FindStep(out Step found)
     {
-        get
+        found = default;
+        for (int i = steps.Length - 1; i >= 0; i--)
         {
-            if (!handbook.IsHeld && Story.Chapter >= Chapter.MissingPage)
-                return fetchHandbook;
-            if (handbook.HasUnread)
-                return readHandbook;
-            int index = (int)Story.Chapter - 1;
-            return index < objectives.Length ? objectives[index] : "";
+            if (steps[i].chapter != Story.Chapter || !Array.TrueForAll(steps[i].after, Story.Has))
+                continue;
+            found = steps[i];
+            return true;
         }
+        return false;
+    }
+
+    static string ForChapter(string[] lines)
+    {
+        int index = (int)Story.Chapter - 1;
+        return index < lines.Length ? lines[index] : "";
     }
 
     void Awake()
@@ -51,4 +74,7 @@ public class StoryKeeper : MonoBehaviour
 
     /// <summary>For events in the Inspector: the number of the chapter to start.</summary>
     public void StartChapter(int number) => Story.StartChapter((Chapter)number);
+
+    /// <summary>For events in the Inspector: remembers that something has happened, for a step above to wait for.</summary>
+    public void Remember(string what) => Story.Set(what);
 }

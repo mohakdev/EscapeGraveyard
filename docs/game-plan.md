@@ -19,9 +19,9 @@ Each step ends in something that can be played.
 
 | Step | Build | Done when |
 |---|---|---|
-| **1. Groundwork** (done 2026-12-28) | [Story progress and saving](scripts.md#story), [Handbook](scripts.md#handbook) that is carried and gains pages, [items to pick up](interaction.md#pickup), a line showing the current objective, and the locked main gate | The Handbook can be opened anywhere and a new page turns up in it |
-| **2. Scenes 2 to 4** (done 2026-12-28) | Missing page on its grave, guard room lock, [padlock puzzle](interaction.md#codelock-and-knocking), and the torch as its reward | From the slab to reading the five items, without help |
-| **3. Scene 5** | Five items, their hiding places and clues, the hatch key, the spade | All five can be found in any order |
+| **1. Groundwork** (done 2026-12-28) | [Story progress and saving](scripts.md#story), [items to pick up](interaction.md#pickup), a line showing the current objective, and the locked main gate | Trying the gate moves the story on, and it is still there after a reload |
+| **2. Scenes 2 to 4** (done 2026-12-28) | Torn page beside the gate, [padlock puzzle](interaction.md#codelock-and-knocking), and the torch as its reward | From the slab to reading the five items, without help |
+| **3. Scene 5** (started 2026-12-28) | Five items, each with a letter that leads to the next, the hatch key, the spade. Done: the [necklace](story.md#1-the-necklace) | All five can be found, one after another |
 | **4. Scenes 6 and 7** | Church lock, offering, crypt note, digging, skeleton, skull | The skull can be carried into the church |
 | **5. Scenes 8 and 9** | Pentagrams, release, the run, the drive, credits | The credits roll |
 | **6. Scares and sound** | Jumpscares 2 to 8, voices, the far-off chains, the bell | Someone who hasn't seen the game plays it through and jumps |
@@ -29,15 +29,15 @@ Each step ends in something that can be played.
 Build every scene plain first and scare people last: a jumpscare can only be timed once the walk up to it is final.
 
 **The player has no torch until the locker is solved.** Places from the slab to the guard room were checked without one on 2026-12-28: the moon,
-the grave's lantern and the lit windows are enough outside, and the light switches glow. The lost lanes and the wood haven't been checked.
+the lamps and the lit windows are enough outside, and the light switches glow. The lost lanes and the wood haven't been checked.
 
 ## What can be reused
 
 | For | Use |
 |---|---|
-| Locked gate, guard room, church, hatch 5-3 | `KeyDoor`, and `Openable` with Locked. A `KeyDoor` with no Key stays shut, like the main gate |
+| Locked gate, church, hatch 5-3 | `KeyDoor`, and `Openable` with Locked. A `KeyDoor` with no Key stays shut, like the main gate |
 | Items to pick up | `PickUp` |
-| More Handbook pages | A Book Text, added to Parts on `Story` with the chapter that makes it appear |
+| More torn pages | [`TornPage`](scripts.md#handbook) with a Book Text of one page. It goes into the Handbook by itself. On Interact can start a chapter, and `AppearsInStory` can hold it back until one |
 | Starting a scene | `StoryKeeper.StartChapter` from any event in the Inspector |
 | Things that must survive a reload | `Story.Set` and `Story.Has` |
 | Player's lines | `Dialogue` for spoken ones, `ScreenMessage` for text |
@@ -56,10 +56,10 @@ the grave's lantern and the lit windows are enough outside, and the light switch
 
 | Kind | List |
 |---|---|
-| Models | Necklace, dagger, hair, dead raven, spade, skeleton with a separate skull, the guard, the devil, one standing hooded figure, car interior with a rear-view mirror (the parked cars have none), filled-in grave, a length of road |
+| Models | Dagger, hair, dead raven, spade, skeleton with a separate skull, the guard, the devil, one standing hooded figure, car interior with a rear-view mirror (the parked cars have none), filled-in grave, a length of road |
 | Sounds | Church bell, chain snapping, digging, footsteps, car engine and road, radio hymn, church scare, bone snap, pentagram burning |
 | Code | Altar, digging, the scares, two or three cutscenes, credits after the ending |
-| Writing | The Handbook's last page, church note, clues for the necklace and bottle, player's lines |
+| Writing | The devil's last page, church note, four more [letters](story.md#2-to-5-not-built-yet) (drafted), player's lines |
 
 The devil and the car interior are the biggest pieces, and both are only seen up close in the last minute. A dark road, fog
 and headlights hide most of what is outside the car.

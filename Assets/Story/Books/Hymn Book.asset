@@ -14,12 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BookText
   title: Hymn Book
   singleSheet: 0
+  largestText: 50
   pages:
-  - 'Abide with us, the lamps are low,
-
-    The path is lost, the hour is late;
-
-    There is no other way to go
-
-    But through the garden and the gate.'
+  - "Abide with us,\n     the lamps are low,\nThe path is lost,\n     the hour is late;\nThere is no other way\n     to go\nBut through the garden\n     and the gate."
   - The last verse has been cut out with a knife, neatly, close to the spine.

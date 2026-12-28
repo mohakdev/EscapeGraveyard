@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Bone
+    second: {fileID: 2100000, guid: 6483ccc6556d54fdda9931807d942ad1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Cloth
     second: {fileID: 2100000, guid: ba5e9f94b54324809a5b674d2eadbc54, type: 2}
   - first:
@@ -34,6 +39,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Rubber
     second: {fileID: 2100000, guid: 9ffd7eaab91194fbb9c4005607eb8806, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Skin
+    second: {fileID: 2100000, guid: 7218dbabc7eef420390d3e24353eaae1, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

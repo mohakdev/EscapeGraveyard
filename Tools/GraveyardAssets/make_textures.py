@@ -142,6 +142,7 @@ save('Rubber', mix((.05,.05,.055), (.13,.13,.135), fbm(12, 12, 271)), fbm(20, 20
 # Needles: drooping conifer strokes along V
 s = np.maximum(fbm(80, 10, 281, 2), fbm(60, 14, 285, 2, (U+V) % 1, V)); s = np.maximum(s, fbm(60, 14, 287, 2, (U-V) % 1, V))
 save('Needles', mix((.045,.075,.07), (.17,.25,.205), np.clip(.7*paint(s, 4)+.4*fbm(4, 4, 291)-.2, 0, 1)), s, 7)
+s = np.maximum(fbm(70, 7, 821, 3), fbm(50, 9, 825, 3, (U+V) % 1, V)); wet = ss(.55, .75, fbm(5, 4, 829, 4)); save('RatFur', mix(mix((.120,.098,.080), (.460,.380,.310), paint(s)), (.085,.062,.052), wet*.6), s, 7)       # greasy, clumped fur
 s = fbm(50, 8, 301, 3); save('Feather', mix((.03,.032,.045), (.125,.13,.18), paint(s)), s, 5)
 f = fbm(30, 30, 311, 4); wear = ss(.5, .62, fbm(8, 8, 315, 5)); save('LinePaint', mix(mix((.45,.45,.43), (.62,.61,.57), f), (.2,.2,.215), wear*.85), f, 3)
 save('LampGlass', mix((.85,.74,.52), (1,.92,.74), fbm(4, 4, 321)), f*.1, 2)
@@ -156,6 +157,7 @@ w = fbm(6, 6, 421, 4); fold = 1-np.abs(fbm(9, 3, 425, 4)*2-1); stain = ss(.6, .7
 save('Cloth', mix(mix((.40,.39,.36), (.70,.68,.62), np.clip(.25+.75*paint(fold), 0, 1)), (.42,.36,.27), stain*.5), fold*.8+fbm(120, 120, 435, 1)*.12, 5)
 def flat(n, a, b, seed, k=6, s=3):          # simple two-tone hand-painted surface with grime
     f = paint(fbm(k, k, seed)); g = ss(.62, .78, fbm(5, 5, seed+5, 5)); save(n, mix(a, b, f)*(1-.4*g[..., None]), f*.3-g*.2, s)
+flat('Gold', (.50,.31,.07), (.88,.62,.20), 551, 9)       # old gold, for Lenora's necklace
 flat('PetalDead', (.20,.075,.07), (.40,.17,.13), 441, 14); flat('PetalPale', (.36,.30,.22), (.62,.55,.42), 451, 14); flat('StemDead', (.13,.12,.07), (.28,.25,.14), 461, 20)
 flat('Skin', (.36,.285,.25), (.53,.435,.385), 581, 5, 2); flat('Leaf', (.04,.052,.032), (.135,.165,.085), 591, 18)
 flat('Plush', (.24,.16,.105), (.43,.31,.21), 471, 60, 6); flat('ToyRed', (.34,.09,.075), (.52,.18,.14), 481); flat('ToyBlue', (.12,.22,.31), (.24,.37,.46), 491); flat('ToyYellow', (.48,.36,.12), (.68,.54,.24), 501)
@@ -164,6 +166,14 @@ flat('Porcelain', (.52,.50,.46), (.76,.73,.67), 511); flat('Paper', (.47,.41,.31
 flat('Bone', (.27,.225,.155), (.60,.535,.40), 551, 16, 4)
 _, b, _ = voronoi(7, 561, .5); hot = 1-ss(.02, .16, b+.12*(fbm(20, 20, 563, 3)-.5)); save('Embers', mix(mix((.03,.022,.02), (.12,.05,.035), fbm(9, 9, 565)), (1., .33, .06), hot), -hot*.4, 5)
 flat('Eyes', (.85,.07,.03), (1.,.16,.05), 571)
+
+flat('BookRed', (.13,.038,.034), (.27,.085,.07), 601, 40, 4); flat('BookBlue', (.045,.065,.10), (.11,.15,.205), 611, 40, 4); flat('BookGreen', (.05,.07,.045), (.125,.155,.095), 621, 40, 4)
+# PageEdge: hundreds of thin sheets seen from the side; they run along V
+f = .55*noise(150, 5, 631)+.45*noise(420, 9, 633); save('PageEdge', mix((.25,.19,.115), (.66,.575,.42), np.clip(f*1.25-.1, 0, 1))*(1-.35*ss(.55, .8, fbm(4, 4, 635, 5)))[..., None], f, 5)
+# CoatWool: heavy twill, rubbed thin and dusty. Ticking: striped pillow cotton, yellowed
+tw = .5+.5*np.sin(2*np.pi*(U*90+V*90)); f = fbm(6, 6, 641, 6); c = mix((.090,.083,.072), (.215,.195,.163), .25*tw+.75*f*.8+.2*noise(200, 200, 643)); c = mix(c, (.24,.22,.185), ss(.6, .8, fbm(5, 5, 645, 6))*.35); save('CoatWool', c, tw*.35+noise(180, 180, 647)*.35+f*.2, 2.5)
+q = U*4 % 1; st = lambda a, w: 1-ss(w, w+.012, np.abs(q-a)); s_ = np.maximum(st(.5, .10), np.maximum(st(.32, .016), st(.68, .016))); th = .5+.5*np.sin(2*np.pi*V*170)*np.sin(2*np.pi*U*170); f = fbm(5, 5, 651, 6); c = mix((.47,.425,.33), (.62,.575,.47), f); c = mix(c, (.115,.135,.175), s_*(.72+.28*f))
+c = mix(c, (.29,.215,.12), ss(.56, .82, fbm(3, 3, 653, 6))*.6); save('Ticking', c*(.9+.1*th)[..., None], th*.3, 1.5)
 
 # ---- demonic church and wall marks
 # ChurchBrick: scorched blocks with blood seeping out of the joints. Covers 4 m, so its material tiles at 0.5
@@ -224,6 +234,26 @@ rows = 26; fy = V*rows % 1; k = np.floor(V*rows).astype(int); wob = .5+.28*(nois
 # PageUI: the page behind the text on the reading screen: even in the middle, brown and foxed at the edges
 ed = np.minimum(np.minimum(U, 1-U), np.minimum(V, 1-V))+.05*(fbm(9, 9, 1211, 5)-.5); c = mix((.70,.62,.47), (.76,.685,.54), fbm(5, 5, 1213, 6)); c = mix(c, (.40,.29,.17), (1-ss(-.01, .13, ed))*.75); c = mix(c, (.46,.33,.19), ss(.74, .80, fbm(38, 38, 1215, 2))*.35)
 save('PageUI', c*(.96+.08*fbm(150, 150, 1217, 1))[..., None], c[..., 0]*0, 1)
+
+# PageTorn: a page that was ripped out of the Handbook, for the reading screen: like PageUI, with a ragged left edge. Colour + alpha
+res(2048)
+if not ONLY or 'PageTorn' in ONLY:
+    ed = np.minimum(np.minimum(U+.10, 1-U), np.minimum(V, 1-V))+.05*(fbm(9, 9, 1311, 5)-.5); c = mix((.70,.62,.47), (.76,.685,.54), fbm(5, 5, 1313, 6)); c = mix(c, (.40,.29,.17), (1-ss(-.01, .13, ed))*.75); c = mix(c, (.46,.33,.19), ss(.74, .80, fbm(38, 38, 1315, 2))*.35)
+    n1 = lambda f, s: noise(1, f, s)-.5; w = .030+.040*n1(5, 1321)+.022*n1(17, 1323)+.012*n1(70, 1325)+.006*n1(260, 1327)+.030*np.exp(-((V-.985)/.03)**2)          # where the tear runs, and a corner that stayed behind
+    fib = .010+.014*noise(1, 40, 1331)+.006*noise(1, 220, 1333); c = mix(c, (.86,.815,.70), (1-ss(0, 1, (U-w)/fib))*.9); c = c*(1-.22*np.exp(-((U-w-fib*1.15)/.006)**2))[..., None]      # the pale inside of the paper shows along it
+    png('PageTorn', np.dstack([c*(.96+.08*fbm(300, 300, 1317, 1))[..., None], ss(-.0012, .0012, U-w)])); print('tex PageTorn')
+
+# TornStubs: what is left of the pages ripped out of the end of the Handbook, on the reading screen: over the bare back cover, from the spine (U 0) outwards. Colour + alpha
+res(1024)
+if not ONLY or 'TornStubs' in ONLY:
+    col, al = np.zeros((N, N, 3)), np.zeros((N, N))
+    for k, base in enumerate((.60, .46, .335, .22, .12)):                                       # widest first, each lying on the one before
+        w = base+.22*(noise(1, 5, 1223+k)-.5)+.09*(noise(1, 19, 1233+k)-.5)+.035*(noise(1, 80, 1243+k)-.5)+.014*(noise(1, 330, 1253+k)-.5)
+        if k < 2: w = w+(.27 if k == 0 else .20)*np.exp(-((V-(.17 if k == 0 else .70))/.05)**2)     # a longer strip that held on
+        a = 1-ss(-.007, .007, U-w); sh = (1-ss(0, .11, U-w))*.5; col = col*(1-sh*(1-a))[..., None]; al = np.maximum(al, sh)
+        torn = 1-ss(0, .045+.05*noise(1, 45, 1263+k), w-U); pg = mix((.60,.52,.38), (.74,.665,.52), fbm(4, 5, 1273+k, 5)); pg = mix(pg, (.86,.815,.70), torn*.85); row = V*26 % 1
+        ink = (1-ss(.05, .12, np.abs(row-.5-.12*(noise(20, 26, 1283+k)-.5))))*(noise(9, 26, 1293+k) > .45)*(1-torn)*(U > .24); pg = mix(pg, (.13,.08,.055), ink*.6); pg = mix((.17,.115,.075), pg, ss(-.10, .30, U)); col = mix(col, pg, a); al = np.maximum(al, a)
+    png('TornStubs', np.dstack([col, al*ss(0, .004, np.minimum(V, 1-V))])); print('tex TornStubs')
 
 # Marks: see-through pictures laid over walls and floors. Colour + alpha, not tileable
 res(1024)

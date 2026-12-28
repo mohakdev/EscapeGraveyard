@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BookText
   title: Damp Book of Prayers
   singleSheet: 0
+  largestText: 0
   pages:
   - 'The pages have swollen with rain and most of the ink has run.
 

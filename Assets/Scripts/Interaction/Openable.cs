@@ -78,8 +78,7 @@ public class Openable : Interactable
         closedPosition = transform.localPosition;
         closedRotation = transform.localRotation;
         parts = GetComponentsInChildren<Collider>();
-        // Undoes the easing in Pose, so half ajar really is half open.
-        amount = startsOpen ? 1f : 0.5f - Mathf.Sin(Mathf.Asin(1f - 2f * startsAjar) / 3f);
+        amount = startsOpen ? 1f : AmountFor(startsAjar);
         IsOpen = amount >= 0.5f;
         Pose();
     }
@@ -147,6 +146,38 @@ public class Openable : Interactable
         motion = StartCoroutine(Move());
     }
 
+    /// <summary>Opens it by itself along a curve, for cutscenes, with a sound of its own.</summary>
+    /// <param name="opening">How far open it is over time, in seconds: 0 shut, 1 wide open.</param>
+    public void OpenAlong(AnimationCurve opening, AudioClip sound)
+    {
+        IsOpen = true;
+        if (motion != null)
+            StopCoroutine(motion);
+        motion = StartCoroutine(Follow(opening, sound));
+    }
+
+    IEnumerator Follow(AnimationCurve opening, AudioClip sound)
+    {
+        Play(sound);
+        LetPlayerThrough(true);
+        float end = opening[opening.length - 1].time;
+        for (float t = 0f; amount < 1f;)
+        {
+            float before = amount;
+            t += Time.deltaTime;
+            amount = t >= end ? 1f : AmountFor(opening.Evaluate(t));
+            Pose();
+            if (blocksPlayer && !PushPlayer())
+            {
+                amount = before;
+                t -= Time.deltaTime;
+                Pose();
+            }
+            yield return null;
+        }
+        yield return Settle();
+    }
+
     IEnumerator Move()
     {
         if (!IsOpen && inside != null)
@@ -180,12 +211,20 @@ public class Openable : Interactable
             }
             yield return null;
         }
+        yield return Settle();
+    }
+
+    IEnumerator Settle()
+    {
         // Turning solid around the player would trap them, so wait until they have stepped away.
         while (blocksPlayer && TouchesPlayer(0f, out _))
             yield return null;
         LetPlayerThrough(!blocksPlayer);
         motion = null;
     }
+
+    // Undoes the easing in Pose, so half ajar really is half open.
+    static float AmountFor(float open) => 0.5f - Mathf.Sin(Mathf.Asin(1f - 2f * Mathf.Clamp01(open)) / 3f);
 
     void Pose()
     {

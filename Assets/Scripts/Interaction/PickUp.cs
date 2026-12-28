@@ -10,7 +10,12 @@ public class PickUp : Interactable
     [SerializeField, Range(0f, 1f)] float volume = 0.8f;
 
     /// <summary>True once the player has it.</summary>
-    public bool Taken => Story.Has("Taken: " + name);
+    public bool Taken => Story.Has(Id);
+
+    /// <summary>What the player took first has the lowest number. -1 if they don't have it.</summary>
+    public int Order => Story.Order(Id);
+
+    string Id => "Taken: " + name;
 
     public override float AimPadding => 0.05f;
     public override string Prompt => prompt;
@@ -24,7 +29,7 @@ public class PickUp : Interactable
 
     protected override void Use()
     {
-        Story.Set("Taken: " + name);
+        Story.Set(Id);
         if (sound != null)
             AudioSource.PlayClipAtPoint(sound, transform.position, volume);
         ScreenMessage.Show(message);

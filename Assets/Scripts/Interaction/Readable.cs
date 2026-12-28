@@ -5,6 +5,8 @@ public class Readable : Interactable
 {
     [SerializeField] BookText text;
     [SerializeField] AudioClip openSound;
+    [Tooltip("How close the player's eyes must be to read it, in metres. 0: as far as they can normally reach.")]
+    [SerializeField, Min(0f)] float reach;
 
     public BookText Text => text;
 
@@ -13,6 +15,7 @@ public class Readable : Interactable
 
     public override bool CanInteract => text != null;
     public override float AimPadding => 0.04f;
+    public override float Reach => reach > 0f ? reach : base.Reach;
     public override string Prompt => "Press E to read";
 
     protected override void Use()
