@@ -25,6 +25,14 @@ public class GraveyardFog : MonoBehaviour
 
     void OnEnable() => Apply();
 
+    /// <summary>Changes the fog, for scenes in which the hour or the weather moves on.</summary>
+    public void Set(Color newColour, float newDensity)
+    {
+        colour = newColour;
+        density = newDensity;
+        Apply();
+    }
+
     void OnDisable()
     {
         Shader.SetGlobalFloat(DensityId, 0f);

@@ -8,9 +8,12 @@ next time it is generated.
 |---|---|
 | `make_textures.py` | Writes a colour and a normal map for each surface |
 | `make_models.py` | Builds the models and exports FBX files |
+| `ending_models.py`, `ending_stranger.py`, `ending_road.py`, `ending_credits.py` | The models for the ending: the car and its wreck, the stranger, the road and props, the driver and the new grave. Loaded by `make_models.py`, not run by themselves |
 | `make_posters.py` | Writes the five missing posters. It sculpts and photographs the faces, then prints them badly. Run it like the textures. `ONLY=Poster_2` writes just that one. `PEOPLE` lists the names, dates and faces |
 | `make_sounds.py` | Writes every generated sound: `Stone_Grind`, `Cult_Drone`, `Wind_Bed`, `Wind_Gust`, `Cricket_A` to `_C`, `Drawer_Wood`, `Drawer_Metal`, `Tray_Roll`, `Door_Creak`, `Page_Turn`, `Locked_Rattle`, `Wake_Ringing`, `Cloth_Rustle`, `Iron_Door`, `Iron_Shut`, `Gate_Open`, `Gate_Shut`, `Door_Open`, `Door_Shut`, `Switch_Click`, `Lamp_Fail`, `Padlock_Tick`, `Padlock_Open`, `Padlock_Drop`, `Floor_Knock`. Run it like the textures, with `Assets/Audio` as the output folder. `ONLY=Wind_Bed,Cricket_A` writes just those |
-| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup`, `Key_Turn`, `Shade_Snuff`, `Shade_Crack`, `Rat_Shriek`, `Rat_Run`, `Rat_Dash`, `Rat_Scratch`, `Coffin_Scratch`, `Page_Tuck`, `Door_Invite` and `Cot_Grab`. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them |
+| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup`, `Key_Turn`, `Shade_Snuff`, `Shade_Crack`, `Rat_Shriek`, `Rat_Run`, `Rat_Dash`, `Rat_Scratch`, `Coffin_Scratch`, `Page_Tuck`, `Door_Invite` and `Cot_Grab`, and every sound of the ending, from `Chain_Snap` to `Wreck_Steam`. `ONLY=` works as above. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them |
+| `make_hymn.py` | Plays "Abide with Me" from its notes with recorded instruments: `Hymn_Credits` (69 beats a minute, so a bar is exactly 240/69 s, with the car's indicator ticking along) and `Hymn_Radio` (one verse through a car speaker). The cuts in the credits are placed on its bars, so its tempo must not change. Needs recordings that are not in the project, like `mix_sounds.py` |
+| `make_prints.py` | Writes the ending's printed things: the front page, the toe tag, the dials, the FOUND stamp, footprints and tyre marks. `PHOTO=/path.png` prints another photograph on the front page. Run it like the textures |
 | `render_previews.py` | Renders preview pictures of some of the models |
 | `UnitySetup.cs.txt` | First-time import helper. A `.txt` file, so Unity does not compile it |
 
@@ -29,12 +32,14 @@ ONLY=Stone,Wood $BLENDER -b -P Tools/GraveyardAssets/make_textures.py -- "$MODEL
 $BLENDER -b -P Tools/GraveyardAssets/make_models.py -- "$MODELS"
 ```
 
-`make_models.py` has no option to build a single model. To limit what changes:
+`ONLY=` works for models too, with the names of the [functions](#how-make_modelspy-works) to run:
 
-1. Make an output folder outside `Assets` that contains a copy of, or link to, `Textures`.
-2. Run the script on a temporary copy that keeps only the calls you need at the bottom of the file, for example
-   `mortuary(); guardroom()`.
-3. Copy just the FBX files you want into `Assets/Models/Graveyard`.
+```sh
+ONLY=getaway_car,getaway_wreck $BLENDER -b -P Tools/GraveyardAssets/make_models.py -- "$MODELS"
+```
+
+A few functions need another one first, as the table below says; list both, in that order. To try something out without touching the game, use an
+output folder outside `Assets` that contains a copy of, or a link to, `Textures`, and copy the FBX over when it is right.
 
 Leave the `.meta` files alone: they hold the material links and keep scene references working.
 
@@ -96,7 +101,7 @@ What builds what:
 | `lamp`, `lot` | Street lamp, parking lot |
 | `mortuary` | Mortuary (with the lock on front door leaf L), slab, shrouded body, coffin. `retint` gives each wall the covering of the room it faces |
 | `furniture`, `readables` | `Furn_...`; books and note, `Poster` and `Book_Torn` (the Undertaker's Handbook: one written page, then a bare cover with the stubs of the missing ones) |
-| `bodies` | `Body_...` except the shrouded one. Sculpted, with fingers, toes and nails added after the smoothing so they stay sharp, then a sheet is dropped on with Blender's cloth simulation, so it takes a minute or two. `face=True` lays a small cloth over the face; that one is shaped by formula |
+| `bodies` | `Body_...` except the shrouded one. Sculpted, with fingers, toes and nails added after the smoothing so they stay sharp, then a sheet is dropped on with Blender's cloth simulation, so it takes a minute or two. The nails are a mesh of their own until the sheet has fallen, or it catches on them. They lie on the side that `up` points to in `digits`: the back of the hand, the top of the foot. `face=True` lays a small cloth over the face; that one is shaped by formula |
 | `rat` | `Rat`: two halves of a back, head, four legs and ten tail pieces, each a separate object that pivots where it joins. `Rat_Hole`: a gnawed hole to lay on a board |
 | `cot_hand` | `Grab_Hand`: the arm under the cot, pivot in the middle of the ankle it holds, with blend shapes `Open_0` to `Open_4` that open one finger each. `Player_Legs`: two legs that pivot at the hips, and the bottom of the jacket |
 | `lenora` | `Lenora_Necklace`, laid on the gravel of a `Grave_Plot` and sharing its pivot, so it only fits there. Its links are oversized and its `Gold` material glows very faintly: a thin or grey chain can't be made out on gravel by torchlight. `Grave_Name_Lenora`, for the block under a cross. Needs `yard` first |
@@ -114,6 +119,12 @@ What builds what:
 | `ruins` | `Wall_Ruined_A`, `_B` (4 m, for lanes), `_C` (4 m) and `_Short` (2 m, both stand alone), and `Mausoleum` |
 | `basement` | `Cult_Basement`, `Grave_Open` and the ground tile with the hole, `Ground_OpenGrave` |
 | `burial_room` | `BurialRoom`, from the supplied `Source/BurialRoom.glb`: merges its 1,800 pieces and gives them this project's textures. Replace that file and run again to update it |
+| `getaway_car` | `Car_Getaway`: the car of the ending, hollow, with a full interior, right-hand drive. Real metres, pivot on the ground in the middle. Everything that moves or lights up is an object of its own. `EYE`, `HUB` and `MIRROR` at the top of its part of the file are where the driver's eyes, the steering wheel and the mirror are; the mirror is turned so that `EYE` sees `SEAT_BACK` in the middle of it |
+| `getaway_wreck` | `Car_Getaway_Wreck`: the same car wrapped round a trunk. `TREE` and `TREE_R` say where the trunk stands and how thick it is, `crush` bends the nose round it and `buckle` folds the bonnet. The game's wreck also uses doors, tyres and small parts from `Car_Getaway` |
+| `stranger` | `Stranger`: sitting, pivot on the seat under him. `Stranger_Glint`, the two red points in his eyes, is separate so that it can be lit by itself. `Stranger_Standing`: body, `Arm_R` (pivots at the shoulder) and `Hat`, for putting on his hat. It has no eyes, so it must never turn round. Also paints `StrangerFace` from the same formulas as the head, so every fold sits on the shape |
+| `road` | `Road_Straight`, `Road_Left` and `Road_Right`: 20 m each, the bends turn 4 degrees, and any piece fits any other. `Road_Post`, and `Tree_Struck` with its fresh wound as a separate object |
+| `ending_props` | `Newspaper`, `Toe_Tag` |
+| `driver`, `new_grave` | `Getaway_Driver`: the player over the wheel, in the car's own space. `Grave_New`: a plain new stone and fresh earth |
 | `names` | `Grave_Names`: one mesh per name, each sharing its headstone's pivot. Must be built at the headstones' scale, as at the bottom of the file |
 
 ## Object names Unity depends on
@@ -126,6 +137,8 @@ Scene links and code rely on these, so keep them the same:
 - `Padlock_Shackle`, `Padlock_Wheel_1` to `_4`
 - `Reach_Key`, `Reach_Palm`, `Reach_Grip`, `Reach_Sleeve`
 - `Church_Door`, `Gate_Leaf_L`, `Gate_Leaf_R`
+- names starting with `Stranger`, and `Tree_Struck_Wound`
+- names starting with `Getaway_` and `Wreck_`: the prefabs in `Assets/Prefabs/Ending` hold these pieces one by one, so a renamed one goes missing from them
 - `Player_Leg_L`, `Player_Leg_R`, and the order of the hand's blend shapes
 - `Rat_Rump`, `Rat_Chest`, `Rat_Head`, `Rat_Front_` and `Rat_Back_` + side, `Rat_Tail_` + number from 0
 - `Spider_Leg_` + side and number, `Spider_Fang_` + side

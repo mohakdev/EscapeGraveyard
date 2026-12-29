@@ -4,8 +4,8 @@ The story as told by Mohak, scene by scene. This is the working document: change
 many times. What has to be built, and in what order, is in [game-plan.md](game-plan.md).
 
 **A scene here is a part of the story, not a Unity scene.** A new one starts whenever the player's goal changes. Scenes 1 to 8 all happen
-in `Graveyard.unity`, so there is no loading and the player can always walk back. Only the drive gets a Unity scene of its own, because it
-needs a road and the inside of a car. In code they are the `Chapter` list in `Story.cs`, with the same numbers.
+in `Graveyard.unity`, so there is no loading and the player can always walk back. The drive and the credits have a Unity scene of their own, `Ending.unity`.
+In code they are the `Chapter` list in `Story.cs`, with the same numbers. The game stays in chapter 8 through scene 9: nothing starts chapter 9.
 
 **How to read it:** under each scene, **Story** is what Mohak has decided. **Suggested** is an idea nobody has agreed to yet:
 move it into Story to keep it, or delete it.
@@ -20,7 +20,9 @@ move it into Story to keep it, or delete it.
 | [6. The offering](#scene-6-the-offering) | Church | Planned |
 | [7. The devil's grave](#scene-7-the-devils-grave) | Open grave and cult basement | Planned |
 | [8. The release](#scene-8-the-release) | Church, then the run to the gate | Planned |
-| [9. The drive](#scene-9-the-drive) | Parking lot, road, credits | Planned |
+| [9. The escape and the drive](#scene-9-the-escape-and-the-drive) | Main gate, parking lot, road, credits | Built |
+
+Scenes 6 to 8 and most of 5 aren't there yet, so the ending can't be reached by playing. For now it starts from the editor's [Unholy Grave menu](scripts.md#the-unholy-grave-menu).
 
 Also here: [the short version](#the-short-version), [open questions](#open-questions), [what is really going
 on](#what-is-really-going-on), [characters](#characters-suggested), [cutscenes](#cutscenes), [jumpscares](#jumpscares).
@@ -39,21 +41,23 @@ from. They survive the church and make the offering anyway. Nothing happens. A n
 asks for one more: the devil's skull, from the devil's grave. They dig it up in the cult basement and set it in the middle of the church.
 Pentagrams appear everywhere. They haven't freed themselves, they have freed the devil.
 
-They run. The gate is open. They reach a car and drive away, safe, until they look in the rear-view mirror. He is on the back seat. Credits.
+They run. The gate breaks open by itself. They hotwire a car and drive away, safe, until they look in the rear-view mirror. He is on the back seat. The car hits a tree,
+and the credits begin on the wreck.
 
 ## Open questions
 
 **Decided on 2026-12-28:** the five items are found one at a time, in order, each leading to the next; the player has no torch until the guard room; the devil writes the Handbook; the player was already listed
 among the dead, and isn't the first to wake up here.
 
+**Decided on 2026-12-29:** the devil is the stranger from 1874, and his face is first seen in the car's mirror, never before.
+
 Still open. The answers change what gets built, most important first.
 
 | # | Question | Suggested answer |
 |---|---|---|
-| 1 | **If the devil is alive behind the bars, whose skull is in his grave?** | His own. The skeleton is his body, the thing behind the bars is what was bound to it. Bringing the skull to the church breaks the binding |
+| 1 | **If the devil is alive behind the bars, whose skull is in his grave?** | His own. The skeleton is his body, the thing behind the bars is what was bound to it. Bringing the skull to the church breaks the binding. It has to fit [the ending](#scene-9-the-escape-and-the-drive), where he has a body and a face |
 | 2 | **Is 4 AM a real countdown?** The Handbook threatens it, then the story drops it | Not a timer: the hour moves on with the story, and church bells mark it. 4 AM strikes as the devil walks free |
 | 3 | **Can the player die?** Nothing in the story kills them | No. Scares only, up to the last shot. It keeps the pace |
-| 4 | **When do we first see the devil's face?** | In the mirror and never before. The release shows only his hand and an empty cell |
 
 ## What is really going on
 
@@ -66,8 +70,9 @@ built from notes that are already in the game.
 - **The player was already listed among the dead, and isn't the first to wake up here.** The Mortuary Register has Drawer 4 found open on three
   mornings, and one more body than it has entries. Subject 11 in the Post-Mortem Notes had been digging *up*. They all followed the
   Handbook, and all ran out of night.
+- **He needs a driver.** The Handbook says "we" because it means it: he can only leave if somebody takes him out of the gate.
 - **The player is the next to go missing.** Five [missing posters](scene.md#the-missing-posters) hang in the mortuary's reception. Four have
-  a face, a name and an old date. The fifth has a question mark, no name, and today's date.
+  a face, a name and an old date. The fifth has a question mark, no name, and today's date. The credits stamp it FOUND.
 
 **The five** (written on 2026-12-28 at Mohak's request; change anything)
 
@@ -98,12 +103,12 @@ themselves. The clues are fair, too: every other note in the graveyard argues wi
 
 | Who | What they are like | How the player meets them |
 |---|---|---|
-| **The player** | Practical and a bit sarcastic; talks to themselves to stay calm. The jokes get shorter and stop after the church. Remembers nothing before the slab | Short lines on screen, later voiced |
+| **The player** | A man; nobody ever learns his name. Practical and a bit sarcastic; talks to themselves to stay calm. The jokes get shorter and stop after the church. Remembers nothing before the slab | Short lines on screen, later voiced |
 | **The Handbook** | Friendly, dry, always one step ahead. Says "we". Grows impatient as 4 AM gets close | Its pages. It seems to know what the player just did |
 | **The guard** | Careful, writes everything down, frightened by the end. The only one who tried to help | Guard's Log, then in person |
 | **The night attendant** | Tired, twice refused the day shift | Unsent Letter, Mortuary Register |
 | **The prisoner** | Kept in the cell under the grave by the cult, fed by something that listens | Diary Under the Grave, "HE HEARS YOU" on the wall |
-| **The devil** | Patient. Never runs, never speaks. A tall hooded shape, always further off than it should be, always still | Far-off glimpses, the hollow behind the bars, the mirror |
+| **The devil** | The stranger from 1874. Patient. Never runs, never speaks, has lovely manners and casts no shadow. Until the ending only a tall hooded shape, always further off than it should be, always still (suggested). Then as he was buried: black frock coat brown with earth, skin dried onto the bone, a mouth that was sewn shut and has torn into a smile too wide | Far-off glimpses, the hollow behind the bars, the mirror |
 
 **What the player says**, for example. Scene 1, after page 1: "Haunted. Right." Scene 2, at the gate: "Oh, come on." Scene 5, first
 item: "Necklace. This is insane." Scene 6, after the offering: "That's it? That was everything." Scene 8: "What did I do?"
@@ -335,32 +340,92 @@ The places are suggestions, one for each part of the map. The letters are first 
 - The player places the skull in the middle of the church.
 - Pentagrams start appearing everywhere. They realise they have freed the devil instead of themselves.
 - A cutscene shows the devil, locked behind the bars of the cult basement, being released (cutscene 4).
-- They rush to the graveyard's outside gate and find it unlocked.
+- They rush to the main gate. It opens by itself in front of them, which starts [scene 9](#scene-9-the-escape-and-the-drive).
 
 **Suggested**
 
 - The bell strikes four as the skull goes down.
-- One last torn page is stuck beside the gate: "Thank you."
 - **The run:** lamps go out one after another behind the player, pentagrams glow on the graves they pass, all the crows fly the other way.
   He is seen twice, standing still, each time nearer the gate. Nothing can catch the player; it only has to feel as if it can.
 
-## Scene 9: The drive
+## Scene 9: The escape and the drive
+
+From the main gate to the credits it is one cutscene. The only thing the player does is press E to hotwire the car.
 
 **Story**
 
-- The player gets out, opens a car, and a cutscene shows them getting away safely.
-- They check the rear-view mirror. The devil is sitting on the back seat.
-- Roll the credits.
+- The last objective is to escape the graveyard. The main gate opens, and the player runs out to a car nearby, hotwires it and drives away.
+- Just when it feels safe, his eyes go to the mirror: the devil is on the back seat. He loses control at once, and the car crashes.
+- Straight from the crash the camera pulls back to a cinematic view of the car, and the credits begin on it. Short scenes between the names go on telling the story.
+- The devil is **the stranger from 1874**: a rotted burial suit, and a smile that is too wide.
+- The player stays unknown, in the paper and on the headstone.
+- The music is "Abide with Me", first on the car radio, then over the credits.
 
-**Suggested**
+**What it says underneath.** The player wanted to get out. So did he. The Handbook has said "we" since the first page, and the back seat is what it meant: he needed
+somebody to drive him out of the gate.
 
-- The car is the hearse. It is already parked near the gate, and the player arrived at the graveyard in the back of one.
-- See cutscene 5 for the shots.
+**How it plays**
+
+1. The objective is "Escape the graveyard". From chapter 8 on, a car stands right outside the main gate, facing it. Its dying headlights are the light to run towards.
+2. Just inside the gate the player loses control: [cutscene 5](#cutscenes), the escape. It stops for the hotwiring and waits for each press of E, however long that takes. Nothing can go wrong.
+3. The cut in the middle of the turn leads to [cutscene 7](#cutscenes), the drive, in a Unity scene of its own, and the crash to [cutscene 8](#cutscenes), the credits.
+4. After the credits the game goes back to the main menu. Nothing is saved from the gate on, so Continue puts the player back where they last saved and the ending can be seen again.
+
+It can't be skipped (decided on 2026-12-29). The pause menu works throughout.
+
+**He is in the car before we know it.** On the second try the lights stay out longer, the car sinks a little on its springs, and a seat creaks. Everybody is watching the gate.
+
+### The words
+
+| Where | Words |
+|---|---|
+| Hotwiring, first try | Press E to hotwire the car |
+| Hotwiring, after a failure | Press E to try again |
+| Main menu in the pause menu, during the drive or the credits | Leave before the end? |
+| Toe tag | Name left blank. Drawer 4. Today's date |
+| Headstone | Today's date, nothing else |
+| On the last [missing poster](scene.md#the-missing-posters) | FOUND |
+
+**Nothing from him.** He leaves no word on the grave and no thanks. The player got him out, and he has already forgotten them (decided on 2026-12-29).
+
+**The paper:** *The Parish Evening News*, late edition, with the player's real date.
+
+> **DEAD MAN FOUND AT THE WHEEL**
+>
+> *Mortuary had already entered him as dead*
+>
+> An unidentified man was found dead early this morning in a car that had left the cemetery road and struck a tree. The car had been started without a
+> key. Police say he was alone, although one of the back doors was open.
+>
+> Staff at the mortuary say a man answering his description was brought in more than a week ago, without papers, and entered in the register. They could
+> not say how he came to be driving.
+>
+> "We counted them twice," said the night attendant.
+
+Smaller, beside it: "Cemetery gates found open. Lock broken from the inside." It all follows the Mortuary Register: "One man, no papers. Drawer 4" and "I counted
+them twice tonight."
+
+The paper, the tag and the stamp are printed in their pictures by [`make_prints.py`](asset-pipeline.md). The dates are written by [TodaysDate](scripts.md#todaysdate).
+
+**The names,** in this order: A Radiant Games Production; Creative Director Prasiddhi Raj; Game Designer Ashutosh Kumar; Lead Programmer Mohak Jain. Then the roll of
+everything borrowed, from `Assets/Text/Credits.txt`, which the main menu's credits page shows too.
+
+**Changing it**
+
+| To change | Do this |
+|---|---|
+| Try it without playing the whole game | The [Unholy Grave menu](scripts.md#the-unholy-grave-menu) in the editor |
+| Look at one moment | Drag Show Moment on `Drive` or `Credits` in `Ending.unity`; see [TimedScene](scripts.md#timedscene) |
+| The way the eyes go, at the gate and in the run | Move the objects in `Scene 9 - The Escape/Eyes`. Their times are on [Escape](scripts.md#escape) |
+| The hints and the starter | Tries on [Hotwire](scripts.md#hotwire) |
+| When things happen in the drive | The times at the top of [Drive](scripts.md#drive) |
+| A picture in the credits | The numbered objects under `Credits`; see [CreditShot](scripts.md#creditshot) |
+| Names in the credits | The objects in `Screen/Titles`, **and** `Assets/Text/Credits.txt` |
 
 ## Cutscenes
 
-Everything stays in first person, through the player's eyes, except one shot in cutscene 4. All can be skipped by holding E, like the first.
-Seconds are starting points.
+Everything stays in first person, through the player's eyes, except one shot in cutscene 4, and the credits. Those before the ending can be skipped by holding E, like the first.
+Seconds of the ones that aren't built are starting points.
 
 | # | Cutscene | Scene | Length | Status |
 |---|---|---|---|---|
@@ -368,8 +433,10 @@ Seconds are starting points.
 | 2 | The offering | 6 | 20 s | Suggested |
 | 3 | Digging | 7 | 12 s | Suggested |
 | 4 | The release | 8 | 25 s | Decided, shots suggested |
-| 5 | The drive | 9 | 45 s | Decided, shots suggested |
+| 5 | The escape | 9 | 32 s, and as long as the player waits to press E | Built, see [Escape](scripts.md#escape) |
 | 6 | The door opens | 3 | 7 s | Built, see [OpensByItself](scripts.md#opensbyitself) |
+| 7 | The drive | 9 | 26 s | Built, see [Drive](scripts.md#drive) |
+| 8 | The credits | 9 | 2 minutes | Built, see [Ending](scripts.md#ending) |
 
 **2. The offering.** Starts when the fifth item is laid down.
 
@@ -396,22 +463,59 @@ Seconds are starting points.
 | 10-12 | The player's eyes snap shut, using scene 1's eyelids | Ears ringing, as on waking |
 | 12-20 | The eyes open somewhere else: looking *out* through the cell bars, **from his side**. A grey hand comes up. The bars swing open | Iron, slow |
 | 20-22 | Black | One step |
-| 22-25 | The church again. All the candles lit. The front doors stand open | The gate, far away, unlocking |
+| 22-25 | The church again. All the candles lit. The front doors stand open | Nothing. The gate opens only as they reach it |
 
-**5. The drive.** Starts when the car door is used.
+**5. The escape.** `Graveyard.unity`. Starts when the player is just inside the main gate in chapter 8.
 
 | Seconds | See | Hear |
 |---|---|---|
-| 0-8 | In the driving seat. The engine fails twice, then catches | Engine, panting |
-| 8-18 | Headlights on, the graveyard sliding away. **First look in the mirror:** gates, fog, empty back seat | Gravel, then road |
-| 18-30 | Open road. The hands loosen on the wheel. **Second look:** empty | Breathing slows, the radio finds a quiet hymn |
-| 30-38 | The sky begins to lighten. The radio goes to static, then off | Engine only |
-| 38-42 | **Third look.** He is there, sitting upright, close | Total silence. No sting for a full second |
-| 42-45 | He leans forward. Cut to black | The sting, cut off dead. Credits in silence, then the hymn |
+| 0-3.7 | The main gate. Its lock breaks by itself, bolt and screws fly, and both leaves swing open | A snap, long iron creak. Then no wind and no crickets |
+| 3.7-8 | He runs for the car. One look back: the lamps in the graveyard are going out one by one, coming this way | Feet, panting, a gust that comes with the dark |
+| 8-11.5 | He pulls the door open, drops into the seat and shuts it | The door, and everything outside goes dull |
+| 11.5-15 | His hands tear the cover from under the wheel and pull out two wires. Through the windscreen: the open gate in the headlights | Plastic tearing |
+| Waits for E | First try: a spark. The headlights die for a second. They come back, and the gateway is empty | The starter groans and gives up |
+| Waits for E | Second try: longer, and dark for longer. The car sinks a little. The gateway is still empty | The starter, then a seat creaking behind him |
+| Waits for E | Third try: headlights full on | It catches |
+| 6 more | Backwards, fast, over the kerb between the parked cars. He spins the wheel. Cut in the middle of the turn | Engine, the jolt, tyres |
+
+**7. The drive.** `Ending.unity`. He drives on the left, from the right-hand seat.
+
+| Seconds | See | Hear |
+|---|---|---|
+| 0-2.3 | A road through the wood, fog flying through the headlights, both hands tight on the wheel | Engine flat out, panting |
+| 2.3-4.8 | **First look in the mirror.** A street lamp goes by, and its light crosses an empty back seat | |
+| 4.8-20.5 | The fog thins and the first grey light comes. His hands loosen, he slows down and turns on the radio | Breath settling. Hiss, then the hymn on a thin organ |
+| 20.5-21.9 | He looks at the radio. The wood closes in again | The hymn sinks into static |
+| 21.9-22.7 | **Second look.** The view narrows on the mirror. A dark seat, and two points of red | Nothing at all, for one full second |
+| 22.7-23.9 | The next lamp goes by, its light crosses the seat, and he is sitting there, upright, smiling, his hat on his knees | At 23 a gasp, then the tyres |
+| 23.9-25.2 | The wheel has gone. The headlights swing across the trees and stop on a dead one | Tyres |
+| 25.2-26 | Black | The crash, cut off dead |
+
+- He is seen for about a second and never moves. Any longer, and he can be studied.
+- The first look teaches the player what an empty back seat looks like when a lamp goes by. Without it the second can't frighten.
+- No screaming face: that is kept for the church. The fright here is that he is calm.
+- A small wooden cross hangs from the mirror and swings with the car. While he is there it hangs dead still.
+
+**8. The credits.** `Ending.unity`. Seen from outside, with black bars above and below. Cuts land on the bars of the hymn: 69 beats a minute, so a bar lasts 3.5 seconds.
+
+| Shot | Bars | See | On screen |
+|---|---|---|---|
+| 10 | 4 | Half a second of black. Then one move back: from the empty seats, past the man at the wheel, out through the broken windscreen to the whole wreck. The car round the tree, steam, one headlight failing, the indicator still blinking, his arm hanging out, the back door wide open. First light | **A Radiant Games Production** |
+| 11 | 3 | Low, behind the open back door. Wet boot prints lead away from it into the fog | Creative Director **Prasiddhi Raj** |
+| 12 | 4 | The evening paper lands on the mortuary's reception desk. The camera moves in on the front page, then rises to the last missing poster. FOUND is stamped on it, under the question mark | |
+| 13 | 3 | Cold storage: the slab he woke on, a sheet, and a toe tag with a drawer and a date but no name | Game Designer **Ashutosh Kumar** |
+| 14 | 4 | A grey, wet morning. Fresh earth, a plain new headstone with a date and no name, a crow on it. The camera draws slowly back until it is one grave among many, and the crow flies off | |
+| 15 | 3 | The main gate from the road, wide open. The stranger stands inside with his back to us and puts on his hat. He never looks at us. The gate swings shut by itself, with him behind it | Lead Programmer **Mohak Jain** |
+| 16 | 11 | Black | The roll |
+| 17 | 7.5 s | Black | **Unholy Grave** |
+
+The indicator starts first, alone, and the hymn comes in on its beat: organ for the first verse, piano and strings for the second. The indicator stops on the last chord,
+as the name of the game appears. Two things in the pictures land on
+its beats as well: the crow leaves on bar 17, and the gate clangs shut at 71.3 seconds. The name of the game comes at 111.3 seconds, the main menu at 118.8.
 
 ## Spoken lines
 
-The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. How they work, and how to add one: [Dialogue](scripts.md#dialogue).
+The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. The ending has none. How they work, and how to add one: [Dialogue](scripts.md#dialogue).
 
 | Clip | When | What waits for it |
 |---|---|---|
@@ -436,7 +540,7 @@ The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. How they
 | 6 | Hatch 5-3 | 5 | Medium | Suggested |
 | 7 | The congregation | 6 | **Biggest** | Decided, details suggested |
 | 8 | The hand | 7 | Big | Decided, details suggested. Must now differ from the hand under the cot |
-| 9 | The back seat | 9 | Last | Decided, see cutscene 5 |
+| 9 | The back seat | 9 | Last | Built, see cutscene 7 |
 
 **Rules, so they keep working**
 

@@ -351,3 +351,42 @@ for row in range(4):
         for k in range(n_): a = np.maximum(a, brush(seg([(x+k*.06+r.normal(0, .006), y), (x+k*.06+r.normal(0, .01), y+.24+r.normal(0, .02))]), .009, .006))
         if n_ == 4: a = np.maximum(a, brush(seg([(x-.04, y+.03), (x+.23, y+.2)]), .009, .006))
 mark('Tally', a*dry, (.05,.04,.036), (.02,.018,.018))
+
+# ---- the ending: inside the car, and what the stranger is made of
+res(1024)
+# SeatVinyl: oxblood vinyl, grained, cracked by the sun until the foam shows, 0.6 m
+f = paint(fbm(5, 5, 2001)); _, b, _ = voronoi(46, 2003, .4); gr = ss(.02, .16, b); cr = np.maximum(cracks(7, 2005, .030, .50), cracks(13, 2007, .022, .60)); wear = ss(.52, .76, fbm(4, 4, 2009, 6))
+c = mix((.105,.040,.034), (.225,.090,.072), f)*(.80+.20*gr)[..., None]; c = mix(c, (.300,.165,.125), wear*.45); c = mix(c, (.46,.385,.245), ss(.35, .9, cr)*.75); c = mix(c, (.050,.030,.026), ss(.55, .8, fbm(3, 3, 2011, 6))*.6)
+save('SeatVinyl', c, gr*.16-cr*.55+f*.15, 3)
+# DashPlastic: black-brown moulded plastic, dusty, split by the heat, 0.5 m
+_, b, _ = voronoi(70, 2021, .3); gr = ss(.02, .20, b); f = paint(fbm(5, 5, 2023)); dust = ss(.45, .80, fbm(6, 6, 2025, 6)); cr = cracks(4, 2027, .020, .58)
+c = mix((.040,.036,.034), (.098,.088,.080), f)*(.86+.14*gr)[..., None]; c = mix(c, (.215,.195,.165), dust*.30); save('DashPlastic', c*(1-.85*cr)[..., None], gr*.14-cr*.7, 3)
+# Headliner: perforated roof lining, brown from smoke and damp, 0.5 m
+n = 40; x, y = U*n % 1-.5, V*n % 1-.5; hole = 1-ss(.10, .17, np.hypot(x, y)); f = fbm(6, 6, 2031, 6); ring = 1-ss(0, .030, np.abs(fbm(3, 3, 2033, 6)-.56))
+c = mix((.215,.195,.155), (.360,.325,.255), f); c = mix(c, (.155,.115,.070), ss(.50, .74, fbm(3, 3, 2035, 6))*.7); c = mix(c, (.120,.085,.050), ring*.55); save('Headliner', c*(1-.62*hole)[..., None], -hole*.7+f*.15, 4)
+# Carpet: matted, full of grit, 0.4 m
+s = np.maximum(fbm(120, 60, 2041, 2), fbm(60, 120, 2043, 2)); f = fbm(5, 5, 2045, 6); c = mix((.045,.038,.034), (.150,.125,.105), np.clip(.55*s+.35*f, 0, 1)); c = mix(c, (.255,.215,.165), ss(.70, .80, fbm(60, 60, 2047, 2))*.5); save('Carpet', c, s, 6)
+# BurialSuit: black wool that has lain in the ground for a hundred and fifty years: brown, mouldy, moth-eaten, 0.35 m
+tw = .5+.5*np.sin(2*np.pi*(U*70+V*70)); f = fbm(6, 6, 2051, 6); soil = ss(.34, .84, fbm(4, 4, 2053, 7)); mould = ss(.58, .84, fbm(24, 24, 2055, 4))*ss(.48, .72, fbm(3, 3, 2057, 6)); moth = ss(.945, .965, fbm(60, 60, 2059, 2)); th = noise(200, 200, 2061)
+c = mix((.032,.030,.032), (.088,.081,.075), .25*tw+.6*f+.2*th); c = mix(c, (.128,.098,.068), soil*(.35+.35*f)); c = mix(c, (.150,.150,.125), mould*.38); save('BurialSuit', c*(1-.7*moth)[..., None], tw*.30+th*.30+f*.25+soil*fbm(50, 50, 2063, 2)*.35-moth*.9, 3)
+# SkinDried: skin gone to leather, drawn tight and folded, 0.5 m
+f = fbm(5, 5, 2071, 6); fold = 1-ss(0, .060, np.abs(fbm(7, 16, 2073, 5)-.5)); fine = 1-ss(0, .050, np.abs(fbm(30, 60, 2075, 3)-.5)); spot = ss(.66, .80, fbm(12, 12, 2077, 4)); _, b, _ = voronoi(60, 2079, .4)
+c = mix((.215,.150,.098), (.430,.325,.225), paint(f)); c = mix(c, (.095,.058,.038), fold*.60); c = mix(c, (.120,.078,.050), fine*.35); c = mix(c, (.115,.072,.050), spot*.55); save('SkinDried', c, f*.25-fold*.55-fine*.25+ss(.02, .2, b)*.12, 3)
+# CarWindow: glass seen through, with grime and old wiper arcs. Colour + alpha, and its normal map is flat
+if not ONLY or 'CarWindow' in ONLY:
+    f = fbm(5, 5, 2081, 6); sm_ = ss(.40, .85, fbm(3, 8, 2083, 5)); sp = ss(.80, .86, fbm(70, 70, 2085, 2)); r = np.hypot(U-.3, V+.35); arc = ss(.35, .65, fbm(3, 90, 2087, 3, (r*3) % 1, r % 1))*.35
+    png('CarWindow_BaseColor', np.dstack([mix((.115,.115,.105), (.300,.290,.255), f), np.clip(.035+.10*sm_+.16*sp+.05*arc, 0, 1)])); png('CarWindow_Normal', np.dstack([U*0+.5, U*0+.5, U*0+1])); print('tex CarWindow')
+# GlassBroken: the windscreen after the crash, over the whole pane: cracks running out from where he hit it. Colour + alpha
+if not ONLY or 'GlassBroken' in ONLY:
+    x, y = (U-.27)*1.59, (V-.52)*.78; r = np.hypot(x, y); a = np.arctan2(y, x)/(2*np.pi) % 1; R_ = np.random.default_rng(2101); al = np.zeros((N, N))
+    for k in range(30):                          # long cracks: straight runs that change direction a little at a few points, thin and fading outwards
+        at = (k+R_.uniform(-.42, .42))/30; knots = np.sort(R_.uniform(.08, 1.4, 5)); w = at+sum(R_.normal(0, .010)*np.clip(r-q, 0, None)/np.maximum(r, .05) for q in knots); d = np.abs((a-w+.5) % 1-.5)*2*np.pi*np.maximum(r, .01); end = R_.uniform(.30, 1.5); al = np.maximum(al, (1-ss(.0004, .0016, d))*(1-ss(end*.6, end, r))*R_.uniform(.55, 1))
+    sg = a*30; seg_ = np.floor(sg).astype(int) % 30; part = sg % 1
+    for k in range(8):                           # short straight pieces between them, like a spider's web with threads missing
+        j0 = R_.uniform(-.016, .016, 31); j0[30] = j0[0]; ring_ = .17+.050*k+.007*k*k+(j0[seg_]*(1-part)+j0[seg_+1]*part)*(1+k*.5); al = np.maximum(al, (1-ss(.0004, .0015, np.abs(r-ring_)))*(R_.random(30)[seg_] > .35+.07*k)*.8)
+    _, b, _ = voronoi(60, 2103, .35); craze = (1-ss(.02, .10, b))*(1-ss(.22, .42, r+.10*(fbm(6, 6, 2105)-.5))); fog_ = (1-ss(.20, .60, r))*.16
+    png('GlassBroken', np.dstack([mix((.40,.44,.44), (.74,.78,.77), fbm(20, 20, 2107)), np.clip(np.maximum(np.maximum(al*.85, craze*.75), fog_+.05+.10*ss(.4, .85, fbm(4, 6, 2109, 5))), 0, 1)])); print('tex GlassBroken')
+# StoneNew: a headstone cut last week: plain and pale, a faint fine grain, a few streaks where the rain runs down, 0.8 m
+if not ONLY or 'StoneNew' in ONLY:
+    f = fbm(4, 4, 2121, 4); grain = fbm(150, 150, 2127, 2)-.5; run = ss(.60, .80, fbm(30, 2, 2125, 3))*ss(.40, .70, fbm(5, 3, 2129, 3))
+    c = mix((.53,.535,.515), (.65,.645,.61), f)*(1+.10*grain)[..., None]; save('StoneNew', mix(c, (.33,.345,.335), run*.38), f*.10+grain*.10, 1)

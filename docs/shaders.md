@@ -53,6 +53,21 @@ buildings, and looks the same outdoors.
 - Its pass has its own name, `GroundMist`, so only the renderer feature **Ground Mist** draws it, after the fog. Without that feature
   there is no mist.
 
+## Graveyard/Ink
+
+`Ink.shader`, for the lettering in the credits. Used by `Assets/UI/Ink.mat` (the names) and `InkRoll.mat` (the roll), on UI texts and images.
+
+| Property | Meaning |
+|---|---|
+| Tint | Multiplied by the text's own colour |
+| Soaked In (`_Soak`) | 0 nothing yet, 1 all there. The heart of each stroke comes first, in uneven patches |
+| Dried Out (`_Dry`) | 0 all there, 1 gone, in the same patches |
+| Patch Size | Size of the patches, in units of the canvas. 34 |
+| Uneven Ink | How much thinner the ink is in places. 0.3 |
+| Fade At Top And Bottom | For the roll: how much of the screen's height the lines fade over. 0 is off |
+
+[CreditTitle](scripts.md#credittitle-and-creditroll) drives Soaked In and Dried Out on copies of the material.
+
 ## Eyelids
 
 `Assets/Shaders/Eyelids.shader`, used by `Assets/UI/Eyelids.mat` on a full-screen UI image. Black except for an eye-shaped gap.

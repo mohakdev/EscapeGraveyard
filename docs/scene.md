@@ -1,6 +1,8 @@
 # The Graveyard scene
 
-`Assets/Scenes/Graveyard.unity`. One unit is one metre. The yard spans -58 to 26 on X and -78 to 26 on Z,
+`Assets/Scenes/Graveyard.unity`. The game's other two scenes are at the end: [the ending](#the-ending-scene) and [the main menu](#the-main-menu-scene).
+
+One unit is one metre. The yard spans -58 to 26 on X and -78 to 26 on Z,
 with the main gate at +Z and the parking lot beyond it. The original yard is X above -26 and Z above -46; the
 rest is the [lost part of the map](#the-lost-part-of-the-map) to the west and back. The church and burial store stand at the
 back, and a sealed tomb among graves marks where the church used to be (0, -15).
@@ -17,14 +19,14 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 | Cult Basement | The open grave and everything under it |
 | Ruined Walls | Broken walls and pillars that block the view |
 | Mortuary, Guardroom | Buildings with their props and lights |
-| Parking Lot | Lot, cars, street lamps and failing headlights |
+| Parking Lot | [Lot](#the-parking-lot), cars, street lamps and failing headlights |
 | Keepsakes | Small objects left on graves |
 | Crows | 14 crows, and `Perches` with their landing spots |
 | Lighting | Moon, main church lights, post-processing |
 | Atmosphere | Wind, grass, [fog](#fog), ground mist, crickets |
 | Interaction UI | Hint, message line, [objective](scripts.md#objectiveline), aiming dot and the reading screen |
 | Story | [Story progress](scripts.md#storykeeper) and the [spoken lines](scripts.md#dialogue) |
-| Pause Menu, EventSystem | The [pause menu](scripts.md#menu-scripts), and what lets it take clicks and keys |
+| Pause Menu | The [pause menu](scripts.md#menu-scripts), a prefab, with the `EventSystem` that lets it take clicks and keys |
 | Scene 1 - Waking Up | The opening cutscene, its camera poses and the eyelids |
 | Scene 1 - The Rat | The [rat in the chapel](interaction.md#ratscare), its hole, and where the scratching comes from |
 | Scene 2 - Something Moving | The [ghost outside the mortuary](scripts.md#apparition) |
@@ -32,6 +34,7 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 | Scene 3 - The Page By The Gate | The torn page on the pillar beside the main gate, there from chapter 3 on |
 | Scene 4 - The Door Opens | The [cutscene](scripts.md#opensbyitself) at the guard room's door |
 | Scene 5 - Lenora Vane | The necklace and the letter on her grave, there from chapter 5 on |
+| Scene 9 - The Escape | The [way out](scripts.md#escape), and everything that is only there from chapter 8 on; see [the parking lot](#the-parking-lot) |
 | Boundary | Six invisible walls round the play area |
 
 The sky is the `HorrorSky` skybox.
@@ -218,6 +221,29 @@ and key board, plus three sculpted parts of its own: `Guardroom_Coat_1` on the h
 
 It fits tightly between the gate path, the cross path and the fence, so check those before making it any bigger.
 
+## The parking lot
+
+Outside the main gate, at Z above 26. The player only gets there in the ending, and until chapter 8 it looks as it always has. Then `Scene 9 - The Escape` changes it, with
+[AppearsInStory](scripts.md#appearsinstory):
+
+| From chapter 8 | What |
+|---|---|
+| There, under `From Chapter 8` | The [getaway car](scripts.md#getawaycar) at (1.4, 39.5), facing the gate. The two wrecks from the way out, now on the verge. Nine lanterns: eight along the path inside the gate, and a `Door Lantern` that can go out. `Night On The Gate`, a light that keeps the gateway readable |
+| Gone | The old sedan with the failing headlights at (6.5, 39.6), the one parked where the car has to reverse, the two wrecks in the way, `Crow_10`, `Perch_35`, `Perch_40`, and the guard room's old `Door Lantern` with its light |
+
+The rest of `Scene 9 - The Escape`:
+
+| Object | What it is |
+|---|---|
+| `Starts Here` | The box just inside the gate that sets it off |
+| `Eyes` | Where the player looks: the gate, the run with its look back, getting in |
+| `Broken Lock` | What flies out of the lock. Off until then |
+| `Sounds`, `Hotwiring` | |
+
+The car in this scene has things of its own inside the prefab: spots for the hands, the spark, the roof lamp, `Beams On The Road`. Don't replace the instance.
+
+The car's headlights cast no shadows; see [GetawayCar](scripts.md#getawaycar). On High, in the editor, 95% of the escape's frames take less than 17.1 ms.
+
 ## Walls and floors
 
 | Building | Outside | Inside walls | Floor |
@@ -292,16 +318,49 @@ flat, facing up):
   mortuary's front doors need [a key](interaction.md#keyitem-and-keydoor) first. Keep their swing clear when placing things.
 - **Doorways:** the player is 1.8 m tall and 0.7 m wide, and can step up 0.35 m.
 
+## The ending scene
+
+`Assets/Scenes/Ending.unity`, the third in the build. The drive and the credits; what happens is in [story.md](story.md#scene-9-the-escape-and-the-drive).
+
+| Object | Contents |
+|---|---|
+| Road | 34 pieces of 20 m, starting at (0, 0, 0) and running roughly along +Z, with trees, posts, two street lamps without shadows, the wood's floor and flying mist. [WoodRoad](scripts.md#woodroad-and-crashsite) knows its line |
+| Crash Site | The split tree, and `Wreck`: the wrecked car, the man at the wheel, steam, footprints. Off until the credits |
+| Drive | [The drive](scripts.md#drive): the car, the stranger, the light on the back seat, sounds. Switched off when the credits begin |
+| Credits | [The credits](scripts.md#ending): six numbered pictures with their camera places, and their sets |
+| Screen | The black bars, the black and the [lettering](scripts.md#credittitle-and-creditroll) in `Titles` |
+| Daylight | Sun or moon, sky and fog; see [Daylight](scripts.md#daylight) |
+| Main Camera, Post Processing | One camera for everything. The mirror has its own |
+| Pause Menu | The same prefab as in the graveyard. It holds the only `EventSystem` |
+
+**The sets** are cut out of the graveyard and saved in `Assets/Prefabs/Ending/Sets`. They don't follow changes to `Graveyard.unity`.
+
+| Pictures | Set | What the camera sees |
+|---|---|---|
+| 10, 11 | `Crash Site/Wreck` | The road itself, where the drive ended |
+| 12 | `Set Mortuary` with `Desk` | Newspaper, lamp, and the last missing poster on the wall behind the desk. In the game it hangs on the notice board; here one camera move has to reach both |
+| 13 | `Set Mortuary` with `Slab` | Sheeted body, toe tag, and a lamp of its own, as the real one hangs 3 m to the side. The body's own blank tag is hidden with the material `Unseen` |
+| 14 | `Set Graves` with `Grave` | The new grave, crow, rain |
+| 15 | `Set Gate` with `Stranger` | The gate, which swings shut by itself, the stranger behind it, and fog |
+
+- The sets for 12 to 15 stand a kilometre from the road, far from each other, and each is on only for its own picture.
+- Nothing here takes the player's controls, because there is no player. Only Esc does something: it pauses.
+- `Graveyard` loads this scene while the player is hotwiring, switched off, and cuts to it. It also runs when opened by itself.
+- **Cost of the drive:** in the editor, on High at 1920 x 1080, the median frame takes 8.1 ms, 95% less than 13.8 and 99% less than 14.7.
+- **Whole ending, tried on 2026-12-29:** from the gate to the main menu on High and on Low, and with six pauses, without errors. Not tried: a build, Medium, and a real chapter 8 save.
+- **The game stands still while Unity is in the background,** because Run In Background is off in the Player settings. That isn't a hang: click the Game view.
+
 ## The main menu scene
 
-`Assets/Scenes/SampleScene.unity` is the first scene in the build, and `Graveyard` the second. Everything is under the
+`Assets/Scenes/SampleScene.unity` is the first scene in the build, `Graveyard` the second and `Ending` the third. Everything is under the
 `Main Menu` canvas: `Main Page`, `Options Page`, `Credits Page`, `New Game Page` (asks before replacing a save) and the `Blackout` used for fades. Scripts are in
 [scripts.md](scripts.md#menu-scripts).
 
 - The camera draws nothing, because the picture covers the screen. The gate, ground tile and light left from the original
   sample scene are still there, unseen.
 - `Options Page` is the prefab `Assets/Prefabs/Menu/Options Page.prefab`, shared with the pause menu. Edit the prefab.
-- The credits are plain text on `Credits Page`. Update them along with `Assets/Audio/CREDITS.txt`.
+- The credits come from `Assets/Text/Credits.txt`, through [CreditsPage](scripts.md#menu-scripts). The ending's roll reads the same file. When a sound is added to
+  `Assets/Audio/CREDITS.txt`, add its author there too.
 - **Background:** `Assets/Menu/MenuBackground.png` is a still of the graveyard, 2560 x 1440, so it does not follow changes to
   the map. It was rendered from (24, 10, -18), aimed 13 degrees left of the church, at a 47 degree field of view, with fog
   density 0.022 (half the game's, or the church would vanish) and brightened 1.8 times. The mortuary, its roof crow, the pines

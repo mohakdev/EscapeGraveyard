@@ -91,7 +91,8 @@ read, and the drawer round it is closed. `Find()` answers "what would a player s
 
 - Place the object in its **closed** position. `Starts Open` opens it when the game starts.
 - `IsOpen` changes as soon as it starts to move; `IsMoving` is true until it stops.
-- `OpenAlong(curve, sound)` opens it by itself along a curve of its own, for cutscenes such as [OpensByItself](scripts.md#opensbyitself).
+- `OpenAlong(curve, sound)` opens it by itself along a curve of its own, for cutscenes such as [OpensByItself](scripts.md#opensbyitself) and
+  [Escape](scripts.md#escape).
 - A tray pushes the player away from itself; a door pushes them straight back from its frame. If there is no room behind them, it
   waits until they step aside.
 

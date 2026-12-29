@@ -40,6 +40,9 @@ public class PauseMenu : MenuScreen
         screen.SetActive(false);
     }
 
+    // A scene without a player, such as the ending, has nobody else to hide it.
+    void Start() => ShowCursor(false);
+
     // These outlast the scene, so never leave them stopped.
     void OnDestroy()
     {

@@ -1,0 +1,85 @@
+# Creative Director
+Prasiddhi Raj
+
+# Game Designer
+Ashutosh Kumar
+
+# Lead Programmer
+Mohak Jain
+
+# Music
+“Abide with Me”
+Words by Henry Francis Lyte
+Tune by William Henry Monk
+Played on VSCO 2 Community Edition, by Versilian Studios
+
+# Sounds
+Joseph Sardin, BigSoundBank.com
+“Corvus cornix”, Wikimedia Commons
+
+# Sounds from the Sonniss GDC Game Audio Bundles
+344 Audio
+Articulated Sounds
+BluezoneCorp
+David Dumais Audio
+Epic Stock Media
+Gamemaster Audio
+Gregor Quendel
+Jake Fielding
+Justsoundeffects
+Marek Klemczak
+Mechanical Wave
+Phil Michalski
+Pole Position
+Rogue Waves
+RZ Post
+Sonic Bat
+SoundMorph
+UberDuo
+
+# Sounds from Freesound.org
+16HPanskaZavadovsky_Igor
+aarom
+Alex_hears_things
+audible-edge
+celadon_noise
+cidchili
+coltures
+cribbler
+danthaiwang
+DaVoiceActor
+dilsun
+Doshke
+dr19
+draftcraft
+exsil
+Ferguido
+izzl
+jedg
+kd_jack
+leonelmail
+lonemonk
+MeanRaccoon
+Mihacappy
+not_yr
+Nox_Sound
+rasfrecci_w_donna
+roisin.gleeson
+rsellick
+Shankfosho
+sittingmonkeyanim
+SundayRecords
+toefur
+
+# Voice
+ElevenLabs
+
+# Sky
+10 Skyboxes Pack: Day - Night, by Wello Soft
+
+# Lettering
+IM Fell English, by Igino Marini
+
+# Made with
+Unity
+Blender

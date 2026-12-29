@@ -1,7 +1,6 @@
 # Scripts
 
-All scripts are in `Assets/Scripts`. "Default" is the value in code; the value saved in `Graveyard.unity` wins, and is
-shown where it differs.
+All scripts are in `Assets/Scripts`. "Default" is the value in code; the value saved in the scene wins, and is shown where it differs.
 
 | Script | Goes on | Job |
 |---|---|---|
@@ -21,14 +20,22 @@ shown where it differs.
 | [StoryKeeper](#storykeeper) | `Story` | Puts the player back where they saved, saves, knows the current objective |
 | [Handbook](#handbook) | `Undertaker's Handbook` | The book the player carries and opens with Tab |
 | [TornPage](#handbook) | `Page By The Gate`, `Page In The Locker` | A page that goes into the Handbook |
-| [AppearsInStory](#appearsinstory) | `Scene 3 - The Page By The Gate`, `Scene 5 - Lenora Vane` | Keeps things out of the world until a chapter starts |
+| [AppearsInStory](#appearsinstory) | `Scene 3 - The Page By The Gate`, `Scene 5 - Lenora Vane`, `Scene 9 - The Escape` | Keeps things out of the world until a chapter starts, or takes them away then |
 | [OpensByItself](#opensbyitself) | `Scene 4 - The Door Opens` | The cutscene in which the guard room's door creaks open |
 | [ObjectiveLine](#objectiveline) | `Interaction UI/Objective` | Shows what to do next |
 | [Dialogue](#dialogue) | `Story` | The player's spoken lines |
 | [WakeUpScene](#wakeupscene) | `Scene 1 - Waking Up` | The opening cutscene |
 | [Apparition](#apparition) | `Scene 2 - Something Moving` | The ghost outside the mortuary |
 | [WanderingOff](#wanderingoff) | `Scene 2 - Wandering Off` | A spoken line for a player who doesn't head for the main gate |
+| [Escape](#escape), [Hotwire](#hotwire) | `Scene 9 - The Escape`, and its `Hotwiring` | From the main gate until the car is gone |
+| [GetawayCar](#getawaycar), [RearMirror](#rearmirror), [DriverHands](#driverhands) | `Getaway Car` prefab | The car's moving parts, its mirror, and the hands at the wheel |
+| [TimedScene](#timedscene) | | Base of the next two: cutscenes that run by the clock |
+| [Drive](#drive) | `Drive` in `Ending` | The road, both looks in the mirror, the crash |
+| [Ending](#ending), [CreditShot](#creditshot) | `Credits` in `Ending`, and the pictures under it | The credits |
+| [CreditTitle, CreditRoll](#credittitle-and-creditroll) | `Screen` in `Ending` | The names, and the list of everything borrowed |
+| [WoodRoad, CrashSite](#woodroad-and-crashsite), [Daylight](#daylight), [CinemaScreen](#cinemascreen) | `Ending` | The way, the hour and weather, the black bars |
 | [GameSettings](#gamesettings) | Nothing (static) | The player's options, saved between runs |
+| [The Unholy Grave menu](#the-unholy-grave-menu) | Editor only | Plays the ending without playing the whole game first |
 | [Menu scripts](#menu-scripts) | `Main Menu` in `SampleScene`, `Pause Menu` | The title screen, options, credits and pause menu |
 | [Interaction scripts](interaction.md) | Drawers, doors, books, camera, spider, rat, cot | Facing things and using them; the spider, rat and hand jumpscares |
 
@@ -51,6 +58,11 @@ TornPage ----> Handbook ----> BookReader ----> HandbookScreen (torn pages, objec
 Flashlight's Light ----> PlayerHands (arms trail with the beam; hand light on and off)
 PickUp, KeyDoor, locked Openable, OpensByItself, SpiderScare, RatScare, GrabScare ----> Story.Set() ----> StoryKeeper (saves)
 Story.ChapterStarted ----> AppearsInStory
+Escape ----> Hotwire, Openable.OpenAlong(), FlickerLight.Out, WindController.Hush, PlayerFear, ReachingHand
+Escape, Hotwire, Drive ----> GetawayCar, DriverHands (set every frame)
+Escape, Drive ----> RearMirror.Viewer
+Escape ----> NextScene (loads Ending, cuts to it) ----> Ending ----> Drive, then CreditShot, CreditRoll ----> SampleScene
+Drive, CreditShot ----> Daylight ----> GraveyardFog.Set()
 StoryKeeper.Objective ----> ObjectiveLine, HandbookScreen
 WakeUpScene, Handbook, Apparition, WanderingOff, main gate's KeyDoor ----> Dialogue.Say()
 Dialogue.IsTalking ----> ObjectiveLine (waits), PlayerFear (breathes quieter)
@@ -127,6 +139,7 @@ is all that is saved: when the scene loads, each object looks there and sets its
   own. Renaming one makes old saves forget it.
 - There is one save, `save.json` in Unity's `Application.persistentDataPath`. Delete it to start clean.
 - Pressing Play on `Graveyard.unity` in the editor always starts a new game, and its first save replaces the old one. To test Continue, start from `SampleScene.unity`.
+- `Story.Try(chapter, position, turn, done)` starts a part of the game as if it had been saved there, without ever saving. Editor only; the [Unholy Grave menu](#the-unholy-grave-menu) uses it.
 
 ## StoryKeeper
 
@@ -176,8 +189,8 @@ player starts to read; for something that must happen after the page is in the b
 
 ## AppearsInStory
 
-`Story/AppearsInStory.cs`. Keeps its Objects switched off until the chapter in From, then on for good. Put it on their parent, not on one
-of them. With Behind Their Back ticked they wait until the player is looking elsewhere.
+`Story/AppearsInStory.cs`. Keeps its Objects switched off until the chapter in From, then on for good. Until is the opposite: things that are there
+until that chapter, and gone from then on. Put it on their parent, not on one of them. With Behind Their Back ticked, both wait until the player is looking elsewhere.
 
 ## OpensByItself
 
@@ -361,7 +374,7 @@ Give every crow the same Flock Caw Gap: whichever crow happens to trigger the sh
 Perched --player too close--> Circling --time up, free perch found--> Landing --arrived--> Perched
 ```
 
-- Crows never share a perch, and only pick one well away from the player (1.6 x Flee Distance).
+- Crows never share a perch, never pick one that is switched off, and only pick one well away from the player (1.6 x Flee Distance).
 - A landing crow stays high until it is close, which keeps it clear of fences and headstones.
 
 **When a crow caws**
@@ -447,10 +460,11 @@ the fog is and where the buildings are. See [scene.md](scene.md#fog) for the box
 
 - Every child is one fog-free box: its position is the middle and its scale is the size. 16 at most, the limit in `FogFree.hlsl`.
 - A scene without this component has no fog.
+- `Set(colour, density)` changes it from a script. [Daylight](#daylight) does.
 
 ## TodaysDate
 
-`Environment/TodaysDate.cs`, on `Mortuary/Missing Posters/Poster_Unknown/Date`. Needs a `TextMesh`. Writes the date from the player's
+`Environment/TodaysDate.cs`, on `Mortuary/Missing Posters/Poster_Unknown/Date`, and in `Ending.unity` on the newspaper, the toe tag and the headstone. Needs a `TextMesh`. Writes the date from the player's
 computer, and changes it at midnight.
 
 | Setting | Default | Meaning |
@@ -513,6 +527,209 @@ Too Far, or when Patience runs out. Once per game, as with every [spoken line](#
 | Building | `Atmosphere/Fog/Mortuary` | A box. Nothing counts while they are inside it, so they can go back for something they missed |
 | Line | 5 | |
 
+## The ending's scripts
+
+In `Scripts/Story/Ending`. [story.md](story.md#scene-9-the-escape-and-the-drive) tells what happens, [scene.md](scene.md#the-ending-scene) how `Ending.unity` is laid out.
+
+- **Two ways of running.** The escape is a coroutine in `Graveyard.unity`, because it starts wherever the player stands and waits for them to press E. The drive and the
+  credits are [timed scenes](#timedscene): each moment is worked out from the time alone, so any of them can be looked at in the editor.
+- **Nothing is saved** in either.
+- The parts of the car, the mirror and the hands do nothing by themselves. The scene that uses them sets them every frame.
+
+### Escape
+
+`Escape.cs`, on `Scene 9 - The Escape` in `Graveyard.unity`. The gate, the run, getting in, and the way back until the cut. The hotwiring between them is [Hotwire](#hotwire).
+
+It starts in chapter 8, as soon as the player is inside Area with the controls in their hands: not while reading, and not while a line is spoken. The car's lights flicker from the
+moment it appears. The player loses control and doesn't get it back.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Chapter | Release | |
+| Area | `Starts Here` | A box in front of the gate, sized by its scale |
+| Leaves | the two leaves of the main gate | Door, and how far open it is over time. 3.2 and 3.5 seconds, one a little behind the other |
+| Pieces | 5, under `Broken Lock` | What flies out of the lock: bolt, plate, spring and two screws |
+| Watch, Run, Get In | 3, 7 and 6 places in `Eyes` | Where the eyes go; see below. They last 3.7, 4.45 and 3.5 seconds |
+| Snap At, Creak At | 0.55, 1.35 | Seconds until the lock breaks, and until the gate moves |
+| Lamps | 12 | They go out in this order, the furthest first, faster as they come nearer |
+| First Lamp, Lamps Time | 1.7, 2 | Seconds into the run until the first goes out, and from then until the last |
+| Steps, Steps Time | 8, 2.5 | Steps in one round of `Run_Steps`, and its length in seconds, so that the view bobs in step with the sound |
+| Door | | How far open the car door is over time |
+| Roof Strength, From Inside | 1.1, 2.2 | The lamp in the roof, and how much stronger the headlights are for someone sitting behind them |
+| Full Beam | 6, 32 | The same once the engine runs: at the start, and with the gate far away |
+| Road Beam, Road Strength | `Beams On The Road`, 480 | A light for the road ahead while reversing. The headlights alone only graze it |
+| Driven, Turned, Steering | | Metres backwards, degrees of the car and degrees of the wheel, over the seconds since it went into reverse |
+| Kerb | 47.6 | Z of the kerb the car jolts over |
+| Cut At | 4.8 | Seconds of reversing until the cut |
+| Next Scene | `Ending` | |
+| Outside Cutoff | 380, 9000 | The gust loses everything above this many Hz with the car door shut, and open |
+
+- **`EyePath`** is a way for the eyes: places, each with the second they are passed. The eyes run smoothly through all of them without stopping, from wherever they were, and never
+  swing past a place where they turn round. The player's body stays under them until they are in the car.
+- At the end of the first part `SitDown` puts the player in the seat: torch off, arms down, door shut, the outside dulled.
+- **`NextScene.Prepare(scene)`** loads the next scene beside this one, switched off, while the player hotwires. `Cut(sound)` goes black, swaps the two, and lets one sound
+  carry on across the cut: the engine.
+
+### Hotwire
+
+`Hotwire.cs`, on `Scene 9 - The Escape/Hotwiring`. The hands tear off the cover and pull out two wires, then touch them together each time the player presses E.
+
+| Tries | Prompt | Turning | Turns | Dark | Gets In |
+|---|---|---|---|---|---|
+| 1 | Press E to hotwire the car | 1.5 | 3 | 0.6 | |
+| 2 | Press E to try again | 2.8 | 5 | 2.2 | 1.05 |
+| 3 | Press E to try again | 0.7 | 2 | | |
+
+- **Turning** is the seconds until the starter gives up, or until the engine catches on the last try. **Turns** is how often the lights dip in that time: match the sound in Starter.
+  **Dark** is how long the lights stay out, and **Gets In** when, in that dark, the car sinks and the seat creaks.
+- Other settings: To Touch (0.32 seconds from the press until the wires meet), Field Of View (62 at the gate, 42 at the wires), Spark Strength (0.035), and where the wires and hands go.
+  The spark is a light, a few particles and a flash with the material `Spark_Flash`.
+- **To change the wait before "Press E to try again"**, change Dark on the try **before** it: 0.6 for the first wait, 2.2 for the second. Leave Turning alone, as it is matched to the starter's sound. Gets In (1.05) must
+  stay well inside Dark. The last 1.1 seconds of the wait are the lamps flickering back, set in `Attempt` in the code.
+- `View`, `Power`, `Shudder` and `Sunk` tell `Escape` where the driver looks, and what the lights and the springs do.
+
+### TimedScene
+
+`TimedScene.cs`. The base of `Drive` and `Ending`, for a cutscene that runs by the clock.
+
+- `Show(time)` puts the whole picture where it belongs at one moment, whatever was shown before. `Length` is how long it lasts. A new timed scene has to supply these two.
+- `Play()`, `Stop()`, `Now`, `IsPlaying`, and the event `Ended`.
+- **Sounds** is a list of clips that start at a set second: At, Clip, Volume, and From, the source to play through (empty: from everywhere).
+- **Show Moment**, a slider above the settings, shows any second in the editor, without sound. It moves the real objects, so undo or don't save afterwards if you only wanted to look.
+
+### GetawayCar
+
+`GetawayCar.cs`, on the prefab `Prefabs/Ending/Getaway Car`, in both scenes. Its Inspector only holds the car's parts.
+
+| Set | Range | |
+|---|---|---|
+| `Headlights`, `Dials`, `Tails`, `Blinkers`, `Warnings`, `Radio` | 0 to 1 | Lamps. Tails above 0.5 is braking. The caller does the blinking. The headlights take more than 1 for full beam |
+| `SpeedShown`, `RevsShown` | 0 to 110, 0 to 7 | Needles: miles an hour, thousands of turns a minute |
+| `Door`, `RearDoor` | 0 to 1 | The two on the right: 66 and 72 degrees |
+| `Steer(degrees)`, `Roll(metres)` | | Steering wheel and front tyres; how far the tyres have turned |
+| `Sway(up, noseDown, left)` | metres, degrees | The body on its springs |
+
+`Eye` is where the driver's eyes are, `Wheel` the steering wheel, for the hands.
+
+**The headlights cast no shadows**, in either scene. In `Graveyard.unity` they lit almost nothing in Play mode with shadows on; why isn't known. Their full strength is 190 there and 520 in the drive, where
+a third lamp of 2600, `Road Light`, lights the road.
+
+### RearMirror
+
+`RearMirror.cs`, on the same prefab. A true reflection: a second camera behind the glass, which only draws while the glass is in view.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Half | 0.12, 0.034 | Half the width and height of the glass, in metres |
+| Flatness | 1 (0.86 in `Ending.unity`) | 1 is a flat glass. Below 1 it is curved and shows more |
+| Resolution | 420 | Height of the picture in pixels |
+| Far Plane | 60 | How far it sees, in metres |
+
+`Viewer` must be set to the camera that looks at it. `Position` is for a camera that turns towards it.
+
+### DriverHands
+
+`DriverHands.cs`, on the same prefab. The player's two hands at the wheel, with the shapes of [`ReachingHand`](interaction.md#handdoor-and-reachinghand): Key, Palm and Grip. The right hand is the left one mirrored.
+
+`Put(side, shape, spot)` puts a hand on a spot, and `Put(side, shape, from, to, part)` part of the way between two; it lifts off by Lift (0.05 m) on the way. The sleeve follows from the shoulder. `Hide(side)`
+takes it out of sight. A spot's blue arrow points into what the hand touches, its green one along the back of the hand.
+
+### Drive
+
+`Drive.cs`, on `Drive` in `Ending.unity`. From the cut to the crash, seen from the driver's seat.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Loosens | 7.6 | The hands loosen on the wheel |
+| Radio On, Hymn In | 10.4, 11.8 | He switches it on, and the station comes in |
+| Radio Fails | 20.5 | Static. The stranger is on the back seat from now on |
+| Silent, Silent For | 21.9, 1.05 | Every sound is off. The gasp in Sounds comes right after it |
+| Wheel Goes, Crash, End | 23.2, 25.2, 25.95 | The black starts at Crash |
+| Starts At, Site At | 60, 479.26 | Metres along the road where the drive begins, and where the car leaves it |
+| Lane, Site Right | -1.6, -4.6 | Metres to the right of the middle of the road: the car, and the crash |
+| Speed | 24.5 falling to about 13 | Metres a second, over time. Changing it moves the crash: Site At has to follow |
+| Looks | 10 | Where the eyes go: At, Time to get there, On (road, mirror, radio, sky), Beside and Lean to frame it, and Lens, the field of view |
+| Crossings | 2.9 to 4.65, 22.68 to 24.4 | When a street lamp's light goes over the back seat, how strongly, and which way |
+| Sweep Distance, Sweep Height, Fill Part | 4.5, 6.5, 0.06 | The light that plays the street lamp, and the weak one from the other side |
+| Shine | | What glints in his eyes before the light finds him |
+| Night, First Light, Hour | | Two [looks](#daylight), and which one it is over time: 0 night, 1 first light, 2 the look of the [crash site](#woodroad-and-crashsite) |
+| Close Focus | | A volume that blurs the wood while the eyes are on the mirror |
+| Engine, Breath and Hymn Volume | 0.5, 0.5, 0.6 | |
+
+The real street lamps stand too high to shine onto the back seat, so `Seat Light` does it in step with them. Moving a crossing means moving its lamp under `Road/Street Lamps`.
+
+### WoodRoad and CrashSite
+
+`WoodRoad.cs`, on `Road`. The middle line of a road laid out of 20 m pieces. Turns has one entry for each piece: how far it bends, in degrees, right positive. `At(along, right)` is a spot on it. The pieces themselves are
+placed in the scene, so **changing Turns doesn't move them**.
+
+`CrashSite.cs`, on `Crash Site`. It stands where the wreck stands and faces the same way, and holds the sky as the car hits the tree.
+
+### Daylight
+
+`Daylight.cs`, on `Daylight` in `Ending.unity`. The hour and the weather. `Set(look)` applies a `Look`: colour and brightness of the sky, light from above, around and below, [fog](#graveyardfog), and the sun or moon with its
+angles. `Look.Between(a, b, part)` mixes two. It uses copies, so the sky's material stays as it is.
+
+### CinemaScreen
+
+`CinemaScreen.cs`, on `Screen` in `Ending.unity`. `Black` (0 to 1) covers the picture. `Bars` (0 or 1) are the black bars that make it 2.39 times as wide as high (Width). A screen that is wider still gets none.
+
+### Ending
+
+`Ending.cs`, on `Credits` in `Ending.unity`. Plays the drive, then the credits, then loads the main menu.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Shots | 6 | The [pictures](#creditshot), in order |
+| Black | 0.5 | Seconds of black after the crash. Every set is drawn once under it, so that no cut stutters |
+| Roll Bars | 11 | How long the roll takes |
+| Last Card, Last Card Time | , 7.5 | The name of the game, and its seconds |
+| Menu Scene | `SampleScene` | |
+
+- **The music is the clock.** Lengths are in bars of `Hymn_Credits` (`Ending.Bar`, 3.478 seconds), and the time is nudged towards what is being heard. 21 bars of pictures and 11 of roll bring the last card onto the
+  last chord, at 111.3 seconds. Change a length, and another has to make up for it.
+- `Ending.StartWithCredits` leaves out the drive, once. The [Unholy Grave menu](#the-unholy-grave-menu) uses it.
+
+### CreditShot
+
+`CreditShot.cs`, on `10 The Wreck` to `15 The Gate` under `Credits`. One picture of the credits.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Bars | 3 | How long it stays. In order: 4, 3, 4, 3, 4, 3 |
+| Sets | | Switched on for this picture only. Pictures can share one |
+| Look, Fog | | The [hour and weather](#daylight), and how much thicker the fog gets over the seconds |
+| Path | | Where the camera goes: Pose, At (seconds), Lens (field of view from top to bottom) and Focus (metres to what is sharp) |
+| Aperture | 4 | A small number blurs everything else |
+| Handheld | 0.12 | How much the camera breathes, in degrees. 0.05 to 0.22 in the scene |
+| Title, Title Time | , 1 to 8 | Its lettering, and the seconds between which it shows |
+| Parts | | What moves in it |
+
+Things that move are **shot parts**, set from the second the picture is at:
+
+| Script | Does |
+|---|---|
+| `ShotMove` | Moves an object through a list of places. Way: Ease, Even, Fall, Land or Jump |
+| `ShotSwitch` | Shows objects between From and Until. With Until below 0 they stay off for the whole picture |
+| `ShotLamp` | A lamp: Indicator blinks on the beat of the hymn, Failing cuts out, Shimmer only wavers |
+| `ShotSound` | The sound of the place, with Volume and fades |
+| `ShotParticles` | Steam, rain, fog. Before is how many seconds it has been going already |
+
+### CreditTitle and CreditRoll
+
+`CreditTitle.cs`, on each object in `Screen/Titles`. Lettering that soaks in like ink (Soak Time 1.7), stays, and dries out (Dry Time 1.3). Each line can have a Delay. Its material must use
+[Graveyard/Ink](shaders.md#graveyardink).
+
+`CreditRoll.cs` reads `Assets/Text/Credits.txt` and moves it up at an even speed, headings on the left and their lines on the right. Skipped (3) leaves out the first headings, whose people have had a picture of their own.
+Gap (58) is the space between headings. More than Most Rows (5) lines under one heading are set side by side, with a dot in between.
+
+### The Unholy Grave menu
+
+`Scripts/Editor/PlayTheEnding.cs`. The **Unholy Grave** menu at the top of the Unity editor plays the ending from the gate, from the drive or from the credits. It asks to save open scenes first, and is greyed out in Play mode.
+From the gate, the player stands inside it in chapter 8 with the torch and everything they would have done by then. The save is never touched.
+
+`TimedSceneEditor.cs`, in the same folder, is the slider of [TimedScene](#timedscene). Neither goes into a build.
+
 ## GameSettings
 
 `GameSettings.cs`. A static class, so it is on no object. It loads the saved options before the first scene, so they also
@@ -564,7 +781,11 @@ to load another scene. It runs on real time, so it works while the game is pause
 | Drift, Drift Time | 0.012, 50 | How far the background sways, as a fraction of its size, and the seconds per sway |
 | Wind Volume | 0.4 | Loudness of the wind behind the menu |
 
-**`PauseMenu`**, on `Pause Menu` in `Graveyard.unity`, opens on Esc or a gamepad's Start.
+**`CreditsPage`** fills the main menu's credits page from `Assets/Text/Credits.txt`, which the [ending's roll](#credittitle-and-creditroll) reads too. A line that starts with `# ` is a heading, an empty line a gap. It scrolls with
+the mouse wheel, the bar, the up and down keys or a gamepad. Settings: Gap (18, height of an empty line) and Key Speed (800, how far a held key scrolls in a second).
+
+**`PauseMenu`**, on the prefab `Prefabs/Menu/Pause Menu`, opens on Esc or a gamepad's Start. It works in any scene, with or without a player, and brings its own `EventSystem`: a scene must not have a second one.
+In `Ending.unity` it asks "Leave before the end?".
 
 - While paused, `Time.timeScale` is 0, all sound except the menu's is paused, and the `Player` input actions are off.
 - Scripts that read the mouse or keyboard directly must check `PauseMenu.IsPaused`. Scripts that use the input actions and

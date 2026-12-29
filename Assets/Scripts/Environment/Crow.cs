@@ -249,7 +249,7 @@ public class Crow : MonoBehaviour
         {
             Transform candidate = perches.GetChild(Random.Range(0, perches.childCount));
             bool safe = player == null || Vector3.Distance(candidate.position, player.position) > fleeDistance * 1.6f;
-            if (safe && !taken.Contains(candidate))
+            if (safe && candidate.gameObject.activeInHierarchy && !taken.Contains(candidate))
                 return candidate;
         }
         return null;

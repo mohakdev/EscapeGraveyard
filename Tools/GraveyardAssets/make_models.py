@@ -1,12 +1,15 @@
 """Graveyard model set -> FBX. Run: Blender -b -P make_models.py -- OUTDIR   (OUTDIR/Textures must exist)
+ONLY=getaway_car,stranger builds just those functions. The ending's models are in ending_models.py, ending_stranger.py and ending_road.py.
 Blender: Z up, fronts face -Y (becomes +Z / forward in Unity). 1 unit = 1 m."""
 import bpy, bmesh, sys, os, math, random
 from math import sin, cos, pi, radians
 from mathutils import Vector as V, Matrix, noise
 from mathutils.geometry import tessellate_polygon
-OUT = sys.argv[sys.argv.index('--')+1]; TEX = OUT+'/Textures'
+OUT = sys.argv[sys.argv.index('--')+1]; TEX = OUT+'/Textures'; HERE = os.path.dirname(os.path.abspath(__file__))
+ONLY = [n for n in os.environ.get('ONLY', '').split(',') if n]
 TILE = dict(Stone=2, StoneBrick=2, RoofSlate=2, Wood=1.5, Iron=1, Gold=1, Bark=1, Grass=5, Gravel=1.5, Pavement=2, StainedGlass=1, Asphalt=4, CarPaintRed=2, CarPaintBlue=2, CarPaintGreen=2, CarPaintCream=2, CarGlass=1.5, Rubber=.5, Needles=1.2, Feather=.4, LinePaint=1.5, LampGlass=1, CarPaintCleanRed=2, CarPaintCleanBlue=2, CarPaintCleanSilver=2, CarPaintCleanBlack=2, CarGlassClean=1.5, Chrome=1, Cloth=1.2,
-            PetalDead=.2, PetalPale=.2, StemDead=.2, Plush=.4, ToyRed=.4, ToyBlue=.4, ToyYellow=.4, Porcelain=.4, Paper=.3, Leather=.3, BottleGlass=.4, ChurchBrick=4, Bone=.4, Embers=.6, Eyes=1, Dirt=2, Skin=.25, Leaf=.3, BrickRed=2, Fieldstone=3, Limestone=2, PlasterGreen=5, PlasterCream=4, Wallpaper=2.4, FloorTiles=2, WallTiles=1.2, FloorBoards=2.4, FloorSlabs=3, SkinDead=1.1, PageText=.3, PageEdge=.12, BookRed=.3, BookBlue=.3, BookGreen=.3, CoatWool=.35, Ticking=.3, RatFur=.12)  # metres per repeat
+            PetalDead=.2, PetalPale=.2, StemDead=.2, Plush=.4, ToyRed=.4, ToyBlue=.4, ToyYellow=.4, Porcelain=.4, Paper=.3, Leather=.3, BottleGlass=.4, ChurchBrick=4, Bone=.4, Embers=.6, Eyes=1, Dirt=2, Skin=.25, Leaf=.3, BrickRed=2, Fieldstone=3, Limestone=2, PlasterGreen=5, PlasterCream=4, Wallpaper=2.4, FloorTiles=2, WallTiles=1.2, FloorBoards=2.4, FloorSlabs=3, SkinDead=1.1, PageText=.3, PageEdge=.12, BookRed=.3, BookBlue=.3, BookGreen=.3, CoatWool=.35, Ticking=.3, RatFur=.12,
+            SeatVinyl=.42, DashPlastic=.32, Headliner=.5, Carpet=.4, BurialSuit=.35, SkinDried=.5, CarWindow=1.2)  # metres per repeat
 bpy.ops.wm.read_factory_settings(use_empty=True)
 MATS = {}
 for n in TILE:
@@ -154,7 +157,7 @@ def pave(name, open_, seed):                    # open_: subset of 'NESW'; S = -
             for i in range(3):
                 a, b = -keep+i*2*keep/3+.008, -keep+(i+1)*2*keep/3-.008; z = .13+R.uniform(-.012, .012); lo, hi = keep+.008, .992
                 {'N': lambda: m.box(a, b, lo, hi, 0, z, 'Stone'), 'S': lambda: m.box(a, b, -hi, -lo, 0, z, 'Stone'), 'E': lambda: m.box(lo, hi, a, b, 0, z, 'Stone'), 'W': lambda: m.box(-hi, -lo, a, b, 0, z, 'Stone')}[d]()
-    me = m.mesh('Pavement_'+name, .012); G['P_'+name] = me; export('Pavement_'+name, [obj(me)])
+    me = m.mesh('Pavement_'+name, .012); G['P_'+name] = me; ONLY or export('Pavement_'+name, [obj(me)])
 
 # ---------------------------------------------------------------- ground
 def smooth(a, b, x): t = max(0, min(1, (x-a)/(b-a))); return t*t*(3-2*t)
@@ -930,7 +933,7 @@ def keepsakes():
     m = M(); m.xf = Matrix.Translation((0, 0, .035))@Matrix.Rotation(radians(6), 4, 'X'); V8 = [(.09*sin(2*pi*i/16)*(.72 if i in (4, 12, 3, 13) else 1)*(.8 if i < 4 or i > 12 else 1), .17*-cos(2*pi*i/16)) for i in range(16)]   # violin with snapped strings
     m.prism(V8, -.03, .02, 'Z', 'Wood'); m.box(-.014, .014, -.38, -.13, .005, .028, 'Leather'); m.box(-.02, .02, -.44, -.38, 0, .025, 'Wood'); m.box(-.03, .03, .03, .038, .02, .045, 'Wood'); m.tube([(.01, .04, .045), (.03, -.1, .08), (.07, -.16, .05)], [.0015]*3, 3, 'Chrome'); m.xf = Matrix(); out('BrokenViolin', m)
 
-SC = (1.15, 1.15, 1.4); stones(); SC = (1, 1, 1)
+if not ONLY: SC = (1.15, 1.15, 1.4); stones(); SC = (1, 1, 1)
 for n, o, s in (('Straight', 'NS', 1), ('Corner', 'SE', 2), ('TJunction', 'NES', 3), ('Crossing', 'NESW', 4), ('End', 'S', 6)): pave(n, o, s)
 # ---------------------------------------------------------------- demonic church: nave furniture, hidden crypt
 def skull(m, x, y, z, s=1, rz=0, tilt=0):       # human skull about 0.2 m, faces -Y, rests on z
@@ -1468,12 +1471,15 @@ def corpse(name, seed, sheets, tag, cut, hair, arm_out=False, face=False):      
     head(1)
     if hair: head(hair, True)
     for sx in (-1, 1): o_ = m.xf; m.xf = turn_@Matrix.Translation((sx*.072, .004, -.008))@Matrix.Rotation(sx*.35, 4, 'Y'); m.rings([[(sx*h, r*.019*sin(2*pi*i/9)*1.5, r*.017*cos(2*pi*i/9)) for i in range(9)] for h, r in ((-.006, .9), (.006, 1), (.010, .85), (.008, .6), (.004, .45), (.006, .1))], T_); m.xf = o_
+    nails = M()                                 # on their own until the sheets have fallen, or these catch on them
     for P_, r, up in digits:                    # fingers and toes go on after the smoothing, or they melt together: knuckles, pads and nails
         n_ = 11; q = [V(p) for p in P_]; cat = lambda t: (lambda k, u: .5*((2*q[k])+(q[min(k+1, 3)]-q[max(k-1, 0)])*u+(2*q[max(k-1, 0)]-5*q[k]+4*q[min(k+1, 3)]-q[min(k+2, 3)])*u*u+(3*q[k]-q[max(k-1, 0)]-3*q[min(k+1, 3)]+q[min(k+2, 3)])*u**3))(min(int(t*3), 2), t*3-min(int(t*3), 2))
         C_ = [cat(t) for t in (0, .14, .28, .38, .50, .62, .72, .82, .90, .96, 1)]; m.tube(C_, [r*k for k in (1.05, .98, .95, 1.07, .92, .93, 1.02, 1.03, .92, .68, .22)], 10, T_)
-        d_ = (C_[9]-C_[6]).normalized(); n__ = (up-d_*up.dot(d_)).normalized(); s__ = d_.cross(n__); toe = up.y > .9; c_ = C_[8 if toe else 7]; ln, hi = (.86, 1) if toe else (.80, .93); rs = []
-        for h_, k in ((-.25*r, .8), (.93*r*hi, 1), (.99*r*hi, .86)): rs.append([c_+n__*(h_-.30*r*abs(cos(2*pi*i/12))**2)+s__*(r*.66*k*cos(2*pi*i/12))+d_*(r*ln*k*sin(2*pi*i/12)) for i in range(12)])
-        m.rings(rs, 'Bone')
+        # a nail is a thin curved plate that lies on the upper side (up), from the cuticle to just past the tip
+        toe = up.y > .9; c_ = cat(.80); d_ = (cat(.90)-cat(.70)).normalized(); n__ = (up-d_*up.dot(d_)).normalized(); s__ = d_.cross(n__); end = (cat(1)-c_).length+.06*r; ln = (1.30 if toe else 1.45)*r; rs = []
+        for q_, w_, h_ in ((0, .62, .98), (.10, .86, 1.055), (.35, 1, 1.075), (.75, 1, 1.065), (.93, .90, 1.04), (1, .66, 1.02)):      # along the nail: half width, height
+            arc = [radians(50)*w_*(k/4-1) for k in range(9)]; o__ = c_+d_*(end-ln*(1-q_)); on_ = lambda a, k: o__+n__*(r*k*cos(a))+s__*(r*k*sin(a)); rs.append([on_(a, h_) for a in arc]+[on_(a, h_-.10) for a in arc[::-1]])
+        nails.rings(rs, 'Bone')
     skin = BVHTree.FromPolygons([V(v) for v in m.v], m.f)
     down = lambda x, y, h: (x, y, (skin.ray_cast(V((x, y, 1)), V((0, 0, -1)))[0] or V((0, 0, .19))).z+h)
     for sx in (-1, 1): m.rings([[down(sx*.090+r*cos(2*pi*i/16), .388+r*.92*sin(2*pi*i/16), h) for i in range(16)] for r, h in ((.0135, -.003), (.0130, .0003), (.0070, .0008), (.0046, .0014), (.0040, .0042), (.0018, .0050))], 'Skin')
@@ -1487,8 +1493,10 @@ def corpse(name, seed, sheets, tag, cut, hair, arm_out=False, face=False):      
         for L_ in ([(-.14, .50), (-.07, .44), (0, .38)], [(.14, .50), (.07, .44), (0, .38)], [(0, .38), (.004, .28), (-.003, .16), (.002, .06), (0, 0)]):
             P = [V(a).lerp(V(b), k/6) for a, b in zip(L_, L_[1:]) for k in range(6)]+[V(L_[-1])]; m.tube([(x, y, top(x, y)) for x, y in P], [.0035]*len(P), 4, 'PetalDead')
             for a, b in list(zip(P, P[1:]))[::2]: c = (a+b)/2; n = V((a.y-b.y, b.x-a.x)).normalized()*.013; m.tube([(c.x-n.x, c.y-n.y, top(c.x-n.x, c.y-n.y)), (c.x, c.y, top(c.x, c.y)+.003), (c.x+n.x, c.y+n.y, top(c.x+n.x, c.y+n.y))], [.0016]*3, 3, 'Rubber')
-    if tag: m.tube([(.150, -.952, .222), (.165, -.957, .215), (.150, -.957, .185)], [.0015]*3, 3, 'Leather'); m.box(.118, .182, -.962, -.960, .085, .185, 'Paper')
-    B = obj(m.mesh(name, recalc=True)); objs = [B]
+    if tag:                                     # a string round the big toe, and the tag that hangs from it
+        P_, r, _ = digits[-5]; c = V(P_[1]).lerp(V(P_[2]), .1); m.tube([c+V((cos(a)*r*1.10, sin(a)*r*1.10, 0)) for a in [2*pi*i/14-pi/2 for i in range(15)]], [.0011]*15, 4, 'Leather'); m.tube([c+V((0, -r*1.10, 0)), (.146, -.9605, .205), (.150, -.9620, .180)], [.0011]*3, 4, 'Leather')
+        m.box(.118, .182, -.962, -.960, .085, .185, 'Paper')
+    B = obj(m.mesh(name, recalc=True)); objs = [B, obj(nails.mesh(name+'_n', recalc=True))]
     for y0, y1, hw, gap in sheets:
         nx, ny = int(2*hw/gap), int((y0-y1)/gap); vs = [(-hw+2*hw*i/nx+R.uniform(-.002, .002), y1+(y0-y1)*k/ny+R.uniform(-.002, .002), .37+.012*sin(i*.35+seed)*cos(k*.22)) for k in range(ny+1) for i in range(nx+1)]; fs = [[k*(nx+1)+i, k*(nx+1)+i+1, (k+1)*(nx+1)+i+1, (k+1)*(nx+1)+i] for k in range(ny) for i in range(nx)]
         me = bpy.data.meshes.new('sheet'); me.from_pydata(vs, [], fs); C = obj(me); tm = M(); tm.box(-.33, .33, -1.05, 1.0, -.03, 0, 'Chrome'); tb = obj(tm.mesh('table'))
@@ -1740,13 +1748,21 @@ def ghost():                                    # 2.45 m, starved, arms down to 
     for t in fm.materials: me.materials.append(t)
     bm.to_mesh(me); bm.free(); parts += [obj(me, loc=(0, -.145, 2.05)), obj(low.mesh('Ghost_Hair'), loc=(0, -.145, 2.05))]; export('Ghost', parts)
 
-grounds(); yard(); church(); graveyard()
+for f in ('ending_models.py', 'ending_credits.py', 'ending_stranger.py', 'ending_road.py'):     # the car, the stranger, the road and what lies about in the credits
+    f = os.path.join(HERE, f)
+    if os.path.exists(f): exec(compile(open(f, encoding='utf-8').read(), f, 'exec'))
 
-crow(); pine('Pine_A', 5, 9.5); pine('Pine_B', 9, 8.0); pine('Pine_Tall', 14, 11.5, 3.4); cars(); lamp(); lot()
+if ONLY:
+    for f in ONLY: globals()[f]()
+else:
+    grounds(); yard(); church(); graveyard()
 
-mortuary(); guardroom(); clean_cars(); keepsakes()
-church_props(); crypt(); skull_stake()
-ruins(); basement()
-SC = (1.15, 1.15, 1.4); names(); SC = (1, 1, 1)     # same scale as the headstones
-burial_room()
-vegetation(); hands(); reach(); furniture(); readables(); bodies(); spider(); rat(); cot_hand(); lenora(); key(); lock_plate(); padlock(); lights(); ghost()
+    crow(); pine('Pine_A', 5, 9.5); pine('Pine_B', 9, 8.0); pine('Pine_Tall', 14, 11.5, 3.4); cars(); lamp(); lot()
+
+    mortuary(); guardroom(); clean_cars(); keepsakes()
+    church_props(); crypt(); skull_stake()
+    ruins(); basement()
+    SC = (1.15, 1.15, 1.4); names(); SC = (1, 1, 1)     # same scale as the headstones
+    burial_room()
+    vegetation(); hands(); reach(); furniture(); readables(); bodies(); spider(); rat(); cot_hand(); lenora(); key(); lock_plate(); padlock(); lights(); ghost()
+    getaway_car(); getaway_wreck(); driver(); new_grave(); stranger(); road(); ending_props()

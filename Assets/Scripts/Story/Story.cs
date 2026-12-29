@@ -28,6 +28,10 @@ public static class Story
         public List<string> done = new List<string>();
         public Vector3 position;
         public float turn;
+#if UNITY_EDITOR
+        // Being tried out from the editor's Unholy Grave menu, so never saved.
+        [NonSerialized] public bool isTrial;
+#endif
     }
 
     static Record record = new Record();
@@ -99,8 +103,26 @@ public static class Story
         turn = record.turn;
     }
 
+#if UNITY_EDITOR
+    /// <summary>For trying out a part of the game: starts it as if it had been saved in this chapter and at this place, with these things done.
+    /// The real save is left alone until New game or Continue is chosen.</summary>
+    public static void Try(Chapter chapter, Vector3 position, float turn, params string[] done)
+    {
+        record = new Record { chapter = (int)chapter, done = new List<string>(done), position = position, turn = turn, isTrial = true };
+        IsContinued = true;
+        Unsaved = false;
+    }
+#endif
+
     public static void Save(Vector3 position, float turn)
     {
+#if UNITY_EDITOR
+        if (record.isTrial)
+        {
+            Unsaved = false;
+            return;
+        }
+#endif
         record.position = position;
         record.turn = turn;
         // Cleared even if writing fails, or it would try again every frame. The next thing that happens tries again.
