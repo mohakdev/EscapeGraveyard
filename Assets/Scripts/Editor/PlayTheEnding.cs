@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -16,13 +17,20 @@ public static class PlayTheEnding
     // Just inside the main gate, facing it.
     static readonly Vector3 start = new Vector3(0f, 0.1f, 20f);
 
-    // What the player has done by then, as far as it shows.
-    static readonly string[] done =
+    /// <summary>What the player has done before the hidden room in the church opens, as far as it shows.</summary>
+    internal static readonly string[] BeforeTheRoom =
     {
         "Said: 1.WhereAmI", "Said: 2.NoBelief", "Said: 3.SeeingThings", "Said: 4.LockedGate",
         "Taken: Undertaker's Handbook", "Taken: Handbook Page", "Taken: Handbook Pages", "Taken: Flashlight",
         "Taken: Mortuary Key", "Unlocked: Front Doors", "Taken: Guard Room Key", "Unlocked: Guard Room Lock", "Unlocked: Locker Lock",
         "Taken: Necklace", "Read: Lenora's Letter",
+    };
+
+    /// <summary>What they have done from then until the devil is free.</summary>
+    internal static readonly string[] InTheRoom =
+    {
+        "Offered: All Five", "Unlocked: Grave Map", "Unlocked: Drawer_Study_1", "Taken: Page - The Devil's Grave", "Taken: Shovel",
+        "Dug: The Devil's Grave", "Taken: Devil's Skull", "Placed: Devil's Skull",
     };
 
     [MenuItem(Gate, priority = 1)]
@@ -54,7 +62,7 @@ public static class PlayTheEnding
         string choice = SessionState.GetString(Choice, "");
         SessionState.EraseString(Choice);
         if (choice == Gate)
-            Story.Try(Chapter.Release, start, 0f, done);
+            Story.Try(Chapter.Release, start, 0f, BeforeTheRoom.Concat(InTheRoom).ToArray());
         else if (choice == Credits)
             Ending.StartWithCredits = true;
     }

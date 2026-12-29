@@ -37,6 +37,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: FloorBoards
+    second: {fileID: 2100000, guid: 222873181482e4da68a7e497854b6e74, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: FloorSlabs
     second: {fileID: 2100000, guid: 6af157a99b741455e947ddfeffa6de44, type: 2}
   - first:
@@ -69,6 +74,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Pavement
     second: {fileID: 2100000, guid: e16450061d6d64259a972626552cd70e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PlasterCream
+    second: {fileID: 2100000, guid: 359f151633a8f490cba805b1e16b23d4, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

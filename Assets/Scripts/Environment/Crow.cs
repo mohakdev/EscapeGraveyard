@@ -123,6 +123,14 @@ public class Crow : MonoBehaviour
         lastCaw = nextCaw;
     }
 
+    /// <summary>Something they fear more than the player goes by here: every crow that sits within this many metres takes off.</summary>
+    public static void Startle(Vector3 at, float within)
+    {
+        foreach (Crow crow in flock)
+            if (crow.state == State.Perched && (crow.transform.position - at).sqrMagnitude < within * within)
+                crow.TakeOff();
+    }
+
     void UpdatePerched()
     {
         if (player != null && (player.position - transform.position).sqrMagnitude < fleeDistance * fleeDistance)

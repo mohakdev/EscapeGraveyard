@@ -53,7 +53,7 @@ the lamps and the lit windows are enough outside, and the light switches glow. T
 | Eyes that move without stopping | `EyePath`, from the [escape](scripts.md#escape) |
 | Lettering over a picture | [`CreditTitle`](scripts.md#credittitle-and-creditroll) |
 | The devil, up close | `Stranger`, sitting. `Stranger_Standing` only from behind: that one has no eyes or teeth |
-| Jumpscares | `PlayerFear.Scare()` for the jolt, `SpiderScare` as the pattern. `Apparition` for something seen from afar |
+| Jumpscares | `PlayerFear.Scare()` for the jolt, `SpiderScare` as the pattern. `Apparition` for something that moves only while the player blinks |
 | Hands laying things down, the wrist grab | `ReachingHand` |
 | Lamps dying in a row | `FlickerLight` |
 | Crows going up at once | `Crow` |
@@ -68,6 +68,6 @@ the lamps and the lit windows are enough outside, and the light switches glow. T
 | Kind | List |
 |---|---|
 | Models | Dagger, hair, dead raven, spade, skeleton with a separate skull, the guard, one standing hooded figure, filled-in grave |
-| Sounds | Church bell, digging, footsteps, church scare, bone snap, pentagram burning. A chain snapping far off could be made from `Chain_Snap` |
+| Sounds | Church bell, digging, footsteps, church scare, pentagram burning. For the bone snap there is `Shade_Crack`, which nothing uses now. A chain snapping far off could be made from `Chain_Snap` |
 | Code | Altar, digging, the scares, two or three cutscenes |
 | Writing | Church note, four more [letters](story.md#2-to-5-not-built-yet) (drafted), player's lines |

@@ -17,7 +17,7 @@ def loop(x, a, b, f=.25):               # a..b seconds, the end faded into what 
 def save(name, x, level=.85):
     if ONLY and name not in ONLY.split(','): return
     x = peak(x)*level
-    with wave.open(f'{OUT}/{name}.wav', 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32767).astype('<i2').tobytes())
+    with wave.open(f'{OUT}/{name}.wav', 'wb') as w: w.setnchannels(x.ndim); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32767).astype('<i2').tobytes())
     r = np.sqrt((x*x).mean()); print('sound', name, round(len(x)/SR, 2), 's, rms', round(20*np.log10(r), 1))
 def quiet(x, near):                     # the quietest moment within half a second, for a clean loop point
     n = int(.08*SR); a = int((near-.5)*SR); return near-.5+np.argmin([np.sum(x[a+k:a+k+n]**2) for k in range(0, SR, 400)])*400/SR+.04
@@ -173,6 +173,266 @@ def Lamp_Hum():                         # a loop: an old desk lamp
 @clip
 def Rain_Soft():                        # a loop: thin steady rain, no wind
     a, b = tone(load('F_drizzle'), 380, 9000), tone(load('b_1289'), 1800, 12000); f = lambda x, s: loop(x, s, s+10, 1.0); a, b = f(a, 27), f(b, 6); o = a/np.sqrt((a*a).mean())+.45*np.tanh(b/np.sqrt((b*b).mean())/4)*4; return np.tanh(o/6), .5
+# ---- scene 8, the devil's skull. Here too the code waits for the times named beside each clip. Every clip has a seed of its own, so one made alone is the same as one made with the rest
+def wide(s): return np.zeros((int(round(s*SR)), 2))
+def lay(o, x, t, g=1, side=0, loop=False):     # put() for two ears: side -1 is left, 1 is right, and the far ear hears it a little later. loop: what runs over the end goes on at the start
+    for c, s in ((0, -side), (1, side)):
+        i = int(round(t*SR))+int(max(0, -s)*20); v = x*g*np.sqrt(.5*(1+.9*s))
+        if loop: np.add.at(o[:, c], (i+np.arange(len(v))) % len(o), v)
+        else: v = v[:max(0, len(o)-i)]; o[i:i+len(v), c] += v
+def fade(x, *p): t, v = zip(*p); e = np.interp(np.arange(len(x))/SR, t, v); return x*(e[:, None] if x.ndim > 1 else e)        # shape(), for one ear or two
+def rms(x): return x/np.sqrt((x*x).mean()+1e-12)
+def fold(x, h): m = len(x)+len(h); n = 1 << int(np.ceil(np.log2(m))); return np.fft.irfft(np.fft.rfft(x, n)*np.fft.rfft(h, n), n)[:m-1]
+def rub(x, body): return peak(fold(x, body))         # anything rough drawn over a thing that has a voice of its own: the thing is one knock on it, recorded
+def grit(r, s, lo, hi, step=.004, sharp=3): n = int(s*SR); k = np.arange(0, s+step, step); return peak(tone(r.normal(size=n), lo, hi)*np.interp(np.arange(n)/SR, k, r.uniform(0, 1, len(k))**sharp))         # dry scraping
+def creak(r, rate, body, uneven=.25):   # timber or iron that sticks and slips: knocks on it that follow each other at rate = (seconds, per second), ...
+    c = line(rate[-1][0], *rate); q = np.arange(0, rate[-1][0]+.03, .03); k = np.interp(np.arange(len(c))/SR, q, r.uniform(1-uneven, 1+uneven, len(q)))
+    p = np.zeros(len(c)); i = np.flatnonzero(np.diff(np.floor(np.cumsum(c*k)/SR)) > 0); p[i] = r.uniform(.45, 1, len(i)); return rub(p, body)
+def room(x, wet, k=1, lo=90, hi=5200, loop=False):      # the answer of a real stone church. k above 1: a smaller, harder room; below 1: a larger one
+    def one(y, k): h = pitch(load('F_church'), k); h = h[np.argmax(np.abs(h)):int(2.9/k*SR)].copy(); h[-SR//4:] *= np.linspace(1, 0, SR//4); h = tone(h, lo, hi); h /= np.sqrt((h*h).sum()); z = fold(y, h); w = z[:len(y)].copy(); w[:len(z)-len(y)] += z[len(y):][:len(y)]*loop; return w
+    return x+wet*(one(x, k) if x.ndim == 1 else np.stack([one(x[:, 0], k), one(x[:, 1], k*1.035)], 1))
+def sway(r, n, lo, hi, cycles): t = np.arange(n)/n; x = sum(r.normal()/k**.6*np.sin(2*np.pi*(k*t+r.random())) for k in range(1, cycles+1)); x = (x-x.min())/(x.max()-x.min()); return lo+(hi-lo)*x      # a slow uneven movement whose ends meet
+def boom(s, f0, f1, fall, decay): t = np.arange(int(s*SR))/SR; return np.sin(2*np.pi*(f1*t+(f0-f1)/fall*(1-np.exp(-t*fall))))*np.exp(-t*decay)*np.clip(t/.002, 0, 1)        # weight: a low note that drops from f0 to f1
+def dry(x, d): return x*np.exp(-np.arange(len(x))/SR*d)    # the same blow, dying away sooner
+def turn(x, a, s, f):                   # loop(), but always s seconds to the sample
+    i, m, n = int(a*SR), int(round(s*SR)), int(f*SR); y = x[i:i+m].copy(); k = np.linspace(0, 1, n); y[-n:] = y[-n:]*np.sqrt(1-k)+x[i-n:i]*np.sqrt(k); return y
+def bit(r, *of): n, a, b = of[r.integers(len(of))]; return load(n), a, b       # one of several places in the recordings
+STONES = (('L_brick', 0, .05), ('L_brick', .06, .11), ('L_brick', .24, .29), ('L_stone15', .25, .30), ('L_stone15', .66, .70), ('L_stone15', .78, .82), ('L_stone41', .29, .34), ('L_stone41', .47, .52), ('L_stone41', .67, .72), ('L_boulder', .44, .49), ('L_rock_garbage', .04, .09), ('L_stoneham', .27, .32))
+CRUMBS = (('L_rock_garbage', .32, .37), ('L_rock_garbage', .39, .44), ('L_rock_garbage', .50, .56), ('L_rock_roll', .10, .15), ('L_rock_roll', .55, .60), ('L_rock_roll', .93, .98), ('L_rock_cave', .04, .09), ('L_rock_cave', .66, .71), ('L_rock_cave', 1.18, 1.23), ('F_dirtrun', 1.79, 1.84), ('F_dirtrun', 2.17, 2.22), ('F_dirtrun', 3.37, 3.42))
+JOINTS = (('L_icecrack', 0, .05), ('L_icecrack', .40, .46), ('L_icecrack', 1.07, 1.12), ('L_deadlimb', .18, .23), ('L_deadlimb', .61, .66), ('L_branch', .41, .46), ('L_dagger', 1.27, 1.32))
+def blade(i=0, k=1, s=.5): return hit(load('L_spade'), (0, 2.3, 4.4, 6.5)[i], (.12, 2.4, 4.5, 6.6)[i], s, k)
+def plank(i=0, k=1, s=.3): return hit(load('L_woodpound'), (0, .20, .41, .86)[i], (.05, .25, .46, .91)[i], min(s, .20/k), k)     # a hollow wooden door, struck
+@clip
+def Quake_Loop():                       # a loop, 8 s: the church shakes. Stone grinding deep down, beams, dust that trickles
+    r, o, n = np.random.default_rng(801), wide(8), 8*SR; j = sway(r, n, .35, 1, 14)*(.42+.58*sway(r, n, 0, 1, 64)); both = [r.normal(size=n) for _ in range(3)]
+    for c in 0, 1:
+        for (lo, hi, g), z in zip(((26, 85, .85), (90, 260, .70), (260, 900, .30)), both): o[:, c] += rms(band(z*.75+r.normal(size=n)*.6, lo, hi))*g*j**(1 if lo < 90 else 1.7)
+    x = tone(load('L_cupboard'), 70, 2600); lay(o, rms(turn(x, 1.2, 8, .8)), 0, .55, -.5, True); lay(o, rms(turn(x, 9.9, 8, .8)), 0, .55, .5, True)
+    for t, s, a, b, k, g, side in ((.7, 1.3, 13, 38, .55, .9, -.6), (2.9, 1.6, 30, 11, .47, 1, .5), (5.1, 1.1, 18, 46, .62, .8, .1), (6.6, 1.5, 34, 14, .5, .8, -.4)): lay(o, fade(tone(creak(r, ((0, a), (s, b)), plank(1, k)), 90, 2600), (0, 0), (s*.4, 1), (s, 0), (9, 0)), t, 4.6*g, side, True)
+    for t, k, g, side in ((1.9, .50, 2.6, .6), (4.3, .42, 3.2, -.5), (6.1, .55, 2.4, .3)): lay(o, tone(hit(load('L_boulder'), 0, .05, .9, k), 40, 1800), t, g, side, True)
+    d = load('L_rock_cave')
+    for t, a, s, k, side in ((0, .3, 1.6, .9, .7), (1.5, .45, 1.7, .8, -.7), (3.2, .3, 1.8, 1, .2), (4.8, .5, 1.5, .85, -.3), (6.2, .3, 1.7, .95, .8)): lay(o, fade(peak(tone(pitch(cut(d, a, a+s*k), k), 1600, 9000)), (0, 0), (.35*s, 1), (s, 0)), t, 6.5, side, True)
+    return np.tanh(peak(room(o, .35, 1, loop=True))*1.9), .9
+@clip
+def Church_Open():                      # the church shudders. The stone groans from 0.2 s, and from 1.6 s on it leaves room for Stone_Grind
+    r, o = np.random.default_rng(802), new(7); put(o, tone(hit(load('L_cannonball'), 0, .02, 1.6, .55), 30, 900), .2, .8); put(o, boom(1.6, 58, 36, 5, 2.6), .2, .7)
+    put(o, fade(peak(tone(run(load('L_groan8'), 2.7, line(4.6, (0, 1.05), (1.4, .85), (4.6, .55))), 60, 2600)), (0, 0), (.25, .55), (1.2, 1), (2, .55), (4.5, 0)), .2, .75); put(o, fade(creak(r, ((0, 7), (.9, 34), (1.8, 20), (3.4, 6)), hit(load('L_boulder'), 0, .05, .3, .5)), (0, 0), (.7, 1), (1.6, .8), (3.4, 0), (5, 0)), .2, .75)
+    for t, s, a, b, k, g in ((.75, 1.1, 14, 44, .55, .7), (2.35, 1.2, 36, 13, .5, .75), (3.9, .9, 17, 40, .62, .62), (5.0, 1.1, 26, 9, .52, .45)): put(o, fade(tone(creak(r, ((0, a), (s, b)), plank(2, k)), 100, 3000), (0, 0), (s*.45, 1), (s, 0), (9, 0)), t, g)
+    put(o, tone(hit(load('L_deadlimb'), .15, .25, .5, .7), 120, 5000), 1.15, .4); put(o, tone(hit(load('L_deadlimb'), .6, .7, .5, .8), 120, 5000), 3.05, .22)
+    d = load('L_rock_cave')
+    for t, a, s, k, g in ((.35, .25, 2.0, .9, .5), (1.7, .45, 1.8, .75, .28), (3.1, .3, 1.9, .85, .22), (4.6, .5, 1.7, .7, .14)): put(o, fade(peak(tone(pitch(cut(d, a, a+s*k), k), 700, 8000)), (0, 0), (.3, 1), (s, 0), (4, 0)), t, 2.8*g)
+    for t in .5+np.sort(r.exponential(1.3, 26)): put(o, hit(*bit(r, *CRUMBS), .07, r.uniform(.7, 1.2)), min(t, 6), .9*np.exp(-t*.36)*r.uniform(.4, 1))
+    return fade(np.tanh(peak(room(o, .6))*2), (0, 0), (.15, 1), (1.6, 1), (2.6, .75), (5, .85), (6.98, 0)), .9
+@clip
+def Pin_Stick():                        # through the paper and into the wood at 0.02 s
+    o, w = new(.35), load('L_woodimp23'); put(o, dry(tone(hit(w, 0, .05, .14, 1.7), 220, 7000), 48), .02, 1); put(o, tone(hit(load('L_wood_sawdust'), .33, .36, .04, 1.3), 500, 12000), .02, .7); put(o, dry(tone(hit(load('F_slap'), .93, .99, .06, 1.9), 1500, 12000), 60), .02, .5); put(o, dry(tone(hit(load('F_links'), 8.9, 8.96, .05, 1.2), 3500, 14000), 50), .021, .25)
+    put(o, tone(hit(load('F_picture'), .13, .18, .16, 1.2), 1500, 9000), .085, .09); return fade(np.tanh(peak(o)*1.6), (0, 0), (.019, 1), (.2, 1), (.348, 0)), .8
+@clip
+def Pin_Fall():                         # it slips out of the paper, and ticks on the wooden rail at 0.20 and 0.36 s
+    o, m, w = new(.7), load('F_links'), load('L_woodimp23'); put(o, fade(peak(tone(cut(load('F_picture'), .10, .30, .01, .1), 1800, 10000)), (0, 0), (.02, 1), (.14, 0), (1, 0)), 0, .20)
+    for t, a, k, g in ((.20, 8.9, 1.25, 1), (.36, 9.03, 1.35, .62), (.445, 5.06, 1.4, .16), (.495, 6.36, 1.5, .09), (.53, 3.09, 1.5, .05)): put(o, dry(tone(hit(m, a, a+.08, .12, k), 2500, 14000), 34), t, .55*g); put(o, dry(tone(hit(w, 0, .05, .10, 1.4*k), 350, 6500), 62), t, .8*g)
+    return fade(np.tanh(peak(o)*1.4), (0, 1), (.55, 1), (.698, 0)), .7
+@clip
+def Thread_Pull():                      # a thread drawn tight, and at 0.80 s it gives a faint note
+    r, o = np.random.default_rng(805), new(1.1); a = line(.80, (0, 0), (.12, .25), (.55, .6), (.79, 1), (.80, .1)); s = peak(tone(run(load('F_leatherstress'), 1.1, line(.80, (0, 1.2), (.80, 2.4))), 900, 9500))*a; put(o, s, 0, .55)
+    put(o, peak(tone(creak(r, ((0, 70), (.4, 150), (.80, 420)), hit(load('L_wood_sawdust'), 1.12, 1.16, .02, 1.2)), 700, 9000)[:len(a)]*a), 0, .55); t = np.arange(int(.3*SR))/SR
+    put(o, sum(np.sin(2*np.pi*523*h*np.sqrt(1+.0006*h*h)*t)*np.exp(-t*(7+3.2*h))*abs(np.sin(.55*h))/h for h in range(1, 12))*np.clip(t/.001, 0, 1), .80, .34); return fade(room(o, .10, 2.2, 300), (0, 1), (.95, 1), (1.098, 0)), .6
+@clip
+def Shovel_Take():                      # the wood leaves the wall at 0.05 s, the blade slides over stone, and it is in the hands by 0.55 s
+    r, o, w = np.random.default_rng(806), new(.8), load('L_woodimp23'); put(o, dry(tone(hit(w, 0, .05, .25, .95), 95, 6000), 26), .05, .8); put(o, tone(blade(1, .8, .4), 250, 9000), .055, .42)
+    put(o, fade(peak(tone(rub(grit(r, .36, 700, 9000, .006, 2), blade(3, .82, .3)), 350, 9000)), (0, 0), (.07, 1), (.22, .6), (.36, 0), (2, 0)), .10, .50); put(o, tone(blade(2, .78, .45), 250, 7000), .43, .60)
+    put(o, dry(tone(hit(w, 0, .05, .18, 1.25), 150, 4000), 40), .47, .34); put(o, dry(tone(hit(load('L_deeppunch'), 0, .05, .15, .9), 90, 1800), 18), .55, .34); return fade(np.tanh(peak(o)*1.7), (0, 1), (.62, 1), (.798, 0)), .8
+def heap(o, r, t, g, n, spread, k=1):   # earth that lands on earth: one soft weight, then clods and crumbs that come after it
+    put(o, dry(tone(hit(load('L_bodyslam'), .10, .16, .30, .62*k), 42, 480), 9), t, .8*g); put(o, dry(tone(hit(load('L_rock_garbage'), .03, .09, .4, .52*k), 110, 3600), 16), t, 1.1*g); put(o, dry(tone(hit(load('L_snowstep'), 3.62, 3.72, .35, .55*k), 110, 3000), 13), t, .8*g)
+    for d in np.sort(r.exponential(spread, n)): put(o, dry(tone(hit(*bit(r, *CRUMBS), .10, r.uniform(.45, .95)*k), 170, 6000), 28), t+.02+d, g*.85*np.exp(-d/spread*.42)*r.uniform(.3, 1))
+def thrust(i):                          # the blade goes in at 0.05 s, and a boot drives it home at 0.32 s
+    r, o, k = np.random.default_rng(810+i), new(.7), (1, .9, 1.09)[i]; s = ((2.82, 2.92), (3.62, 3.72), (.81, .90))[i]
+    put(o, dry(tone(hit(load('L_snowstep'), *s, .32, .60*k), 130, 6500), 15), .05, .9); put(o, dry(tone(hit(load('L_rock_garbage'), .03, .09, .30, .62*k), 150, 6500), 17), .05, 1.1); put(o, dry(tone(hit(load('L_bodyslam'), .10, .16, .30, .85*k), 45, 420), 16), .05, .65); put(o, tone(blade(i, .74*k, .22), 350, 7500), .05, .34)
+    put(o, dry(tone(hit(load('L_deeppunch'), 0, .05, .2, .62*k), 60, 900), 14), .32, .42); put(o, fade(peak(tone(run(load('L_rock_cave'), .3+.35*i, line(.34, (0, .75*k), (.34, .45*k))), 220, 5000)), (0, 0), (.07, 1), (.34, 0)), .31, .50); put(o, dry(tone(hit(load('F_dirtrun'), *((2.17, 2.22), (3.37, 3.42), (1.79, 1.84))[i], .25, .6*k), 120, 4500), 14), .33, .42)
+    return fade(np.tanh(peak(o)*3.2), (0, 1), (.5, 1), (.698, 0)), .88
+def throw(i):                           # the swing, and at 0.30 s the earth lands on the heap
+    r, o, k = np.random.default_rng(820+i), new(1.0), (1, .92, 1.08)[i]; y = load('L_whooshlow7'); z = load('L_woodswish'); put(o, fade(peak(tone(pitch(cut(y, 1.2, 2.35), 3.6), 120, 2600)), (0, 0), (.10, .5), (.2, 1), (.3, 0), (2, 0)), 0, .30); put(o, tone(hit(z, *((.08, .2), (2.0, 2.1), (3.92, 4.02))[i], .16, .62*k, .03), 250, 5000), .11, .26)
+    for d in np.sort(r.uniform(.02, .2, 5)): put(o, tone(hit(*bit(r, *CRUMBS), .06, r.uniform(.8, 1.2)), 500, 6000), d, .10)       # what falls off the blade on the way
+    heap(o, r, .30, 1, 30, .13, k); return fade(np.tanh(peak(o)*3.0), (0, 1), (.75, 1), (.998, 0)), .88
+for i in range(3): CLIPS[f'Dig_Thrust_{i+1}'] = lambda i=i: thrust(i); CLIPS[f'Dig_Throw_{i+1}'] = lambda i=i: throw(i)
+@clip
+def Dig_Lift():                         # roots tear and the clod comes loose at about 0.3 s
+    r, o = np.random.default_rng(830), new(.6); put(o, fade(peak(tone(run(load('L_snowstep'), 2.84, line(.42, (0, .35), (.42, .7))), 100, 3800)), (0, 0), (.24, 1), (.42, 0)), .02, .8); put(o, fade(tone(creak(r, ((0, 25), (.3, 90)), hit(load('L_branch'), .41, .46, .06, .7)), 200, 4500), (0, 0), (.24, 1), (.33, 0), (2, 0)), 0, .45)
+    put(o, tone(hit(load('L_rock_garbage'), .03, .09, .25, .5), 90, 3000), .30, .75); put(o, tone(blade(3, .7, .2), 300, 5000), .30, .10)
+    for d in np.sort(r.exponential(.09, 14)): put(o, tone(hit(*bit(r, *CRUMBS), .07, r.uniform(.6, 1.1)), 250, 6000), .31+d, .3*np.exp(-d*6)*r.uniform(.3, 1))
+    return fade(np.tanh(peak(o)*1.6), (0, 1), (.42, 1), (.598, 0)), .8
+@clip
+def Dig_Wood():                         # the blade meets a plank at 0.05 s and scrapes along it until 0.7 s
+    r, o = np.random.default_rng(831), new(1.0); put(o, tone(hit(load('L_woodimp23'), 0, .05, .35, .72), 90, 6000), .05, 1); put(o, tone(blade(0, .8, .4), 300, 8000), .05, .5); put(o, tone(hit(load('L_rock_garbage'), .03, .09, .2, .7), 150, 4000), .05, .4); g = grit(r, .58, 300, 8500, .007, 2.5)
+    put(o, fade(peak(tone(rub(g, hit(load('L_woodimp23'), 0, .05, .06, .9)), 250, 6500))+.55*peak(tone(rub(g, blade(1, .85, .25)), 900, 9000))[:len(rub(g, hit(load('L_woodimp23'), 0, .05, .06, .9)))], (0, 0), (.12, 1), (.42, .8), (.60, 0), (3, 0)), .12, .42)
+    for d in r.uniform(.15, .7, 10): put(o, tone(hit(*bit(r, *CRUMBS), .06, r.uniform(.8, 1.2)), 400, 6000), d, .12)
+    return fade(np.tanh(peak(o)*1.7), (0, 1), (.75, 1), (.998, 0)), .88
+@clip
+def Dig_Hollow():                       # it knocks on something hollow at 0.05 s, and a big dark room underneath answers
+    o, w = new(1.8), new(1.8); put(w, dry(plank(2, .62, .33), 9), .05, 1); put(w, dry(tone(hit(load('L_woodimp23'), 0, .05, .4, .55), 60, 3000), 13), .05, .8); put(o, dry(tone(blade(2, .78, .35), 300, 7500), 10), .05, .42); put(w, boom(1.1, 92, 70, 9, 5), .05, .6); put(w, boom(.9, 186, 166, 9, 7), .05, .42)
+    o += w; put(o, tone(room(w, 1, .72, 60, 1100)-w, 60, 1100), .070, .42); put(o, tone(room(w, 1, .72, 100, 700)-w, 100, 700), .32, .16); return fade(np.tanh(peak(o)*1.9), (0, 1), (1.2, 1), (1.798, 0)), .92
+@clip
+def Earth_Collapse():                   # at 0.30 s the bottom of the grave gives way. It tumbles down stone steps until 2 s, trickles, and from 2.3 s cold air comes up
+    r, o, w = np.random.default_rng(833), new(3.6), new(3.6); put(o, fade(tone(creak(r, ((0, 12), (.30, 60)), plank(1, .7)), 120, 3500), (0, .1), (.29, 1), (.34, 0), (3, 0)), 0, .30)
+    for t, n, a, b, s, k, g, d in ((.30, 'L_boulder', 0, .05, 1.2, .62, 1, 5), (.30, 'L_cannonball', 0, .02, 1.0, .6, .8, 6), (.30, 'L_rock_garbage', .03, .09, .8, .45, 1.2, 7), (.30, 'L_deadlimb', .15, .25, .9, .62, .9, 5)): put(o, dry(tone(hit(load(n), a, b, s, k), 40, 6500), d), t, g)
+    put(o, boom(1.0, 84, 40, 5, 5), .30, .7); put(o, fade(peak(tone(pitch(cut(load('L_rock_cave'), .1, 2.1), .8), 160, 6000)), (0, 1), (.4, .7), (1.2, .25), (2.4, 0)), .32, .60)
+    for i, (t, k, g) in enumerate(((.56, .72, 1), (.80, .62, .95), (1.05, .8, .9), (1.30, .6, .8), (1.58, .7, .66), (1.84, .56, .52), (2.16, .66, .26))): put(w, dry(plank(i % 4, k, .4), 9), t, 1.1*g); put(w, dry(tone(hit(load(('L_stone15', 'L_brick', 'L_boulder')[i % 3]), 0, .05, .4, .6*k+.15), 110, 5500), 11), t+.012, .75*g); heap(w, r, t+.03, .32*g, 6, .06, k+.1)
+    for d in np.sort(r.exponential(.8, 60)): put(w, hit(*bit(r, *CRUMBS, *STONES), .09, r.uniform(.6, 1.2)), min(.45+d, 3.2), .50*np.exp(-d*.95)*r.uniform(.3, 1))
+    o += .8*w+.32*tone(room(w, 1, .85, 70, 2600)-w, 60, 2600); a = load('L_windgust11'); put(o, fade(peak(tone(pitch(cut(a, .9, 3.2), 1.45), 150, 2600)), (0, 0), (.6, 1), (.95, .8), (1.45, 0), (3, 0)), 2.10, .30)
+    return fade(np.tanh(peak(o)*2.3), (0, 1), (3.0, 1), (3.598, 0)), .94
+def bone(o, t, g, k=1):                 # an empty skull, touched: hard and dry, with a small hollow note
+    put(o, dry(tone(hit(load('L_guiro'), 1.94, 2.0, .05, .62*k), 350, 7000), 40), t, .55*g); put(o, dry(tone(hit(load('L_woodimp23'), 0, .05, .10, 1.9*k), 300, 6000), 60), t, .7*g); q = np.arange(int(.12*SR))/SR; put(o, sum(np.sin(2*np.pi*f*k*q)*np.exp(-q*d)*a for f, d, a in ((610, 42, 1), (1040, 60, .6), (1730, 85, .35), (2650, 120, .2)))*np.clip(q/.0006, 0, 1), t, .42*g)
+def wire(o, r, t, g): put(o, tone(hit(load('F_links'), *((3.09, 3.14), (5.80, 5.86), (6.36, 6.42), (8.90, 8.96))[r.integers(4)], .05, r.uniform(1.1, 1.5)), 3000, 14000), t, g)
+def cloth(s, a, k=1, lo=250, hi=7000): return peak(tone(run(load('L_iceflap'), a, np.full(int(s*SR), k)), lo, hi))
+@clip
+def Skull_Take():                       # off the sack: the cloth until 0.3 s, bone at 0.16 and 0.34 s, the wire in its jaw
+    r, o = np.random.default_rng(840), new(.7); put(o, fade(cloth(.45, .05, .8), (0, 0), (.12, 1), (.45, 0)), 0, .24); put(o, fade(peak(tone(cut(load('L_sail'), 0, .5), 300, 6000)), (0, 0), (.1, 1), (.35, 0), (2, 0)), .04, .14); bone(o, .16, .8, 1); bone(o, .34, .45, 1.12)
+    for t, g in ((.17, .22), (.22, .13), (.35, .20), (.41, .14), (.45, .08), (.52, .05)): wire(o, r, t, g)
+    return fade(np.tanh(peak(o)*1.4), (0, 1), (.55, 1), (.698, 0)), .75
+@clip
+def Skull_Set():                        # down on the boards at 0.15 s; the jaw comes to rest after it
+    r, o = np.random.default_rng(841), new(.9); put(o, fade(cloth(.2, .4, .9), (0, 0), (.1, 1), (.2, 0)), 0, .10); put(o, tone(plank(3, .85, .22), 70, 2600), .15, .85); put(o, tone(hit(load('L_woodimp23'), 0, .05, .3, .85), 90, 5000), .15, .5); bone(o, .15, 1.1, .92); bone(o, .235, .35, 1.05); bone(o, .285, .18, 1.1)
+    for t, g in ((.16, .16), (.24, .14), (.30, .08), (.36, .04)): wire(o, r, t, g)
+    return fade(np.tanh(peak(room(o, .28, 1.9, 120))*1.6), (0, 1), (.6, 1), (.898, 0)), .85
+def bell(s, f=164, sour=1):             # one stroke of a great old bell: its true partials, each a pair that beats, and one that doesn't belong. The clapper is a recorded blow on thick iron
+    t = np.arange(int(s*SR))/SR; o = np.zeros(len(t)); r = np.random.default_rng(1650)
+    for k, a, d, b in ((.5, .85, .22, .23), (1, .95, .42, .41), (1.19, 1.0, .36, .62), (1.262, .52*sour, .42, .35), (1.5, .32, .8, .8), (2, .95, .62, .9), (2.51, .34, 1.1, 1.3), (2.66, .30, 1.2, 1.1), (3.01, .42, 1.4, 1.7), (3.37, .16*sour, 1.6, 2.1), (4.17, .42, 2.0, 2.2), (5.43, .34, 2.8, 2.6), (6.79, .27, 3.8, 3), (8.21, .20, 5, 3), (9.7, .15, 7, 3), (11.4, .11, 9, 3), (13.3, .08, 12, 3)):
+        for e, g in ((-b/2, 1), (b/2, .72)): o += g*a*np.exp(-t*d)*np.sin(2*np.pi*(f*k+e)*t+r.uniform(0, 6.28))
+    o *= np.clip(t/.0015, 0, 1); put(o, tone(hit(load('L_ironthick'), 0, .02, .30, .42), 180, 6500), 0, 4.5); put(o, tone(hit(load('L_barrel'), 4.55, 4.6, .3, .45), 70, 900), 0, 2.4); return peak(o)
+@clip
+def Bell_Toll():                        # the clapper strikes at 0.01 s. High above, through the floor of the belfry, in a stone church; strokes follow each other every 2 s
+    o = new(7); put(o, tone(bell(6.99), 50, 4200), .01, 1); o = room(o, .40, .8, 80, 3200); return fade(np.tanh(peak(o)*1.15), (0, 1), (4, 1), (5.6, .5), (6.98, 0)), .85
+WET = (('L_splat', 0, .05), ('L_splat', .10, .16), ('L_dagger', 1.27, 1.33), ('L_dagger', 3.92, 3.98), ('L_dagger', 4.71, 4.77), ('L_waterdeep', .17, .23), ('L_waterdeep', .87, .93), ('L_waterdeep', 1.12, 1.18), ('L_submerge', .02, .08), ('L_dwater', 1.0, 1.06), ('L_bubble', .13, .20), ('L_grit', 0, .04), ('L_axe', 4.83, 4.90))
+@clip
+def Blood_Draw():                       # it crawls over the boards and from about 7.3 s up the wall, always faster, with a sizzle under it that climbs. Cut off dead at 10.8 s
+    r, o = np.random.default_rng(850), new(10.8); T, U = 0, 10.8
+    while T < U-.03:
+        u = T/U; put(o, tone(hit(*bit(r, *WET), r.uniform(.14, .34), r.uniform(.42, .78)+.22*u, .004), 90, 2300+2200*u), T, (.45+.75*u)*r.uniform(.35, 1)); T += r.uniform(.6, 1.4)*(.17-.115*u)
+    n = len(o); x = load('L_submerge'); y = np.concatenate([loop(x, .35, 1.25, .2)]*24); c = np.clip(np.interp(np.arange(n)/SR, np.arange(0, 10.9, .05), r.uniform(.3, 1, 218)), 0, 1); put(o, peak(tone(run(y, .5, line(U, (0, .55), (U, 1.0))), 120, 1900))*c*line(U, (0, .35), (U, 1)), 0, .55)        # the thick of it, one slow slide
+    f = np.interp(np.arange(n)/SR, np.arange(0, 10.9, .012), r.uniform(0, 1, 909)**3); s = sum(rms(tone(r.normal(size=n), lo, hi))*line(U, *e) for lo, hi, e in ((1200, 3800, ((0, 1), (4, 1), (8, .2), (U, .1))), (2600, 6500, ((0, .1), (4, .8), (8, 1), (U, .5))), (4800, 12000, ((0, 0), (6, .2), (9, .8), (U, 1.1)))))      # it sizzles, higher and higher
+    put(o, peak(s*(.25+f))*line(U, (0, .05), (3, .14), (7.3, .42), (U, 1)), 0, .62)
+    g = tone(run(load('L_ignition'), .3, line(U, (0, .5), (U, 1.05))), 60, 900); put(o, peak(g)*line(U, (0, .08), (7.3, .45), (U, 1)), 0, .5); z = np.cumsum(line(U, (0, 92), (7.3, 138), (U, 233)))/SR*2*np.pi; put(o, (np.sin(z)+.5*np.sin(2.01*z)+.3*np.sin(3.02*z+1))*line(U, (0, .02), (5, .10), (U, .55))*(.75+.25*c), 0, .32)
+    return fade(np.tanh(peak(o)*2.2)*line(U, (0, .42), (7.3, .8), (U, 1)), (0, 0), (.05, 1), (10.797, 1), (10.8, 0)), .92
+@clip
+def Plaster_Crack():                    # single ticks from 0.1 s that become cracks, faster and faster. Cut off dead at 3.5 s
+    r, o, T = np.random.default_rng(851), new(3.5), .1
+    P = (('L_icecrack', 0, .05), ('L_icecrack', .40, .46), ('L_brick', .39, .44), ('L_stone15', .66, .70), ('L_stone41', .67, .72), ('L_rock_garbage', .32, .37), ('L_ice_chisel', .06, .1), ('L_ice_crow', .26, .30), ('L_deadlimb', .18, .23), ('L_wood_sawdust', 1.12, 1.16))
+    while T < 3.48:
+        u = T/3.5; put(o, tone(hit(*bit(r, *P), .05+.22*u, r.uniform(.75, 1.35)-.35*u), 200-80*u, 11000), T, (.18+.85*u**1.7)*r.uniform(.5, 1)); T += (.42*(1-u)**1.7+.012)*r.uniform(.6, 1.4)
+    for t, k, g in ((1.55, .8, .35), (2.25, .7, .5), (2.72, .62, .62), (3.02, .6, .75), (3.25, .55, .95)): put(o, tone(hit(load('L_stone15'), 0, .05, .5, k), 70, 7000), t, g); put(o, tone(hit(load('L_boulder'), 0, .05, .5, k), 40, 900), t, .7*g)       # the wall behind the plaster gives a little
+    put(o, peak(tone(run(np.tile(cut(load('L_rock_cave'), .3, 2.0, .1, .1), 3), 0, line(3.5, (0, 1.1), (3.5, .8))), 900, 9000))*line(3.5, (0, 0), (.8, .03), (2.2, .25), (3.5, 1)), 0, .5); put(o, tone(creak(r, ((0, 5), (2, 14), (3.5, 48)), hit(load('L_boulder'), 0, .05, .25, .55)), 45, 1500)[:len(o)]*line(3.5, (0, 0), (1.2, .1), (3.5, 1)), 0, .6)
+    return fade(np.tanh(peak(room(o, .22, 1.8, 120))*2.4), (0, 1), (3.497, 1), (3.5, 0)), .94
+@clip
+def Wall_Burst():                       # the wall comes at you at 0.01 s: the loudest moment of the scene. Bricks land all round until about 3 s, then only dust
+    r, o = np.random.default_rng(852), wide(5)
+    for n, a, b, s, k, g, side in (('L_cannonball', 0, .02, 2.6, .62, 1, 0), ('L_imp38', 0, .02, 2.2, .8, 1, 0), ('L_stone15', 0, .05, 1.6, .55, .9, -.6), ('L_stone41', 0, .05, 1.8, .6, .9, .6), ('L_boulder', 0, .05, 1.2, .55, .9, .3), ('L_brick', 0, .05, .9, .55, .7, -.3), ('L_collapse', 0, .05, .9, .65, .8, .4), ('L_carton', 0, .1, .5, .7, .7, -.2), ('L_metalboom', 0, .1, 1.6, .62, .28, 0)): lay(o, tone(hit(load(n), a, b, s, k), 34, 14000), .01, g*(1 if k > .7 else 1.15), side)
+    lay(o, boom(1.6, 112, 38, 7, 3), .01, .85); lay(o, boom(1.2, 230, 96, 9, 4.5), .01, .8)
+    for t, n, k, g, side in ((.09, 'L_stone41', .72, .8, -.8), (.17, 'L_brick', .6, .8, .8), (.26, 'L_boulder', .7, .75, -.5), (.38, 'L_stone15', .7, .7, .6), (.55, 'L_collapse', .6, .6, -.2), (.78, 'L_boulder', .58, .6, .9), (1.12, 'L_stone15', .62, .42, -.9), (1.55, 'L_boulder', .66, .33, .4)): lay(o, tone(hit(load(n), 0, .05, 1, k), 70, 12000), t, 1.25*g, side)
+    for d in np.sort(r.exponential(.95, 170)):
+        if d < 3: lay(o, tone(hit(*bit(r, *STONES), r.uniform(.10, .28), r.uniform(.5, 1.15)), 100, 12000), .06+d, 1.25*np.exp(-d*.62)*r.uniform(.25, 1), r.uniform(-1, 1))
+    for d in np.sort(r.uniform(.8, 3.0, 46)): lay(o, tone(hit(*bit(r, *STONES), r.uniform(.12, .3), r.uniform(.5, 1)), 100, 11000), d, (.75-.17*d)*r.uniform(.35, 1), r.uniform(-1, 1))      # these fall further off
+    for d in np.sort(r.uniform(.4, 4.3, 90)): lay(o, hit(*bit(r, *CRUMBS), .07, r.uniform(.8, 1.4)), d, .34*np.exp(-d*.6)*r.uniform(.3, 1), r.uniform(-1, 1))
+    for c, a in ((-.8, .25), (.8, .5)): lay(o, fade(peak(tone(run(np.tile(cut(load('L_rock_cave'), a, 2.2, .2, .2), 4), 0, np.full(int(4.7*SR), .85)), 700, 8500)), (0, .8), (.6, 1), (1.8, .4), (3.2, .16), (4.7, 0)), .1, .75, c)
+    o = room(o, .30, 1.1, 90, 7000); o = o/np.abs(o).max(); return fade(np.tanh(o*4.6), (0, 1), (3.4, 1), (4.99, 0)), .98
+@clip
+def Drip():                             # a stone cellar: a drop at 0.60 s, and another at 2.70 s
+    o, d = new(4), load('b_1384')
+    for t, a, k, g in ((.60, 1.56, .82, 1), (2.70, 7.28, .72, .5)): put(o, tone(hit(d, a, a+.10, .30, k), 250, 9000), t, g); put(o, tone(hit(load('L_waterdeep'), .17, .23, .12, 1.5), 300, 5000), t+.004, .16*g)
+    w = room(o, 1, 1.15, 250, 6500)-o; x = o+.55*w; put(x, w, .095, .22); put(x, tone(w, 300, 2600), .23, .10); return fade(x, (0, 1), (3.4, 1), (3.99, 0)), .7
+@clip
+def Bars_Slam():                        # he hits the bars at 0.01 s
+    o = new(2.4)
+    for n, a, b, s, k, g in (('L_creepy', .1, .3, 1.8, .82, 1), ('L_metalhit', .05, .2, 1.2, .72, .9), ('L_demolisher', 0, .3, 1.0, .75, .9), ('L_shield', 0, .1, .9, .6, .8), ('L_ironthick', 0, .02, .6, .5, .7), ('L_metalboom', 0, .1, 2.2, .7, .6), ('L_cannonball', 0, .02, 1.0, .7, .7), ('F_gate3', .33, .5, 2.2, .72, .8), ('L_bodyslam', .10, .16, .4, .7, .7), ('F_chainplate', 0, .1, 1.6, .8, .5)): put(o, hit(load(n), a, b, s, k), .01, g)
+    put(o, boom(.9, 120, 44, 12, 5), .01, .9); c = load('F_quickchain')
+    for t, a, k, g in ((.03, .33, .55, .9), (.10, 7.52, .5, .75), (.17, 13.9, .6, .5)): put(o, hit(c, a, a+.1, .6, k), t, g)
+    for t, n, a, k, g in ((.13, 'L_creepy', 3.4, .9, .55), (.21, 'L_metalhit', .05, .95, .35), (.36, 'L_shield', 2.4, .75, .22)): put(o, hit(load(n), a, a+.15, .8, k), t, g)
+    put(o, fade(peak(tone(run(load('F_gate2'), 2.2, np.full(int(2.2*SR), .62)), 90, 3500)), (0, 0), (.15, 1), (.8, .5), (2.1, 0), (3, 0)), .12, .28); return fade(np.tanh(peak(room(o, .25, 1.4, 90))*3.6), (0, 1), (.7, 1), (2.398, 0)), .98
+@clip
+def Bars_Strain():                      # one slow, enormous pull that rises. Cut off at 3.0 s
+    r, o = np.random.default_rng(861), new(3); g, h = load('F_gate'), load('F_gate2'); iron = hit(load('L_ironthick'), 3.58, 3.62, .16, .42)
+    put(o, peak(tone(run(g, 3.7, line(3, (0, .34), (1.6, .50), (3, .86))), 70, 5000))*line(3, (0, 0), (.25, .4), (2, .8), (3, 1)), 0, .8); put(o, peak(run(h, .2, line(3, (0, .30), (3, .62))))*line(3, (0, 0), (.8, .3), (3, 1)), 0, .6)
+    put(o, tone(creak(r, ((0, 9), (1.4, 24), (3, 85)), iron), 60, 6000)[:len(o)]*line(3, (0, .15), (1.5, .5), (3, 1)), 0, .7); put(o, peak(tone(run(load('L_groan8'), 1.2, line(3, (0, .8), (3, 1.5))), 45, 1500))*line(3, (0, .1), (3, 1)), 0, .6)
+    for t, k, v in ((.55, .6, .3), (1.25, .55, .38), (1.85, .7, .45), (2.3, .5, .55), (2.62, .62, .65), (2.85, .55, .75)): put(o, hit(load('L_metalhit'), .05, .2, .6, k), t, .55*v); put(o, tone(hit(*bit(r, *STONES), .25, .7), 100, 6000), t+.02, .5*v)       # the wall lets go of them, a little at a time
+    return fade(np.tanh(peak(room(o, .22, 1.4, 90))*2.4), (0, 1), (2.997, 1), (3, 0)), .94
+@clip
+def Bars_Burst():                       # torn out of the wall at 0.01 s; they clang away over the stone floor until about 2 s
+    r, o = np.random.default_rng(862), new(3.2)
+    for n, a, b, s, k, g in (('L_creepy', 3.4, 3.55, 1.6, .75, 1), ('L_metalhit', .05, .2, 1.2, .8, .9), ('L_demolisher', 0, .3, 1, .7, .8), ('L_boulder', 0, .05, 1.2, .6, .9), ('L_stone15', 0, .05, 1.2, .62, .8), ('L_cannonball', 0, .02, 1.2, .65, .8), ('F_gate3', .33, .5, 1.8, .8, .6), ('L_metalboom', 0, .1, 2, .8, .45)): put(o, hit(load(n), a, b, s, k), .01, g)
+    put(o, boom(1, 100, 38, 8, 4), .01, .9); I = load('L_ironthick'); T = np.array([0, 1.8, 3.59, 5.35, 7.02, 8.7, 10.34, 12.03])
+    for t, i, k, g in ((.30, 1, .52, .9), (.47, 2, .62, .75), (.55, 3, .47, .7), (.74, 4, .70, .6), (.93, 5, .55, .75), (1.08, 6, .66, .5), (1.21, 7, .50, .55), (1.31, 1, .74, .36), (1.40, 2, .58, .36), (1.50, 3, .68, .27), (1.57, 4, .62, .22), (1.64, 6, .7, .17), (1.70, 7, .66, .13), (1.76, 5, .72, .1)): put(o, hit(I, T[i]-.02 if i else 0, T[i]+.03, .9, k), t, 1.6*g); put(o, tone(blade(i % 4, .55*k+.2, .6), 250, 9000), t, .8*g); put(o, dry(tone(hit(load('F_rustygate'), 2.66, 2.7, .7, 1.1*k), 200, 6000), 4), t, .5*g); put(o, tone(hit(*bit(r, *STONES), .15, .6), 60, 3000), t, .35*g)
+    for d in np.sort(r.exponential(.5, 40)): put(o, hit(*bit(r, *STONES, *CRUMBS), .09, r.uniform(.6, 1.1)), min(.05+d, 2.6), .3*np.exp(-d*1.2)*r.uniform(.3, 1))
+    return fade(np.tanh(peak(room(o, .24, 1.3, 90))*3.2), (0, 1), (2.2, 1), (3.198, 0)), .97
+@clip
+def Chains_Tear():                      # two chains: the first breaks at 0.10 s, the second at 0.65 s, and the links rain down
+    c, l, q, o = load('F_chain'), load('F_links'), load('F_quickchain'), new(1.6)
+    for t, k, g in ((.10, 1, .92), (.65, .88, 1)):
+        put(o, fade(peak(pitch(cut(load('F_chain2'), 1.02, 1.30, .02, .004), .8*k*2.6)), (0, .1), (.09, .8), (.10, 1)), t-.10, .30); put(o, hit(load('L_metalhit'), .05, .2, .5, 1.05*k), t, g); put(o, hit(load('L_demolisher'), 0, .3, .4, 1.3*k), t, .8*g); put(o, hit(load('L_creepy'), 3.4, 3.55, .5, 1.1*k), t, .5*g); put(o, hit(c, 54.55, 54.75, .25, .62*k), t+.002, .6*g); put(o, boom(.4, 130, 60, 14, 9), t, .55*g); put(o, hit(q, *((.33, .43) if k == 1 else (7.52, 7.62)), .55, .62*k), t+.05, .5*g)
+        for d, a, v in ((.16, 8.86, .5), (.24, 3.80, .36), (.31, 9.75, .40), (.40, 5.84, .28), (.50, 4.88, .2), (.62, 1.98, .15), (.72, 9.05, .1)): put(o, hit(l, a, a+.12, .24, .68*k), t+d, v*g)
+    return fade(np.tanh(peak(o)*2.5), (0, 1), (1.3, 1), (1.598, 0)), .95
+@clip
+def Chains_Drag():                      # a loop, 4 s: broken chains drawn softly over stone and earth
+    r, o = np.random.default_rng(864), new(4); a, b = load('b_0360'), load('b_0361'); link = hit(load('F_chain'), 54.55, 54.75, .12, .5); iron = dry(hit(load('L_ironthick'), 0, .02, .16, .7), 14)
+    for t, x, s, e, k, g in ((0, a, .12, 1.0, .55, .34), (1.05, b, .08, 1.35, .58, .40), (2.6, a, .12, 1.1, .5, .34), (3.2, b, .35, 1.2, .62, .26)): ring(o, tone(peak(pitch(cut(x, s, e, .12, .25), k)), 250, 6500), t, g)
+    y = tone(rub(grit(r, 4.8, 200, 2600, .03, 2), link), 200, 4500); ring(o, peak(turn(y, .4, 4, .3)), 0, .10); y = grit(r, 4.8, 110, 1500, .05, 1.4); ring(o, peak(turn(y, .4, 4, .3)), 0, .24)       # the links, and what they are drawn over
+    for t in np.sort(r.uniform(0, 4, 38)): v = r.uniform(.15, 1); ring(o, dry(tone(hit(load('F_links'), *((3.09, 3.14), (5.80, 5.86), (6.36, 6.42), (8.90, 8.96), (5.08, 5.14))[r.integers(5)], .10, r.uniform(.42, .7)), 400, 8000), 20), t, .8*v); ring(o, tone(iron, 200, 5000), t+.004, .42*v)
+    return np.tanh(peak(o)*1.5), .6
+@clip
+def Devil_Wake():                       # next to nothing; at 1.0 s two embers catch in the dark, a breath of fire is drawn in, and the air grows heavy
+    r, o = np.random.default_rng(870), new(2.6); w = load('L_windflow'); put(o, fade(rms(tone(cut(w, 0, 2.5, .3, .3), 90, 500)), (0, 0), (.6, 1), (1, 1), (1.4, 0), (3, 0)), 0, .010); b = load('L_fireburst'); f = load('L_torch')
+    for t, k in ((1.0, 1.25), (1.055, 1.05)): put(o, tone(hit(load('L_wood_sawdust'), 1.75, 1.78, .03, k), 1200, 12000), t, .42); put(o, fade(peak(tone(pitch(cut(f, .10, .7), 1.5*k), 350, 6000)), (0, 1), (.10, .5), (.3, 0), (2, 0)), t, .30)
+    x = peak(tone(pitch(cut(b, 1.6, 3.1), 1.5), 260, 7500))[::-1]; put(o, fade(x, (0, .15), (.45, .8), (.62, 1), (.80, 0), (2, 0)), 1.02, .85); put(o, fade(peak(tone(pitch(cut(f, .05, 1.1), .85), 200, 4000))[::-1], (0, 0), (.6, 1), (.75, 0), (2, 0)), 1.02, .45); s = np.arange(int(1.5*SR))/SR; e = np.interp(s, (0, .45, .75, 1.45), (0, .3, 1, 0))**1.3
+    put(o, sum(np.sin(2*np.pi*f0*s+p)*a for f0, a, p in ((46, .62, 0), (48.3, .45, 1), (92.4, .50, 2), (138.5, .42, 0), (185, .36, 1), (277, .24, 2), (371, .14, 0)))*e, 1.10, .42); put(o, peak(tone(run(load('L_ignition'), 2, np.full(int(1.5*SR), .8)), 80, 700))*np.interp(np.arange(int(1.5*SR))/SR, (0, .5, .8, 1.45), (0, .3, 1, 0)), 1.05, .5)
+    return fade(np.tanh(peak(o)*1.5), (0, 1), (2.2, 1), (2.598, 0)), .85
+def crack(o, r, t, g, k=1):             # one old joint: the crack itself, and the small ones that run after it
+    put(o, dry(tone(hit(load('L_whip'), .45, .5, .05, .62*k), 200, 11000), 40), t, .7*g); put(o, dry(tone(hit(load('L_deadlimb'), .15, .25, .20, .72*k), 100, 9000), 22), t, 1.0*g); put(o, dry(tone(hit(load('L_dagger'), 3.92, 3.98, .15, .7*k), 90, 5000), 20), t+.003, .4*g)
+    for d in np.cumsum(r.uniform(.008, .03, 6)): put(o, tone(hit(*bit(r, *JOINTS), .04, r.uniform(.7, 1.15)*k), 250, 9000), t+d, g*r.uniform(.2, .55))
+@clip
+def Devil_Rise():                       # old cloth, and joints that haven't moved for a hundred and fifty years: the back, the knees, the shoulders, and last the neck
+    r, o = np.random.default_rng(871), new(4.5); s = load('L_sail')
+    for t, a, l, k, g in ((0, 0, 1.3, .55, .5), (1.0, .9, 1.5, .5, .7), (2.1, .2, 1.6, .6, .75), (3.1, 1.0, 1.2, .5, .5)): put(o, fade(cloth(l, a, k, 110, 3600), (0, 0), (l*.45, 1), (l, 0)), t, .26*g); put(o, fade(peak(tone(pitch(cut(s, 0, .7), .45), 70, 1800)), (0, 0), (l*.4, 1), (l, 0), (4, 0)), t+.1, .26*g)
+    for t, g, k in ((.45, .5, 1.15), (.72, .38, 1.3), (1.18, .75, .95), (1.36, .45, 1.2), (1.74, .55, 1.1), (2.05, .9, .85), (2.38, .5, 1.15), (2.62, .6, 1.0), (3.02, 1.0, .78), (3.30, .4, 1.25), (3.62, .85, .85), (3.74, .5, 1.1)): crack(o, r, t, 1.1*g, k)
+    q = tone(creak(r, ((0, 14), (1.5, 30), (3.4, 12)), hit(load('L_deadlimb'), .15, .25, .08, .55)), 80, 2500); put(o, fade(q, (0, 0), (1.6, 1), (3.3, 0), (6, 0)), .4, .30); put(o, boom(.8, 70, 48, 5, 5), 2.05, .30); return fade(np.tanh(peak(room(o, .22, 1.4, 90))*2), (0, 1), (3.9, 1), (4.498, 0)), .92
+def step(i):                            # one slow, heavy tread at 0.05 s: weight, earth, dead leaves, and the robe that follows
+    r, o, k = np.random.default_rng(880+i), new(.9), (1, .93, 1.06)[i]; put(o, dry(tone(hit(load('L_bodyslam'), .10, .16, .40, .66*k), 50, 900), 10), .05, 1); put(o, boom(.35, 105, 58, 16, 14), .05, .5); put(o, dry(tone(hit(load('L_deeppunch'), 0, .05, .3, .6*k), 90, 2200), 14), .05, .9); put(o, dry(tone(hit(load('F_dirtrun'), *((2.17, 2.22), (3.37, 3.42), (1.79, 1.84))[i], .3, .55*k), 120, 5500), 10), .05, 1.1); put(o, dry(tone(hit(load('L_rock_garbage'), .03, .09, .3, .5*k), 120, 3500), 16), .055, .8)
+    put(o, dry(tone(hit(load('L_branch'), 0, .03, .45, .75*k), 500, 9000), 8), .055, .42); x = load('L_bamboo'); put(o, fade(peak(tone(pitch(cut(x, (.05, .95, 2.75)[i], (.55, 1.6, 3.4)[i]), .9*k), 700, 8000)), (0, 0), (.08, 1), (.4, 0), (2, 0)), .08, .26)
+    for d in np.sort(r.exponential(.10, 12)): put(o, dry(tone(hit(*bit(r, *JOINTS, *CRUMBS), .05, r.uniform(.8, 1.3)), 500, 9000), 30), .07+d, .32*np.exp(-d*5)*r.uniform(.3, 1))
+    put(o, fade(cloth(.6, .1+.5*i, .6, 120, 3500), (0, 0), (.25, 1), (.6, 0)), .22, .26); return fade(np.tanh(peak(o)*2.8), (0, 1), (.6, 1), (.898, 0)), .9
+for i in range(3): CLIPS[f'Devil_Step_{i+1}'] = lambda i=i: step(i)
+@clip
+def Devil_Near():                       # a loop, 6 s: he is close. Violins too near each other, and a pulse of 130 a minute, 13 beats
+    r, o, n = np.random.default_rng(890), wide(6), 6*SR; t = np.arange(n)/n
+    for name, k, g, side in (('V_violins_B4', 1, .8, -.7), ('V_violins_B4', 1.0595, .8, .7), ('V_violins_D5', 1.19, .5, -.3), ('V_violins_D5', 1.262, .5, .4), ('V_violins_G4', .944, .55, .9), ('V_violins_G4', 1.0, .5, -.9)):
+        x = run(load(name), 1, np.full(int(7.2*SR), k)+.004*np.sin(np.arange(int(7.2*SR))/SR*2*np.pi*r.uniform(5, 7))); y = rms(tone(x, 350, 9000)); y = rms(turn(y, .9, 6, .8)); q = 13*2; y = y*(.62+.38*np.abs(np.cos(np.pi*(q*t+r.random()*.3)))**1.5)*sway(r, n, .55, 1, 5); lay(o, y, 0, g, side, True)       # they tremble twice to every beat
+    x = rms(turn(tone(run(load('F_gate'), 3.6, np.full(int(7*SR), .62)), 200, 3000), .8, 6, .7)); lay(o, x, 0, .30, 0, True); o = o/np.abs(o).max(); p = wide(6); b = dry(tone(hit(load('L_bodyslam'), .10, .16, .22, .8), 80, 1400), 18)
+    for i in range(13):
+        for d, g in ((0, 1), (.155, .62)): lay(p, boom(.2, 120, 66, 25, 24), i*6/13+d, .8*g, 0, True); lay(p, b, i*6/13+d, .9*g, 0, True)
+    return np.tanh(room(o*.85+.55*p/np.abs(p).max(), .25, 1, 200, 6000, True)*1.5), .85
+@clip
+def Catch_Grab():                       # a rush from 0; at 0.55 s cloth and a hand close over the ears, at 1.15 s the neck breaks, and at 1.32 s it is cut off dead
+    r, o = np.random.default_rng(891), new(1.5); y = load('L_windgust11'); put(o, peak(tone(run(y, .75, line(.57, (0, 1.4), (.57, 2.6))), 90, 6000))*line(.57, (0, .05), (.35, .4), (.535, 1), (.55, .1), (.57, 0)), 0, .7); put(o, peak(tone(run(load('L_sail'), 0, np.full(int(.5*SR), .9))[::-1], 120, 7000))*line(.5, (0, 0), (.45, 1), (.5, 0)), .05, .5)
+    m = new(1.5); put(m, dry(hit(load('L_deeppunch'), 0, .05, .3, .75), 9), .55, 1.3); put(m, dry(tone(hit(load('F_slap'), .93, .99, .12, .6), 150, 3500), 25), .55, .8); put(m, dry(tone(hit(load('L_bodyslam'), .10, .16, .4, .7), 50, 900), 8), .55, .7); put(m, fade(cloth(.6, .1, .7, 80, 1100), (0, 1), (.2, .5), (.6, .15)), .56, .55); put(m, tone(hit(load('L_splat'), 0, .05, .2, .7), 80, 1200), .56, .35); o += m
+    for t in (.72, .87, 1.02): put(o, boom(.13, 90, 55, 20, 22), t, .5)       # the player's own heart, with everything else shut out
+    x = rms(tone(r.normal(size=int(.62*SR)), 90, 330)); put(o, x*line(.62, (0, 0), (.1, 1), (.62, 1)), .56, .045); put(o, fade(tone(creak(r, ((0, 22), (.32, 95)), hit(load('L_deadlimb'), .15, .25, .05, .7)), 150, 3500), (0, 0), (.3, 1), (.34, 0), (2, 0)), .84, .30)
+    crack(o, r, 1.15, 1.5, .8); put(o, tone(hit(load('L_axe'), 9.6, 9.75, .3, .8), 60, 7000), 1.153, .6); put(o, hit(load('L_icecrack'), 0, .05, .1, .8), 1.15, .7); put(o, boom(.25, 110, 50, 18, 10), 1.15, .8); return fade(np.tanh(peak(o)*2.8), (0, 1), (1.317, 1), (1.32, 0), (2, 0)), .97
+@clip
+def Death_Tone():                       # one toll, far away, and long cold air
+    r, o = np.random.default_rng(892), wide(9); b = tone(bell(8.8, 146), 60, 1500); d = new(9); put(d, b, .12, 1); w = np.stack([room(d, 1, .62, 80, 1500), room(d, 1, .60, 80, 1500)], 1)-.55*d[:, None]; o += w/np.abs(w).max()*.8
+    for side, s, k in ((-.8, 1.0, .5), (.8, 0, .46), (0, 2.2, .4)): x = run(load('L_windflow'), s, np.full(int(8.9*SR), k)); lay(o, fade(rms(tone(x, 170, 1100)), (0, 0), (2.4, 1), (5.5, .8), (8.8, 0)), .05, .050, side)
+    for c in 0, 1: o[:, c] += rms(tone(r.normal(size=len(o)), 1800, 6000))*np.interp(np.arange(len(o))/SR, (0, 3, 5.5, 8.8), (0, .0075, .006, 0))
+    o[:, 0] += boom(9, 49, 49, 1, .35)*.07; o[:, 1] += boom(9, 49.4, 49.4, 1, .35)*.07; return fade(np.tanh(peak(o)*1.2), (0, 1), (6.5, 1), (8.98, 0)), .8
+@clip
+def Lamp_Snuff():                       # the flame flutters and goes at 0.38 s
+    r, o = np.random.default_rng(893), new(.8); x = peak(tone(run(load('L_firewind'), 1.0, np.full(int(.5*SR), 1.3)), 120, 5000)); f = np.abs(np.sin(2*np.pi*np.cumsum(line(.5, (0, 9), (.38, 24), (.5, 24)))/SR))**.8; put(o, x*f*line(.5, (0, .15), (.12, .7), (.34, 1), (.40, .1), (.5, 0)), 0, .9)
+    y = peak(tone(pitch(cut(load('L_torch'), .1, .9), 1.7), 180, 5500)); put(o, fade(y, (0, 0), (.03, 1), (.12, .5), (.4, 0), (2, 0)), .36, .75); put(o, boom(.16, 150, 90, 14, 24), .37, .22); put(o, fade(peak(tone(cut(load('b_1486'), 2, 2.4), 2500, 9000)), (0, 0), (.05, 1), (.35, 0), (1, 0)), .42, .07); return fade(np.tanh(peak(o)*1.5), (0, 0), (.02, 1), (.6, 1), (.798, 0)), .75
+@clip
+def Book_Fall():                        # flat on the boards at 0.05 s; it opens, and the pages settle
+    j, o = load('F_jtoss'), new(.8); put(o, dry(hit(j, 5.98, 6.02, .4, .9), 10), .05, .9); put(o, tone(hit(load('F_journal'), 7.20, 7.26, .3, .85), 70, 7000), .05, .7); put(o, dry(tone(plank(0, .8, .24), 80, 2600), 10), .05, 1); put(o, dry(tone(hit(load('L_carton'), 0, .1, .25, 1.1), 60, 800), 12), .05, .7)
+    put(o, dry(tone(hit(j, 9.86, 9.90, .25, 1.05), 200, 8000), 14), .19, .26); put(o, fade(peak(tone(pitch(cut(j, 9.6, 10.1), 1.1), 900, 9000)), (0, 0), (.1, 1), (.42, 0), (2, 0)), .22, .13); return fade(np.tanh(peak(o)*1.9), (0, 1), (.5, 1), (.798, 0)), .86
+@clip
+def Fire_Row():                         # a row of candles catches, one after the other but all within 0.25 s
+    r, o = np.random.default_rng(895), new(1.2); f, b = load('L_torch'), load('L_fireburst')
+    for t, k, g in ((0, 1.35, .5), (.05, 1.15, .7), (.10, 1.45, .55), (.15, 1.0, .9), (.21, 1.25, .6)): put(o, tone(hit(load('L_wood_sawdust'), 1.75, 1.78, .02, r.uniform(1, 1.4)), 1500, 12000), t, .10); put(o, fade(peak(tone(pitch(cut(f, .08, 1.0), k), 90, 5500)), (0, 0), (.04, 1), (.2, .5), (.6, 0), (2, 0)), t, .6*g)
+    put(o, fade(peak(tone(pitch(cut(b, 1.8, 3.5), 1.7), 80, 4500)), (0, 0), (.10, 1), (.35, .4), (.95, 0), (2, 0)), .03, .6); return fade(np.tanh(peak(o)*1.6), (0, 1), (.8, 1), (1.198, 0)), .8
 def ending():
     for n, f in CLIPS.items():
         if not ONLY or n in ONLY.split(','): save(n, *f())
@@ -193,17 +453,17 @@ x = np.tanh(peak(o)*2.4); a, b, f = int(1.12*SR), int(1.82*SR), int(.05*SR); k =
 save('Spider_Scare', np.concatenate([x[:a], x[a:a+f]*(1-k)+x[b:b+f]*k, x[b+f:]]), .97)
 # The front door: a big old key in a gate lock (the bolt goes over at about 1 s), and the key being picked up
 save('Key_Turn', np.tanh(peak(cut(load('b_0378'), .25, 1.85, .01, .2))*4)); save('Key_Pickup', np.tanh(peak(cut(load('b_0445'), .10, .95, .005, .15))*3), .8)
-# Shade_Crack: a neck breaking in three jerks, at 0, 0.28 and 0.46 s, with the bones grinding in between. The times match Apparition's jerks
+# Shade_Crack: a neck breaking in three jerks, at 0, 0.28 and 0.46 s, with the bones grinding in between. Not used now: kept for the bone snap in scene 7
 r = np.random.default_rng(152); o = np.zeros(int(1.5*SR)); ice, stab, whip, axe, branch = (peak(load(n)) for n in ('L_icecrack', 'L_dagger', 'L_whip', 'L_axe', 'L_branch'))
-def hit(x, a, b, n):                    # the loudest hit between a and b, from just before its peak, n seconds long
+def blow(x, a, b, n):                    # the loudest hit between a and b, from just before its peak, n seconds long
     n = min(n, b-a-.01); x = x[int(a*SR):int(b*SR)]; i = max(0, int(np.argmax(np.abs(x[:len(x)-int(n*SR)])))-int(.002*SR)); return cut(peak(x[i:i+int(n*SR)]), 0, n, .0005, n*.5)
-def pop(t, k, g): put(o, peak(pitch(hit(ice, *(lambda a: (a, a+.35))(r.uniform(0, 1.7)), .035), k)), t, g)       # one small joint
+def pop(t, k, g): put(o, peak(pitch(blow(ice, *(lambda a: (a, a+.35))(r.uniform(0, 1.7)), .035), k)), t, g)       # one small joint
 for t, g, k in ((0, .55, 1.15), (.28, .7, 1.0), (.46, 1.25, .78)):
-    put(o, peak(pitch(hit(whip, 0, len(whip)/SR, .05), k*.8)), t, g*.8); put(o, peak(pitch(hit(stab, *((1.05, 1.5) if g < 1 else (3.9, 4.4)), .16), k)), t+.003, g*.75); put(o, peak(pitch(hit(branch, 0, .3, .14), k*1.3)), t+.006, g*.55)
+    put(o, peak(pitch(blow(whip, 0, len(whip)/SR, .05), k*.8)), t, g*.8); put(o, peak(pitch(blow(stab, *((1.05, 1.5) if g < 1 else (3.9, 4.4)), .16), k)), t+.003, g*.75); put(o, peak(pitch(blow(branch, 0, .3, .14), k*1.3)), t+.006, g*.55)
     for d in np.cumsum(r.uniform(.006, .02, 5 if g < 1 else 11)): pop(t+d, r.uniform(.7, 1.2)*k, g*r.uniform(.3, .65))
 for t in np.arange(.07, .27, .034): pop(t, r.uniform(1.1, 1.6), r.uniform(.10, .22))
 for t in np.arange(.33, .45, .020): pop(t, r.uniform(1.0, 1.5), r.uniform(.16, .30))
-put(o, peak(pitch(hit(axe, 2.3, 3.2, .45), .82)), .462, .75); t = np.arange(len(o))/SR-.46; o += np.where(t > 0, np.sin(2*np.pi*(46*t+1.6*(1-np.exp(-t*18))))*np.exp(-np.maximum(t, 0)*11), 0)*.8      # flesh and weight under the last one
+put(o, peak(pitch(blow(axe, 2.3, 3.2, .45), .82)), .462, .75); t = np.arange(len(o))/SR-.46; o += np.where(t > 0, np.sin(2*np.pi*(46*t+1.6*(1-np.exp(-t*18))))*np.exp(-np.maximum(t, 0)*11), 0)*.8      # flesh and weight under the last one
 put(o, peak(band(cut(load('L_shovel'), 1.0, 1.8, .01, .5), 500, 12000)), .56, .22)       # and what still trickles afterwards
 save('Shade_Crack', np.tanh(peak(o)*2.6), .97)
 # Shade_Snuff: one low hit, as if everything were swallowed. For the moment the player sees somebody among the graves

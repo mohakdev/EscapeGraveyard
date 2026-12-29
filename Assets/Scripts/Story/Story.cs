@@ -96,6 +96,13 @@ public static class Story
         return true;
     }
 
+    /// <summary>After the player has died: back to where the game last saved. What they have done since the last save is kept, as it is saved within a moment.</summary>
+    public static void Retry()
+    {
+        IsContinued = true;
+        Unsaved = false;
+    }
+
     /// <summary>Where the player stood when the game was saved, and which way they faced, in degrees.</summary>
     public static void GetPlace(out Vector3 position, out float turn)
     {
@@ -116,6 +123,8 @@ public static class Story
 
     public static void Save(Vector3 position, float turn)
     {
+        record.position = position;
+        record.turn = turn;
 #if UNITY_EDITOR
         if (record.isTrial)
         {
@@ -123,8 +132,6 @@ public static class Story
             return;
         }
 #endif
-        record.position = position;
-        record.turn = turn;
         // Cleared even if writing fails, or it would try again every frame. The next thing that happens tries again.
         Unsaved = false;
         try

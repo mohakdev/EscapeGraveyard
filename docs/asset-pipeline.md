@@ -89,12 +89,14 @@ What builds what:
 |---|---|
 | `stones` | Tombstones |
 | `pave` | Path pieces |
+| `broken_paths` | `Pavement_Broken_`, `_Worn_`, `_Loose_` and `_Island`: paths falling apart. `wear` says how far gone a piece is along its length, from 0 to 1 |
 | `grounds` | Ground tiles |
 | `yard` | Fences, gate, grave plot, tomb chest, dead trees |
 | `church` | Church |
 | `graveyard` | The assembled `Graveyard.fbx` |
 | `crow`, `pine` | Crow, pine trees. `bare` sets how much trunk shows below the branches, as in `Pine_Tall` |
-| `vegetation` | Everything named `Veg_...` |
+| `vegetation` | Everything named `Veg_...` except the ivy |
+| `ivy` | `Veg_Ivy_A`, `_B` and `_Dead`, which climb a wall. Pivot at the foot of the wall |
 | `hands` | `FirstPerson_Arms`: both arms and the torch. Written in Unity camera space (x right, y up, z forward, eye at zero) |
 | `reach` | `FirstPerson_Reach`: the left hand holding a key, pushing and gripping, and its sleeve. Same axes, but real size, with the pivot where the hand touches |
 | `cars`, `clean_cars` | Vehicles |
@@ -117,6 +119,7 @@ What builds what:
 | `crypt` | Stair house, stairs and crypt, plus the ground tile with the stair hole |
 | `skull_stake` | Goat skull on a pole |
 | `ruins` | `Wall_Ruined_A`, `_B` (4 m, for lanes), `_C` (4 m) and `_Short` (2 m, both stand alone), and `Mausoleum` |
+| `ruin_walls` | `Wall_Rubble` and `Wall_Brick`, each also as `_Short` (2 m) and `_Alone` (crumbling at one or both ends). Same length and thickness as the `Wall_Ruined_` ones, so they can swap places |
 | `basement` | `Cult_Basement`, `Grave_Open` and the ground tile with the hole, `Ground_OpenGrave` |
 | `burial_room` | `BurialRoom`, from the supplied `Source/BurialRoom.glb`: merges its 1,800 pieces and gives them this project's textures. Replace that file and run again to update it |
 | `getaway_car` | `Car_Getaway`: the car of the ending, hollow, with a full interior, right-hand drive. Real metres, pivot on the ground in the middle. Everything that moves or lights up is an object of its own. `EYE`, `HUB` and `MIRROR` at the top of its part of the file are where the driver's eyes, the steering wheel and the mirror are; the mirror is turned so that `EYE` sees `SEAT_BACK` in the middle of it |
@@ -124,7 +127,7 @@ What builds what:
 | `stranger` | `Stranger`: sitting, pivot on the seat under him. `Stranger_Glint`, the two red points in his eyes, is separate so that it can be lit by itself. `Stranger_Standing`: body, `Arm_R` (pivots at the shoulder) and `Hat`, for putting on his hat. It has no eyes, so it must never turn round. Also paints `StrangerFace` from the same formulas as the head, so every fold sits on the shape |
 | `road` | `Road_Straight`, `Road_Left` and `Road_Right`: 20 m each, the bends turn 4 degrees, and any piece fits any other. `Road_Post`, and `Tree_Struck` with its fresh wound as a separate object |
 | `ending_props` | `Newspaper`, `Toe_Tag` |
-| `driver`, `new_grave` | `Getaway_Driver`: the player over the wheel, in the car's own space. `Grave_New`: a plain new stone and fresh earth |
+| `driver`, `new_grave` | `Getaway_Driver`: the player over the wheel, in the car's own space. `Grave_New`: a plain new stone and fresh earth. Not used now: the player's grave is made of the same pieces as the others |
 | `names` | `Grave_Names`: one mesh per name, each sharing its headstone's pivot. Must be built at the headstones' scale, as at the bottom of the file |
 
 ## Object names Unity depends on

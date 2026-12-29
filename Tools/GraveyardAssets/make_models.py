@@ -1,5 +1,5 @@
 """Graveyard model set -> FBX. Run: Blender -b -P make_models.py -- OUTDIR   (OUTDIR/Textures must exist)
-ONLY=getaway_car,stranger builds just those functions. The ending's models are in ending_models.py, ending_stranger.py and ending_road.py.
+ONLY=getaway_car,stranger builds just those functions. The ending's models are in ending_models.py, ending_stranger.py and ending_road.py, those of the devil's skull in scene8_rooms.py and scene8_figures.py.
 Blender: Z up, fronts face -Y (becomes +Z / forward in Unity). 1 unit = 1 m."""
 import bpy, bmesh, sys, os, math, random
 from math import sin, cos, pi, radians
@@ -171,6 +171,48 @@ def bumps(x, y, s=0): return .16*noise.noise(V((x*.33+s, y*.33, 3.1)))+.07*noise
 def grounds():
     export('Ground_Uneven', [obj(grid('Ground_Uneven', 10, 16, lambda x, y: 1.5*bumps(x, y)*smooth(0, 1.8, 5-max(abs(x), abs(y)))))])
     export('Ground_Flat', [obj(grid('Ground_Flat', 10, 2, lambda x, y: 0))])
+
+# Paths falling apart, on the same 2 m grid. Broken joins the path at S (-Y) and comes to pieces towards N; Worn joins at both ends; Island at neither; Loose is what lies in the grass beyond, thinning out towards N.
+def broken_paths():
+    def piece(name, seed, wear, bed=True, kerbs=True, fill=1):      # wear(y): 0 = sound, 1 = gone
+        R = random.Random(seed); m = M()
+        def stone(x, y, z, poly, h, turn, tip, roll, mat):          # one stone, its top at z
+            m.xf = Matrix.Translation((x, y, z))@Matrix.Rotation(turn, 4, 'Z')@Matrix.Rotation(tip, 4, 'X')@Matrix.Rotation(roll, 4, 'Y'); m.prism(poly, -h, 0, 'Z', mat); m.xf = Matrix()
+        if bed:                                                     # gravel that narrows, sinks and frays
+            ys = [y for y in [-1+i*.16 for i in range(13)]+[1] if wear(y) < .93]; top = []; low = []
+            for i, y in enumerate(ys):
+                w = wear(y); half = (1-.5*w*w)
+                a, b = -half+R.uniform(0, .22)*w, half-R.uniform(0, .22)*w; z = .035-.05*w*w; ya = y+R.uniform(-.06, .06)*(w > .05); top.append([(a, ya, z-.03*w), (a*.4, ya+R.uniform(-.08, .08)*w, z), (b*.4, ya+R.uniform(-.08, .08)*w, z), (b, ya, z-.03*w)])
+            rs = [r+[(r[3][0], r[3][1], -.1), (r[0][0], r[0][1], -.1)] for r in top]; m.rings(rs, 'Gravel')
+        e = [-.8, -.27, .27, .8]; rows = [-1, -.6, -.2, .2, .6, 1]
+        for c in range(3):
+            y0 = -1
+            while y0 < .98:
+                L = R.uniform(.34, .62); y1 = 1 if y0+L > .8 else y0+L; y, x = (y0+y1)/2, (e[c]+e[c+1])/2; w = wear(y); hx, hy = (e[c+1]-e[c])/2-.014, (y1-y0)/2-.014; y0 = y1
+                if R.random() > (1-w**2.2*.95)*fill: continue
+                P = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]; parts = [P]
+                if R.random() < .25+.6*w:                           # cracked across, the halves drifting apart
+                    s, t = R.uniform(-.35, .35)*hx, R.uniform(-.35, .35)*hx; parts = [[P[0], (s-.008, -hy), (t-.008, hy), P[3]], [(s+.008, -hy), P[1], P[2], (t+.008, hy)]]
+                    if w > .3 and R.random() < .5: k = R.randrange(2); q = parts[k]; parts[k] = [q[0], q[1], (q[2][0], q[2][1]-hy*R.uniform(.3, .8)), (q[3][0]+(q[2][0]-q[3][0])*R.uniform(.2, .5), q[3][1]), q[3]]
+                for p in parts:
+                    cx, cy = sum(a for a, _ in p)/len(p), sum(b for _, b in p)/len(p); p = [(a-cx, b-cy) for a, b in p]; j = w*.16
+                    stone(x+cx+R.uniform(-j, j), y+cy+R.uniform(-j, j), .078+R.uniform(-.008, .008)-.035*w+R.uniform(-.02, .012)*w, p, .1, R.uniform(-.5, .5)*w, R.uniform(-.15, .15)*w, R.uniform(-.15, .15)*w, 'Pavement')
+        if kerbs:
+            for sx in (-1, 1):
+                for i in range(4):
+                    y = -.75+i*.5; w = wear(y)
+                    if R.random() < w*w*.75: continue
+                    s = 1-.35*w*R.random(); hx, hy = .092, .242*s; out = R.random() < .5*w      # heaved over, or only sunk
+                    stone(sx*(.9+(R.uniform(.05, .16) if out else 0)), y+R.uniform(-.05, .05)*w, .133-.05*w+R.uniform(-.012, .012), [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)], .2, R.uniform(-.35, .35)*w, R.uniform(-.14, .14)*w, sx*(R.uniform(.25, .5) if out else R.uniform(-.12, .2)*w), 'Stone')
+        for _ in range(int(3+9*sum(wear(-1+i*.25) for i in range(9))/9)):                       # chips
+            y = R.uniform(-1, 1)
+            if R.random() < .25+wear(y): q = R.uniform(.03, .085); stone(R.uniform(-.95, .95), y, R.uniform(.02, .05), [(q*R.uniform(.6, 1.1)*cos(a), q*R.uniform(.6, 1.1)*sin(a)) for a in [2*pi*k/5 for k in range(5)]], .08, 0, R.uniform(-.3, .3), R.uniform(-.3, .3), R.choice(('Pavement', 'Pavement', 'Stone')))
+        export('Pavement_'+name, [obj(m.mesh('Pavement_'+name, .01))])
+    end = lambda a, b: (lambda y: smooth(a, b, y))
+    piece('Broken_A', 51, end(-.95, .8)); piece('Broken_B', 52, end(-.8, .95)); piece('Broken_C', 53, end(-1.0, .55))
+    piece('Island', 54, lambda y: smooth(.05, .95, abs(y)))
+    piece('Worn_A', 55, lambda y: .5*smooth(1, .3, abs(y))); piece('Worn_B', 56, lambda y: .72*smooth(1, .25, abs(y-.1)))
+    piece('Loose_A', 57, lambda y: .5+.45*smooth(-1, .9, y), False, False, .9); piece('Loose_B', 58, lambda y: .55+.4*smooth(-1, .7, y), False, False, .85); piece('Loose_Both', 59, lambda y: .82-.32*abs(y), False, False, .9)
 
 # ---------------------------------------------------------------- fence, gate, mound, trees
 def spear(m, x, z, r=.035): m.lathe([(.012, z), (r, z+.05), (.001, z+.17)], 4, 'Iron', (x, 0))
@@ -997,8 +1039,8 @@ def church_props():                             # stands on the nave floor; same
     for y in (-2.6, -1.2, .1, 1.4, 2.7, 4.0):
         for sx in (-1, 1): candles(m, sx*.98, y, FL, R.randint(1, 3), .07, R)
     export('Church_Props', [obj(m.mesh('Church_Props'))])
-def crypt():                                    # behind and below the church; same origin as the church, real metres
-    m = M(); BR = 'ChurchBrick'; FL, D = .3*CH[2], -4.4; CE = -1.0; R = random.Random(13)
+def crypt():                                    # behind and below the church; same origin as the church, real metres. The room's furniture, its false end wall and the hall behind that are in scene8_rooms.py
+    m = M(); BR, PL = 'ChurchBrick', 'PlasterCream'; FL, D = .3*CH[2], -4.4; CE = -1.0; R = random.Random(13)
     y0, ys, n = 9.58, 10.3, 22; rise, tread = (FL-D)/n, .27; ye = ys+n*tread                    # stair head, first step, foot of the stairs
     # ---- stair house and tunnel
     for sx in (-1, 1): m.prism([(y0, -5), (ye+.2, -5), (ye+.2, -.35), (14.6, -.35), (14.6, 1.95), (y0, 2.87)], *sorted((sx*1.0, sx*1.4)), 'X', BR); m.box(*sorted((sx*1.38, sx*1.5)), y0, 14.7, -.3, .3, 'Stone')
@@ -1007,54 +1049,27 @@ def crypt():                                    # behind and below the church; s
     m.box(-1.0, 1.0, y0, ys, -5, FL, 'FloorSlabs')
     for i in range(n): m.box(-1.0, 1.0, ys+i*tread, ys+(i+1)*tread if i < n-1 else ye+.2, -5, FL-(i+1)*rise, 'FloorSlabs')
     for i in (4, 10, 16): z = FL-i*rise+1.15; y = ys+i*tread; sx = 1 if i % 4 else -1; m.box(*sorted((sx*1.0, sx*.86)), y-.12, y+.12, z, z+.05, 'Stone'); candles(m, sx*.93, y, z+.05, 2, .04, R)
-    # ---- chamber 9 x 11 m, 3.4 m high
-    X, a, b = 4.5, ye+.2, ye+11.2; door = arcdoor(1.0, D-.2, D+2.0, .75)
-    m.prism([(-X-.4, D-.2)]+door+[(X+.4, D-.2), (X+.4, CE+.3), (-X-.4, CE+.3)], a-.2, a+.2, 'Y', BR); m.box(-X-.4, X+.4, b, b+.4, D-.2, CE+.3, BR)
-    for sx in (-1, 1): m.box(*sorted((sx*X, sx*(X+.4))), a, b+.2, D-.2, CE+.3, BR)
-    m.box(-X-.2, X+.2, a-.1, b+.2, D-.3, D, 'FloorSlabs'); m.box(-X-.2, X+.2, a-.1, b+.2, CE, CE+.35, 'Stone')
-    cols = (a+2.6, a+5.4, a+8.2); cx = 2.75
-    for y in cols:
-        for sx in (-1, 1): m.lathe([(.42, D), (.42, D+.14), (.30, D+.24), (.24, D+.4), (.24, D+2.0), (.34, D+2.2), (.40, D+2.34), (.40, D+2.46)], 10, 'Stone', (sx*cx, y))
-        k = 10; o_ = [(cx*cos(pi*i/k), D+2.45+.93*sin(pi*i/k)) for i in range(k+1)]; m.prism(o_+[(x*.88, D+2.45+(z-D-2.45)*.72) for x, z in o_[::-1]], y-.17, y+.17, 'Y', 'Stone')      # ribs
-    # ---- walls of skulls
-    for sx in (-1, 1):
-        for q, z in enumerate((D+.55, D+1.15, D+1.75)):
-            m.box(*sorted((sx*X, sx*(X-.34))), a+.5, b-.5, z-.07, z, 'Stone'); y = a+.7
-            while y < b-.65:
-                if R.random() > .1: skull(m, sx*(X-.17), y, z, R.uniform(.92, 1.12), sx*-pi/2+R.uniform(-.35, .35), R.uniform(-.12, .1))
-                elif R.random() > .4: candles(m, sx*(X-.17), y, z, 2, .06, R)
-                y += R.uniform(.235, .29)
-    # ---- ring of hooded figures round the floor sigil
-    sy = a+4.0
-    for t in (35, 90, 145, 205, 335): t = radians(t); x, y = 1.95*cos(t), sy+1.95*sin(t); acolyte(m, x, y, D, t-pi/2, 1.02)
-    for k in range(5): t = pi*2*k/5-pi/2; candles(m, 1.05*cos(t), sy+1.05*sin(t), D, 3, .05, R)
-    # ---- altar and the horned idol
-    y = b-3.1; m.box(-1.25, 1.25, y-.55, y+.55, D, D+.16, 'Stone'); m.box(-.95, .95, y-.34, y+.34, D+.16, D+.9, BR); m.box(-1.15, 1.15, y-.48, y+.48, D+.9, D+1.04, 'Stone'); z = D+1.04
-    m.box(-.5, .5, y-.5, y+.5, z, z+.012, 'Cloth'); m.lathe([(.07, z+.01), (.03, z+.05), (.14, z+.12), (.17, z+.2), (.155, z+.2), (.03, z+.13)], 10, 'Iron', (0, y)); m.box(.3, .34, y-.22, y+.12, z+.012, z+.03, 'Chrome'); m.box(.25, .39, y-.25, y-.22, z+.012, z+.035, 'Iron'); m.box(.3, .34, y-.36, y-.25, z+.012, z+.035, 'Leather')
-    for x in (-.9, .85): skull(m, x, y-.1, z, 1.15, R.uniform(-.3, .3)); candles(m, x, y+.25, z, 4, .1, R)
-    y = b-1.0; m.box(-1.5, 1.5, y-.7, b, D, D+.3, 'Stone'); z = D+.3; n_ = 12
-    E = lambda w, d, c, h: [(w*(1+.07*(i % 2))*cos(2*pi*i/n_), y+c+d*(1+.07*(i % 2))*sin(2*pi*i/n_), z+h) for i in range(n_)]
-    m.rings([E(.52, .42, 0, 0), E(.46, .36, 0, .35), E(.34, .28, 0, .95), E(.36, .27, 0, 1.3), E(.44, .27, 0, 1.6), E(.40, .24, 0, 1.75), E(.13, .14, -.02, 1.87)], 'Stone')
-    m.rings([E(.12, .13, -.04, 1.82), E(.16, .17, -.06, 1.95), E(.17, .18, -.06, 2.07), E(.12, .13, -.03, 2.18), E(.02, .02, -.02, 2.22)], 'Stone')
-    m.rings([[(w*cos(2*pi*i/8), y+c, z+h+t*sin(2*pi*i/8)) for i in range(8)] for w, t, c, h in ((.12, .12, -.14, 2.0), (.085, .085, -.30, 1.93), (.055, .055, -.42, 1.87), (.02, .02, -.45, 1.86))], 'Stone')         # goat muzzle
-    for sx in (-1, 1):
-        m.tube([(sx*.1, y-.02, z+2.1), (sx*.27, y+.02, z+2.28), (sx*.46, y+.08, z+2.32), (sx*.60, y+.05, z+2.22), (sx*.66, y-.06, z+2.36), (sx*.62, y-.14, z+2.52)], [.06, .055, .048, .038, .026, .006], 7, 'Bone')
-        m.tube([(sx*.14, y, z+2.02), (sx*.30, y+.02, z+1.97), (sx*.37, y+.02, z+1.9)], [.035, .04, .005], 5, 'Stone')
-        m.lathe([(.001, z+2.05), (.032, z+2.065), (.032, z+2.09), (.001, z+2.105)], 7, 'Eyes', (sx*.085, y-.232))
-        m.tube([(sx*.38, y, z+1.62), (sx*.62, y-.12, z+1.36), (sx*.66, y-.48, z+1.42)], [.11, .09, .06], 7, 'Stone'); m.lathe([(.05, z+1.4), (.09, z+1.47), (.02, z+1.52)], 6, 'Stone', (sx*.66, y-.52))
-        for q in (-.05, 0, .05): m.tube([(sx*.66+q, y-.54, z+1.48), (sx*.66+q*1.6, y-.64, z+1.56), (sx*.66+q*1.5, y-.62, z+1.66)], [.016, .013, .003], 4, 'Bone')
-        w = [(.18, 1.55), (.55, 2.35), (1.0, 2.62), (1.62, 2.30), (1.95, 1.55), (1.62, 1.75), (1.45, 1.15), (1.12, 1.50), (.85, .85), (.62, 1.35), (.3, .95)]; m.prism([(sx*px, z+pz) for px, pz in w], y+.26, y+.34, 'Y', 'Leather')   # bat wings
-        for q in ((1.95, 1.55), (1.45, 1.15), (.85, .85)): m.tube([(sx*.55, y+.25, z+2.35), (sx*(q[0]*.55+.3), y+.23, z+(q[1]+2.4)/2), (sx*q[0], y+.27, z+q[1])], [.035, .025, .008], 5, 'Bone')
-        candles(m, sx*1.15, y-.4, z, 6, .16, R)
-        for i in range(9): skull(m, sx*(.95+R.uniform(0, .45)), y+R.uniform(-.25, .3), z+(0 if i < 6 else .15), 1, R.uniform(-.6, .6))
-    # ---- hanging cage with what is left of someone, chains
-    x, y, z = 3.55, a+1.5, D+.95
-    m.lathe([(.36, z), (.36, z+.04)], 10, 'Iron', (x, y)); m.lathe([(.37, z+1.05), (.37, z+1.09)], 10, 'Iron', (x, y))
-    for i in range(10): t = 2*pi*i/10; m.tube([(x+.35*cos(t), y+.35*sin(t), z), (x+.35*cos(t), y+.35*sin(t), z+1.08), (x+.2*cos(t), y+.2*sin(t), z+1.32), (x, y, z+1.42)], [.012]*4, 4, 'Iron')
-    chain(m, x, y, z+1.42, CE); skull(m, x-.05, y-.1, z+.1, 1, .5, .3)
-    for i in range(9): t = R.uniform(0, 3.1); q = R.uniform(.12, .22); c, s = q*cos(t), q*sin(t); m.tube([(x-c, y-s, z+.06+.01*i), (x+c, y+s, z+.07+.01*i)], [.018, .018], 5, 'Bone')
-    for x, y, h in ((-3.6, a+1.2, 1.15), (-1.4, a+8.0, .9), (1.5, a+6.7, .8), (-3.55, a+6.8, 1.0), (3.5, a+9.0, 1.1)): chain(m, x, y, CE-h, CE); m.tube([(x, y, CE-h), (x, y, CE-h-.1), (x+.07, y, CE-h-.17), (x+.13, y, CE-h-.1), (x+.12, y, CE-h-.04)], [.014, .014, .013, .01, .003], 5, 'Iron')
-    export('Church_Crypt', [obj(m.mesh('Church_Crypt'))])
+    # ---- the caretaker's room, 9 x 6 m, 3.4 m high. Its far end is left open: the false wall stands there, from b to e
+    X, a, b, e = 4.5, ye+.2, ye+6.2, ye+6.5; f = a+.2; door = arcdoor(1.0, D-.2, D+2.0, .75); k0 = len(m.f)
+    m.prism([(-X-.4, D-.2)]+door+[(X+.4, D-.2), (X+.4, CE+.3), (-X-.4, CE+.3)], a-.2, f, 'Y', BR)
+    for sx in (-1, 1): m.box(*sorted((sx*X, sx*(X+.4))), a, e, D-.2, CE+.3, BR)
+    for i in range(k0, len(m.f)):               # brick behind, plaster on the sides that face the room
+        P = [m.v[k] for k in m.f[i]]; q = sum(P, V())/len(P)
+        if all(abs(p.y-f) < 1e-4 for p in P) or all(abs(abs(p.x)-X) < 1e-4 for p in P): m.m[i] = PL
+    m.box(-X-.2, X+.2, a, e, D-.3, D, 'FloorBoards'); m.box(-X-.2, X+.2, a-.1, e, CE, CE+.35, PL); m.box(-1.0, 1.0, a-.03, f, D-.1, D+.012, 'Wood', True)      # floor, ceiling, doorstep
+    m.prism(arcdoor(1.0, D-.01, D+2.0, .75)+arcdoor(1.13, D-.01, D+2.0, .88)[::-1], f-.01, f+.03, 'Y', 'Wood')      # casing round the arch
+    for q in ((-X, -1.13), (1.13, X)): room_trim(m, *q, f, 'Y', 1)
+    for sx in (-1, 1): room_trim(m, f, e, sx*X, 'X', -sx)
+    for y in (17.62, 19.02, 20.42, 21.82):      # beams on wooden brackets
+        m.box(-X-.05, X+.05, y-.095, y+.095, CE-.21, CE+.02, 'Wood', True)
+        for sx in (-1, 1): m.prism([(sx*(X+.02), CE-.2), (sx*(X-.34), CE-.2), (sx*(X-.29), CE-.27), (sx*(X-.09), CE-.43), (sx*(X-.05), CE-.58), (sx*(X+.02), CE-.6)], y-.055, y+.055, 'Y', 'Wood')
+    x, y, z = X, 19.72, CE-.98                  # iron vent, high in the side wall
+    for q in ((-.2, .2, -.14, -.11), (-.2, .2, .11, .14), (-.2, -.17, -.11, .11), (.17, .2, -.11, .11)): m.box(x-.022, x+.01, y+q[0], y+q[1], z+q[2], z+q[3], 'Iron')
+    m.box(x-.006, x+.01, y-.18, y+.18, z-.12, z+.12, 'Rubber')
+    for i in range(6): t = z-.092+i*.036; m.prism([(x-.004, t+.012), (x-.018, t-.008), (x-.015, t-.011), (x-.001, t+.009)], y-.175, y+.175, 'Y', 'Iron')
+    for q in (-.185, .185):
+        for t in (-.125, .125): m.box(x-.027, x-.02, y+q-.006, y+q+.006, z+t-.006, z+t+.006, 'Chrome')
+    export('Church_Crypt', [obj(room_plaster(m.mesh('Church_Crypt')))])
     m = M()                                     # 20 x 10 m ground, with a hole where the stairs go down; pivot at the church's
     hx, h0, h1, A, B_ = 1.2, 9.4, 14.4, 4.7, 14.7
     for q in ((-10, -hx, A, B_), (hx, 10, A, B_), (-hx, hx, A, h0), (-hx, hx, h1, B_)): m.add([(q[0], q[2], 0), (q[1], q[2], 0), (q[1], q[3], 0), (q[0], q[3], 0)], [[0, 1, 2, 3]], 'Grass')
@@ -1098,6 +1113,55 @@ def ruins():
         m.box(*sorted((sx*.04, sx*.64)), -L-.075, -L-.055, .28, .95, 'Iron')
     chain(m, .06, -L-.13, .82, 1.25); chain(m, -.06, -L-.13, .9, 1.25); m.box(-.09, .09, -L-.17, -L-.1, .7, .88, 'Iron')
     export('Mausoleum', [obj(m.mesh('Mausoleum', .015))])
+# Other builds of ruined wall. Same length and thickness as the ones above, so any 4 m or 2 m piece can take another's place and keep its collider.
+def ruin_walls():
+    def lump(m, R, x, y, z, r, mat, squash=.7):         # one rough stone
+        a = R.uniform(0, 6.28); k = 6; sx, sy = r*R.uniform(.9, 1.35), r*R.uniform(.75, 1.05); c, s = cos(a), sin(a); rs = []
+        for q, h in ((.62, -1), (1, -.25), (.92, .45), (.45, 1)): rs.append([(x+c*u-s*v, y+s*u+c*v, z+h*r*squash+R.uniform(-.1, .1)*r) for u, v in [(sx*q*cos(2*pi*i/k)*R.uniform(.88, 1.1), sy*q*sin(2*pi*i/k)*R.uniform(.88, 1.1)) for i in range(k)]])
+        m.rings(rs, mat)
+    def fallen(m, R, e, n, mat, r=(.07, .16)):          # stones lying along the foot
+        for _ in range(n): q = R.uniform(*r); lump(m, R, R.uniform(-e+.25, e-.25), R.choice((-1, 1))*R.uniform(.36, .6), q*.3, q, mat)
+    def bricks(m, R, e, n):                             # single fallen bricks
+        for _ in range(n):
+            m.xf = Matrix.Translation((R.uniform(-e+.25, e-.25), R.choice((-1, 1))*R.uniform(.34, .66), R.uniform(.02, .05)))@Matrix.Rotation(R.uniform(0, 3.1), 4, 'Z')@Matrix.Rotation(R.uniform(-.5, .5), 4, 'X'); m.box(-.11, .11, -.053, .053, -.036, .036, 'BrickRed')
+        m.xf = Matrix()
+    def lerp(prof, t): t = max(0, min(.9999, t))*(len(prof)-1); i = int(t); return prof[i]+(prof[i+1]-prof[i])*(t-i)
+
+    def rubble(name, seed, L, prof):                    # field stones in mortar: leaning, bulging, slumped in a soft line, loose stones on top
+        R = random.Random(seed); m = M(); e = L/2; n = int(L/.2); rs = []
+        H = lambda x: lerp(prof, (x+e)/L)+.09*noise.noise(V((x*2.7, seed, .3)))
+        for i in range(n+1):
+            x = -e+L*i/n; h = H(x); b = .035*noise.noise(V((x*.8, seed+4, 1.7))); end = .8 if i in (0, n) and prof[0 if i == 0 else -1] < 2 else 1
+            rs.append([(x, y*end+(b if 0 < i < n else 0)*(z > .3)+R.uniform(-.014, .014), z) for y, z in ((-.29, -.4), (.29, -.4), (.28, .25), (.235+b, h*.5), (.19, h*.88), (.10, h), (-.10, h+.02), (-.19, h*.88), (-.235+b, h*.5), (-.28, .25))])
+        m.rings(rs, 'Fieldstone')
+        x = -e+.12
+        while x < e:                                    # what is left of the top course
+            r = R.uniform(.10, .17)
+            if R.random() < .82: lump(m, R, min(x, e-.1), R.uniform(-.05, .05), H(x)+r*.25, r, 'Fieldstone')
+            x += r*R.uniform(1.7, 2.4)
+        for _ in range(int(L*4.5)):                     # stones standing proud of both faces
+            x = R.uniform(-e+.2, e-.2); z = R.uniform(.15, H(x)*.85); s = R.choice((-1, 1)); r = R.uniform(.07, .13); lump(m, R, x, s*(.27-.03*z), z, r, 'Fieldstone', .75)
+        fallen(m, R, e, int(L*2.5), 'Fieldstone'); export(name, [obj(m.mesh(name))])
+
+    def brick(name, seed, L, prof, piers, holes=()):    # soot-black red brick: piers with stone caps, a coping, and a bite out of it that follows the courses
+        R = random.Random(seed); m = M(); e = L/2; n = int(L/.225); w = L/n; C = .15; top = []
+        for i in range(n):
+            h = round((lerp(prof, (i+.5)/n)+R.uniform(-.09, .09))/C)*C; h = min(h, 2.4); x = -e+i*w; top += [(x, h), (x+w, h)]
+        hs = [[(x-a, z), (x+a, z), (x+a, z+.075), (x+a-.11, z+.075), (x+a-.11, z+.15), (x-a+.11, z+.15), (x-a+.11, z+.225), (x-a, z+.225)] for x, z, a in holes]
+        m.prism([(-e, -.4), (e, -.4)]+top[::-1], -.17, .17, 'Y', 'BrickRed', hs); m.box(-e, e, -.23, .23, -.4, .15, 'BrickRed'); m.box(-e, e, -.205, .205, .15, .225, 'BrickRed', True)
+        for i in range(n):                              # stone coping where the wall still has its full height
+            h = top[2*i][1]
+            if h >= 2.39: x = -e+i*w; m.prism([(-.24, h), (.24, h), (.24, h+.05), (0, h+.13), (-.24, h+.05)], x+.004, x+w-.004, 'X', 'Stone')
+        for x, h in piers:
+            x = max(-e+.2, min(e-.2, x)); m.box(x-.2, x+.2, -.28, .28, -.4, h, 'BrickRed'); m.box(x-.24 if x > -e+.25 else -e, x+.24 if x < e-.25 else e, -.315, .315, -.4, .3, 'BrickRed')
+            if h > 2.4: m.box(x-.2, x+.2, -.32, .32, h, h+.07, 'Stone'); m.lathe([(.27, h+.07), (.26, h+.11), (.02, h+.26)], 4, 'Stone', (x, 0), pi/4)
+            else: [m.box(x+a, x+a+.18, b, b+.2, h-.01, h+R.choice((.07, .15)), 'BrickRed') for a, b in ((-.19, -.26), (.01, .02))]
+        bricks(m, R, e, int(L*5)); export(name, [obj(m.mesh(name, .006))])
+
+    rubble('Wall_Rubble', 31, 4.04, (2.45, 2.5, 2.25, 2.05, 2.3, 2.55, 2.4, 2.2, 2.45)); rubble('Wall_Rubble_Short', 32, 2.02, (2.3, 2.45, 2.15, 2.35)); rubble('Wall_Rubble_Alone', 33, 4.04, (.9, 1.7, 2.2, 2.5, 2.35, 2.45, 2.0, 1.5, .8))
+    brick('Wall_Brick', 34, 4.04, (2.5, 2.5, 2.5, 2.3, 1.9, 1.75, 2.1, 2.5, 2.5), ((-2, 2.62), (0, 2.1), (2, 2.62)), ((-1.0, 1.35, .22),)); brick('Wall_Brick_Short', 35, 2.02, (2.5, 2.5, 2.2, 2.0, 2.4), ((-1, 2.62),))
+    brick('Wall_Brick_Alone', 36, 4.04, (2.5, 2.5, 2.45, 2.2, 2.35, 1.9, 1.4, 1.1, .6), ((-2, 2.62), (.1, 2.25)), ((-.9, 1.5, .33),))
+
 # ---------------------------------------------------------------- the open grave and what is under it (one shared pivot: ground, middle of the grave's shallow end)
 def basement():                                 # steps go down along +Y; passages turn towards +X; real metres
     m = M(); R = random.Random(66); D, n, tread, w, gl = -4.2, 18, .28, .65, 3.5; rise = -D/n; ye = n*tread; C = D+2.15; BR, CB = 'Fieldstone', 'ChurchBrick'; T = .3
@@ -1151,8 +1215,8 @@ def basement():                                 # steps go down along +Y; passag
         t = 2*pi*(i+.5)/7-pi/2
         if i % 2: skull(m, cx+1.2*cos(t), cy+1.2*sin(t), D, 1.05, t-pi/2)
     y = Y1-.62; m.box(cx-1.0, cx+1.0, y-.5, y+.5, D, D+.14, 'Stone'); m.box(cx-.75, cx+.75, y-.3, y+.3, D+.14, D+.82, CB); m.box(cx-.92, cx+.92, y-.42, y+.42, D+.82, D+.95, 'Stone'); z = D+.95
-    m.box(cx-.4, cx+.4, y-.44, y+.3, z, z+.012, 'Cloth'); m.box(cx-.4, cx+.4, y-.445, y-.42, z-.4, z+.012, 'Cloth'); m.lathe([(.06, z+.01), (.03, z+.05), (.13, z+.11), (.16, z+.19), (.145, z+.19), (.03, z+.12)], 10, 'Iron', (cx, y)); m.box(cx+.24, cx+.275, y-.3, y+.02, z+.012, z+.03, 'Chrome'); m.box(cx+.2, cx+.315, y-.33, y-.3, z+.012, z+.035, 'Wood')
-    m.box(cx-.36, cx-.18, y-.24, y+.02, z+.012, z+.045, 'Paper'); m.box(cx-.375, cx-.165, y-.255, y+.035, z+.01, z+.03, 'Leather')
+    m.box(cx-.4, cx+.4, y-.44, y+.3, z, z+.012, 'Cloth'); m.box(cx-.4, cx+.4, y-.445, y-.42, z-.4, z+.012, 'Cloth'); m.lathe([(.06, z+.01), (.03, z+.05), (.13, z+.11), (.16, z+.19), (.145, z+.19), (.03, z+.12)], 10, 'Iron', (cx, y+.25)); m.box(cx+.33, cx+.365, y-.3, y+.02, z, z+.03, 'Chrome'); m.box(cx+.29, cx+.405, y-.33, y-.3, z, z+.035, 'Wood')      # the middle of the front edge is kept free for the skull on its sack
+    m.box(cx-.455, cx-.275, y-.24, y+.02, z, z+.045, 'Paper'); m.box(cx-.47, cx-.26, y-.255, y+.035, z-.002, z+.03, 'Leather')
     for sx in (-1, 1): skull(m, cx+sx*.68, y-.05, z, 1.1, -sx*.3); candles(m, cx+sx*.7, y+.22, z, 4, .1, R)
     invcross(m, cx, Y1-.07, D+1.18, 1.25, .11)
     for sx, sy in ((-1, 1), (1, 1), (-1, -1)):  # bone piles in the corners
@@ -1164,11 +1228,12 @@ def basement():                                 # steps go down along +Y; passag
         x, y = R.uniform(X0+.3, X1-.3), R.uniform(Y0+.5, Y1-1.2); l = R.uniform(.25, .62); z = CR-l; m.tube([(x, y, CR), (x, y, z)], [.005, .005], 3, 'Leather')
         for t in (0, 2.1, 4.2): m.tube([(x+.11*cos(t+i), y+.03, z-.02+.11*sin(t+i)), (x+.11*cos(t+i+2.1), y+.03, z-.02+.11*sin(t+i+2.1))], [.009, .009], 4, 'Bone' if i % 3 else 'Bark')
     for x, y in ((X0+.7, 16.4), (X1-.8, 19.0)): chain(m, x, y, CR-1.0, CR)
-    # ---- the hollow behind the bars, and who kneels in it
-    for i in range(11): y = 16.9+1.4*(i+.5)/11; m.tube([(X1+.2, y, D-.02), (X1+.2, y, C+.02)], [.02, .02], 5, 'Iron')
-    for z in (.3, 1.2, 1.95): m.box(X1+.165, X1+.235, 16.9, 18.3, D+z, D+z+.05, 'Iron')
-    acolyte(m, 12.05, 17.6, D, -pi/2, 1.45)
-    for sy in (-1, 1): m.lathe([(.001, D+1.545), (.024, D+1.56), (.024, D+1.58), (.001, D+1.592)], 6, 'Eyes', (11.50, 17.6+sy*.055))
+    # ---- the hollow behind the bars: iron rings in the floor for his chains. He himself and the bars (cell_bars) are separate, because both move
+    for sy in (-1, 1):
+        x, y = 11.67, 17.6+sy*.28; m.box(x-.085, x+.085, y-.085, y+.085, D-.02, D+.016, 'Iron'); m.tube([(x, y-.032, D), (x, y-.03, D+.05), (x, y, D+.075), (x, y+.03, D+.05), (x, y+.032, D)], [.013]*5, 6, 'Iron')
+        for p in (-.062, .062):
+            for q in (-.062, .062): m.lathe([(.013, D+.012), (.013, D+.024), (.007, D+.029)], 6, 'Iron', (x+p, y+q))
+        o = m.xf; m.xf = Matrix.Translation((x, y, D+.066))@Matrix.Rotation(sy*.5, 4, 'Z')@Matrix.Rotation(-1.22, 4, 'Y')@Matrix.Translation((0, 0, -.062)); ring = lambda t: [(.011*sin(q), (.062+.011*cos(q))*sin(t), (.062+.011*cos(q))*cos(t)) for q in [2*pi*j/6 for j in range(6)]]; m.rings([ring(2*pi*i/14) for i in range(15)], 'Iron'); m.xf = o
     for i in range(6): candles(m, R.uniform(11.1, 12.8), R.choice((16.45, 18.75)), D, 2, .08, R)
     export('Cult_Basement', [obj(m.mesh('Cult_Basement'))])
     # ---- on the surface
@@ -1178,14 +1243,15 @@ def basement():                                 # steps go down along +Y; passag
         for i in range(9): y = .1+gl*i/8; h = (.05 if i in (0, 8) else R.uniform(.16, .3)); c = sx*(w+.33); rs.append([(c+q*R.uniform(.9, 1.1), y, k*h-.04) for q, k in ((-.24, 0), (-.13, .8), (.02, 1), (.15, .7), (.26, 0))])
         m.rings(rs, 'Dirt')
     m.box(-w-.13, w+.13, gl-.02, gl+.14, -.12, .06, 'Wood', True)
-    n_ = 11; m.rings([[(-1.85+a*R.uniform(.88, 1.12)*cos(2*pi*i/n_)+o, 1.75+b*R.uniform(.88, 1.12)*sin(2*pi*i/n_), h+R.uniform(-.03, .03)) for i in range(n_)] for a, b, h, o in ((.72, 1.35, -.08, 0), (.62, 1.15, .28, 0), (.42, .8, .62, .04), (.16, .3, .86, .06))], 'Dirt')
-    for _ in range(9): x, y = -1.85+R.uniform(-.8, .8), 1.75+R.uniform(-1.4, 1.4); m.lathe([(.001, 0), (R.uniform(.05, .11), .03), (.001, .1)], 5, 'Dirt', (x, y))
-    m.tube([(-1.7, 1.5, .55), (-1.5, 1.35, 1.62)], [.022, .02], 6, 'Wood'); m.xf = Matrix.Translation((-1.72, 1.52, .5))@Matrix.Rotation(.18, 4, 'Y'); m.box(-.11, .11, -.012, .012, -.16, .16, 'Iron'); m.xf = Matrix()
-    m.xf = Matrix.Translation((-1.12, 3.35, .03))@Matrix.Rotation(.9, 4, 'Z')@Matrix.Rotation(.1, 4, 'X'); m.prism([(-.3, 0), (.3, 0), (.36, .75), (.2, .95), (.05, .82), (-.1, 1.0), (-.36, .8)], 0, .05, 'Z', 'Wood', swap=True); m.xf = Matrix()
-    m.xf = Matrix.Translation((-1.35, -.75, .02))@Matrix.Rotation(-.7, 4, 'Z')@Matrix.Rotation(-.06, 4, 'Y'); m.prism([(-.33, 0), (-.18, .12), (0, -.03), (.2, .1), (.34, 0), (.24, .72), (-.24, .72)], 0, .05, 'Z', 'Wood', swap=True); m.xf = Matrix()
-    m.xf = Matrix.Translation((.04, gl+.62, 0))@Matrix.Rotation(radians(4), 4, 'Y')@Matrix.Rotation(radians(7), 4, 'X'); m.prism([(-.5, -.3), (.5, -.3), (.5, .95), (.38, 1.12), (.3, 1.3), (.12, 1.42), (0, 1.38), (-.14, 1.44), (-.33, 1.28), (-.4, 1.1), (-.5, .95)], -.11, .11, 'Y', 'Stone')
-    text(m, 'HERE LIES', .13, 0, -.113, .86, .008); text(m, 'NO ONE', .19, 0, -.113, .6, .008); m.xf = Matrix()
     export('Grave_Open', [obj(m.mesh('Grave_Open'))])
+    m = M(); hx, hy, n_ = -1.85, 1.75, 22       # the heap of dug earth, by itself so that it can grow; pivot on the ground under its middle
+    m.rings([[((a+.09*noise.noise(V((3*cos(t), 3*sin(t), h*4))))*cos(t)*(1+R.uniform(-.035, .035))+o, (b+.13*noise.noise(V((3*cos(t), 3*sin(t), h*4+7))))*sin(t)*(1+R.uniform(-.035, .035)), h+.05*noise.noise(V((2*cos(t), 2*sin(t), h*3)))+R.uniform(-.012, .012)) for t in [2*pi*i/n_ for i in range(n_)]] for a, b, h, o in ((.76, 1.40, -.08, 0), (.72, 1.33, .06, 0), (.62, 1.15, .24, 0), (.53, .98, .42, .02), (.42, .78, .60, .04), (.28, .54, .76, .05), (.13, .26, .85, .06))], 'Dirt')
+    for _ in range(26):                         # clods, on it and rolled off it
+        t, k = R.uniform(0, 6.28), R.choice((R.uniform(.35, .95), R.uniform(1.0, 1.22))); x, y, r = .74*k*cos(t), 1.36*k*sin(t), R.uniform(.035, .10); z = max(-.01, .86*(1-k**1.5)); q = R.uniform(0, 1); m.rings([[(x+r*w*R.uniform(.8, 1.15)*cos(2*pi*i/6+q), y+r*w*R.uniform(.8, 1.15)*sin(2*pi*i/6+q), z+r*h) for i in range(6)] for w, h in ((.55, -.45), (1, -.05), (.85, .45), (.3, .72))], 'Dirt')
+    export('Grave_Heap', [obj(m.mesh('Grave_Heap'), loc=(hx, hy, 0))])
+    m = M(); at = Matrix.Translation((.04, gl+.62, 0))@Matrix.Rotation(radians(4), 4, 'Y')@Matrix.Rotation(radians(7), 4, 'X'); m.xf = at; m.prism([(-.5, -.3), (.5, -.3), (.5, .95), (.38, 1.12), (.3, 1.3), (.12, 1.42), (0, 1.38), (-.14, 1.44), (-.33, 1.28), (-.4, 1.1), (-.5, .95)], -.11, .11, 'Y', 'Stone')
+    for t in (0, pi): m.xf = at@Matrix.Rotation(t, 4, 'Z'); text(m, 'HERE LIES', .13, 0, -.113, .86, .008); text(m, 'NO ONE', .19, 0, -.113, .6, .008)      # the same words on both faces: it is dug from one side and walked past on the other
+    m.xf = Matrix(); export('Grave_Headstone', [obj(m.mesh('Grave_Headstone'))])
     m = M(); a, b, c, d = -.8, 9.2, -1.2, 8.8   # 10 x 10 m ground tile with the grave cut out of it
     for q in ((a, -w, c, d), (w, b, c, d), (-w, w, c, 0), (-w, w, gl, d)): m.add([(q[0], q[2], 0), (q[1], q[2], 0), (q[1], q[3], 0), (q[0], q[3], 0)], [[0, 1, 2, 3]], 'Grass')
     export('Ground_OpenGrave', [obj(m.mesh('Ground_OpenGrave', recalc=False, flat_uv=True))])
@@ -1270,6 +1336,25 @@ def vegetation():
         a = 2.4*i; r = .035+.022*i; x, y = r*cos(a), r*sin(a); h = R.uniform(.05, .13); c = h*R.uniform(.38, .5)
         m.lathe([(c*.22, -.03), (c*.17, h*.6), (c*.2, h)], 6, 'PetalPale', (x, y)); m.lathe([(c*.25, h-.008), (c, h-.004), (c*.86, h+c*.35), (c*.45, h+c*.62), (.001, h+c*.7)], 8, 'PetalDead' if i % 3 else 'PetalPale', (x, y), a)
     export('Veg_Mushrooms', [obj(m.mesh('Veg_Mushrooms'))])
+
+def ivy():                                              # climbing ivy: pivot on the ground at the foot of a wall, which is the plane Y = 0; grows out towards -Y
+    def patch(name, seed, W, H, stems, bare):           # bare: share of the leaves that have died
+        R = random.Random(seed); m = M()
+        for i in range(stems):
+            x0 = W*.35*(2*i/(stems-1)-1); x = x0*.6+R.uniform(-.05, .05); a = x0/W*1.3; h = H*R.uniform(.65, 1)*(1-.35*abs(x0/W)); k = 10; P = []
+            for j in range(k+1): P.append(V((x, -.018, h*j/k-.05*(j == 0)))); a += R.uniform(-.35, .35)-a*.12; x += h/k*sin(a)
+            m.tube(P, [.013*(1-.75*j/k) for j in range(k+1)], 4, 'Bark'); runs = [(P, 1)]
+            for j in (3, 5, 7, 8):                      # side shoots
+                s = R.choice((-1, 1)); q = [P[j]]
+                for t in range(4): q.append(q[-1]+V((s*R.uniform(.05, .11), 0, R.uniform(-.02, .09))))
+                m.tube(q, [.006, .005, .004, .003, .002], 3, 'Bark'); runs.append((q, 0))
+            for Q, main in runs:
+                for j in range(1, len(Q)):
+                    for _ in range(4 if main else 3):
+                        c = Q[j].lerp(Q[j-1], R.random())+V((R.uniform(-.1, .1), -R.uniform(.012, .06), R.uniform(-.06, .06))); d = V((R.uniform(-.8, .8), -R.uniform(.15, .6), -R.uniform(.3, 1)))
+                        if c.z > .02: L = R.uniform(.09, .15); leaf(m, c, d, L*.42, L, R.choice(('PetalDead', 'StemDead', 'StemDead', 'StemDead')) if R.random() < bare else 'Leaf')
+        export(name, [obj(m.mesh(name))])
+    patch('Veg_Ivy_A', 71, 1.7, 1.9, 6, .08); patch('Veg_Ivy_B', 72, 1.1, 1.35, 4, .3); patch('Veg_Ivy_Dead', 73, 1.5, 1.7, 5, .97)
 
 # ---------------------------------------------------------------- first-person arms and torch. Written in Unity camera space (x right, y up, z forward, eye at 0, real metres)
 def hands():
@@ -1748,7 +1833,7 @@ def ghost():                                    # 2.45 m, starved, arms down to 
     for t in fm.materials: me.materials.append(t)
     bm.to_mesh(me); bm.free(); parts += [obj(me, loc=(0, -.145, 2.05)), obj(low.mesh('Ghost_Hair'), loc=(0, -.145, 2.05))]; export('Ghost', parts)
 
-for f in ('ending_models.py', 'ending_credits.py', 'ending_stranger.py', 'ending_road.py'):     # the car, the stranger, the road and what lies about in the credits
+for f in ('ending_models.py', 'ending_credits.py', 'ending_stranger.py', 'ending_road.py', 'scene8_rooms.py', 'scene8_figures.py'):     # the car, the stranger, the road and what lies about in the credits; the rooms and the figures of the devil's skull
     f = os.path.join(HERE, f)
     if os.path.exists(f): exec(compile(open(f, encoding='utf-8').read(), f, 'exec'))
 
@@ -1760,9 +1845,10 @@ else:
     crow(); pine('Pine_A', 5, 9.5); pine('Pine_B', 9, 8.0); pine('Pine_Tall', 14, 11.5, 3.4); cars(); lamp(); lot()
 
     mortuary(); guardroom(); clean_cars(); keepsakes()
-    church_props(); crypt(); skull_stake()
-    ruins(); basement()
+    church_props(); crypt(); study(); study_map(); false_wall(); shrine(); skull_stake()
+    ruins(); ruin_walls(); broken_paths(); basement(); cell_bars()
     SC = (1.15, 1.15, 1.4); names(); SC = (1, 1, 1)     # same scale as the headstones
     burial_room()
-    vegetation(); hands(); reach(); furniture(); readables(); bodies(); spider(); rat(); cot_hand(); lenora(); key(); lock_plate(); padlock(); lights(); ghost()
+    vegetation(); ivy(); hands(); reach(); furniture(); readables(); bodies(); spider(); rat(); cot_hand(); lenora(); key(); lock_plate(); padlock(); lights(); ghost()
     getaway_car(); getaway_wreck(); driver(); new_grave(); stranger(); road(); ending_props()
+    devil(); devil_skull(); shovel()

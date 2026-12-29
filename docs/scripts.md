@@ -15,7 +15,7 @@ All scripts are in `Assets/Scripts`. "Default" is the value in code; the value s
 | [GraveyardFog](#graveyardfog) | `Atmosphere/Fog` | Fog outdoors, none in the buildings |
 | [TodaysDate](#todaysdate) | `Date`, on the last missing poster | Writes today's real date |
 | [FlickerLight](#flickerlight) | Lamps, lanterns, candles, furnace | Shimmer and blackouts |
-| [SecretDoor](#secretdoor) | `Church_SecretDoor` | The wall panel that hides the crypt |
+| [SecretDoor](#secretdoor) | `Church_SecretDoor` | The panel behind the altar that hides the caretaker's room |
 | [Story](#story) | Nothing (static) | How far the player has got, and the save file |
 | [StoryKeeper](#storykeeper) | `Story` | Puts the player back where they saved, saves, knows the current objective |
 | [Handbook](#handbook) | `Undertaker's Handbook` | The book the player carries and opens with Tab |
@@ -27,15 +27,27 @@ All scripts are in `Assets/Scripts`. "Default" is the value in code; the value s
 | [WakeUpScene](#wakeupscene) | `Scene 1 - Waking Up` | The opening cutscene |
 | [Apparition](#apparition) | `Scene 2 - Something Moving` | The ghost outside the mortuary |
 | [WanderingOff](#wanderingoff) | `Scene 2 - Wandering Off` | A spoken line for a player who doesn't head for the main gate |
+| [ChurchOpens](#churchopens) | `The Church Opens` | The cutscene in which the church shakes and the panel sinks |
+| [PinMap](#pinmap) | `Grave Map` | The puzzle in the caretaker's room |
+| [Shovel, HeldThing](#shovel-and-heldthing) | `Shovel`; `Held Shovel` and `Held Skull` under the camera | Taking the shovel, and what the player carries in their left hand |
+| [DigSite, GraveEarth](#digsite-and-graveearth) | `Digging`, over the grave | Digging it up, stroke by stroke |
+| [HoodedFigure](#hoodedfigure) | `The Figure In The Cell`, `The Figure That Hunts` | The devil until the car, with nothing in his hood |
+| [CellScare](#cellscare) | The ritual room | He is at the bars as the skull is taken |
+| [BloodSigil](#bloodsigil) | Every star of blood | Draws it, stroke by stroke |
+| [SkullPlace, WallBurst](#skullplace-wallburst) | The caretaker's room | Where the skull goes, and the wall that breaks |
+| [Release](#release) | `The Release` | The big cutscene: the statue, the cell, the grave |
+| [Hunt](#hunt) | `The Hunt` | He comes after the player, and can catch them |
+| [DeathScreen](#deathscreen) | `Death Screen` | YOU DIED, and trying again |
+| [BeenHere](#beenhere) | A box in the caretaker's room | Remembers that the player has been there |
 | [Escape](#escape), [Hotwire](#hotwire) | `Scene 9 - The Escape`, and its `Hotwiring` | From the main gate until the car is gone |
 | [GetawayCar](#getawaycar), [RearMirror](#rearmirror), [DriverHands](#driverhands) | `Getaway Car` prefab | The car's moving parts, its mirror, and the hands at the wheel |
-| [TimedScene](#timedscene) | | Base of the next two: cutscenes that run by the clock |
+| [TimedScene](#timedscene) | | Base of Release, Drive and Ending: cutscenes that run by the clock |
 | [Drive](#drive) | `Drive` in `Ending` | The road, both looks in the mirror, the crash |
 | [Ending](#ending), [CreditShot](#creditshot) | `Credits` in `Ending`, and the pictures under it | The credits |
 | [CreditTitle, CreditRoll](#credittitle-and-creditroll) | `Screen` in `Ending` | The names, and the list of everything borrowed |
 | [WoodRoad, CrashSite](#woodroad-and-crashsite), [Daylight](#daylight), [CinemaScreen](#cinemascreen) | `Ending` | The way, the hour and weather, the black bars |
 | [GameSettings](#gamesettings) | Nothing (static) | The player's options, saved between runs |
-| [The Unholy Grave menu](#the-unholy-grave-menu) | Editor only | Plays the ending without playing the whole game first |
+| [The Unholy Grave menu](#the-unholy-grave-menu) | Editor only | Plays the devil's skull or the ending without playing the whole game first, and works out where the devil can go |
 | [Menu scripts](#menu-scripts) | `Main Menu` in `SampleScene`, `Pause Menu` | The title screen, options, credits and pause menu |
 | [Interaction scripts](interaction.md) | Drawers, doors, books, camera, spider, rat, cot | Facing things and using them; the spider, rat and hand jumpscares |
 
@@ -58,6 +70,13 @@ TornPage ----> Handbook ----> BookReader ----> HandbookScreen (torn pages, objec
 Flashlight's Light ----> PlayerHands (arms trail with the beam; hand light on and off)
 PickUp, KeyDoor, locked Openable, OpensByItself, SpiderScare, RatScare, GrabScare ----> Story.Set() ----> StoryKeeper (saves)
 Story.ChapterStarted ----> AppearsInStory
+ChurchOpens ----> SecretDoor.Open(), FlickerLight, PlayerFear ----> StoryKeeper.StartChapter(6)
+PinMap ----> Openable.Locked, .SetOpen() ----> TornPage ----> StoryKeeper.StartChapter(7)
+Story words ----> HeldThing (what is in the left hand) ----> PlayerHands (the everyday left arm makes way)
+DigSite ----> GraveEarth (each bite), Flashlight (laid in the grass), PlayerFear
+PickUp of the skull ----> CellScare ----> HoodedFigure, FlickerLight, PlayerFear
+SkullPlace ----> Release ----> BloodSigil, WallBurst, HoodedFigure, Dialogue-like line ----> StoryKeeper.StartChapter(8)
+Story.ChapterStarted ----> Hunt ----> HoodedFigure, FlickerLight, Crow, StoryKeeper.Hold (no saving) ----> DeathScreen or Escape
 Escape ----> Hotwire, Openable.OpenAlong(), FlickerLight.Out, WindController.Hush, PlayerFear, ReachingHand
 Escape, Hotwire, Drive ----> GetawayCar, DriverHands (set every frame)
 Escape, Drive ----> RearMirror.Viewer
@@ -260,34 +279,38 @@ over to the player.
 
 ## Apparition
 
-`Story/Apparition.cs`, on `Scene 2 - Something Moving`. During the Locked Gate chapter a ghost hangs in the air far off among the graves, always facing the
+`Story/Apparition.cs`, on `Scene 2 - Something Moving`. During the Locked Gate chapter a ghost stands far off among the graves with its back to the
 player. Once per game, when they look at it from the area with nothing in the way:
 
-1. They freeze, the wind and crickets stop dead, and one low hit sounds. Their view narrows, as if straining to see.
-2. Its neck breaks sideways in three jerks, the last one the loudest. After Seen Time they blink, and nobody is there. They have control again at once, about 1.6 seconds after seeing it.
-3. They gasp, and after Shock Time they say their line. Then the objective shows again. The crickets start some seconds later.
+1. They freeze, and the wind and crickets stop dead. There is no other sound.
+2. After Far Time they blink. It is now about 4.5 m away, facing them, its head on one side. One low hit sounds as their eyes open.
+3. After Near Time they blink again, and nobody is there. They have control again at once, about 2 seconds after seeing it.
+4. They gasp, and after Shock Time they say their line. Then the objective shows again.
+5. The night stays silent until the next chapter, so the main gate's rattle is loud. The crickets start again some seconds later.
+
+**It never moves while the player can see it.** It only changes place behind closed eyes, so it needs no animation.
 
 | Setting | In scene | Meaning |
 |---|---|---|
 | Chapter | Locked Gate | When the figure stands there |
 | Area | (12, 4, 20.8) | Where the player must be, in metres round this object |
 | View Angle | 20 | How near the middle of their view it has to be, in degrees to either side. A glance shouldn't set it off |
-| Figure, Head | `Ghost`, `Ghost_Head` | Move `Ghost` to change where it is. It is 11 m from the path, 1.5 m up, in moonlight, and the mortuary's wall hides it from everywhere indoors even with the doors open: check that again after moving it. Beyond about 12 m the fog swallows it. It has no light of its own on purpose: the moon is enough, and a lit ghost looks staged |
-| Head Rest | (14, 0, 7) | How its head hangs at first, in degrees |
-| Jerks | 0, 0.28, 0.46 s; tilted 30, 52, 92 | When its neck breaks, counted from the first jerk, and how its head hangs after each. The times match the cracks in `Shade_Crack` (`mix_sounds.py`): change both. Past about 95 degrees the hair comes apart from the head |
-| Seen Time | 1.3 | Seconds they see it. Too long, and it can be studied |
-| Jerk At | 0.45 | Seconds from being seen until the first jerk |
+| Far Range | 8 to 13.5 | How far away it has to be, in metres. Nearer than 8, it isn't there. Beyond about 12 m the fog swallows it |
+| Figure, Head | `Ghost`, `Ghost_Head` | Move `Ghost` to change where it is first seen. It stands on clear ground at (10, -7), in moonlight, and the mortuary's walls hide it from everywhere indoors even with the doors open: check that again after moving it. It has no light of its own on purpose: a lit ghost looks staged |
+| Far Head, Near Head | (20, 0, 0), (10, 0, 12) | How its head hangs with its back turned, and facing them |
+| Near Range | 4.5 to 6.5 | How near it comes, in metres. **Never nearer than the first**: the ghost in their face is kept for the church |
+| Far Time, Near Time | 0.9, 0.55 | Seconds they see its back, then its face. Too long, and it can be studied |
 | Blink Time | 0.26 | |
-| Shock Time | 1 | Seconds from the blink until they speak |
-| Fright | 0.85 | [Fear](#playerfear) it leaves behind, for the heartbeat |
-| Strain | 26 | Degrees their view narrows by. It is back to normal behind the blink |
-| Eyelids | scene 1's `Lids` | For the blink |
-| Sound, Volume | `Shade_Snuff`, 0.35 | The low hit. Quiet, so that the neck is the loudest thing |
-| Jerk Sound, Jerk Volume | `Shade_Crack`, 1 | Played a metre from the player's ear, however far off the ghost is |
+| Shock Time | 1 | Seconds from the last blink until they speak |
+| Fright | 0.85 | [Fear](#playerfear) it leaves behind, for the heartbeat. A little of it comes at first sight |
+| Eyelids | scene 1's `Lids` | For the blinks |
+| Sound, Volume | `Shade_Snuff`, 0.8 | The low hit when it is near |
 | Line, Objective | 3 | What they say, and the reminder at the end |
 
-It is remembered by this object's name, like the spider. Keep it short and at a distance: the player has to be able to doubt it, and the ghost
-in their face is kept for the church.
+- The near spot is worked out as it happens, from where the player stands: clear ground on the way to the figure, with its face in plain view. If there is
+  none, the scare waits until there is. On 2026-12-29 there was one from every place it can be seen from.
+- It is remembered by this object's name, like the spider.
+- Keep it short: the player has to be able to doubt it.
 
 ## PlayerFear
 
@@ -527,6 +550,158 @@ Too Far, or when Patience runs out. Once per game, as with every [spoken line](#
 | Building | `Atmosphere/Fog/Mortuary` | A box. Nothing counts while they are inside it, so they can go back for something they missed |
 | Line | 5 | |
 
+## The devil's skull: its scripts
+
+Chapters 6 to 8, from the church opening until the main gate takes over. All in `Scripts/Story/Skull/` except [BeenHere](#beenhere). Everything they need in
+the scene is under `Scene 8 - The Devil's Skull`, apart from the things in the player's hands (under `Player Camera`), `Death Screen`, and the key hints of the map (in `Interaction UI`).
+
+What the story remembers, in order. Every script below waits for one of these and sets the next, so a saved game can start anywhere in between:
+
+| Words | Set by | Starts |
+|---|---|---|
+| `Offered: All Five` | Not built yet: whatever takes the five items in chapter 5 | The church opens |
+| Chapter 6 | [ChurchOpens](#churchopens) | "Look behind the altar" |
+| `Been in: Caretaker's Room` | [BeenHere](#beenhere) | "Search the room" |
+| `Unlocked: Grave Map`, `Unlocked: Drawer_Study_1` | [PinMap](#pinmap) | "See what is in the drawer" |
+| `Taken: Page - The Devil's Grave`, chapter 7 | The torn page in the drawer | "Find something to dig with" |
+| `Taken: Shovel` | [Shovel](#shovel-and-heldthing) | "Dig up the grave of no one" |
+| `Dug: The Devil's Grave` | [DigSite](#digsite-and-graveearth) | "Go down and find the skull" |
+| `Taken: Devil's Skull` | The `PickUp` on the altar, which also sets off [CellScare](#cellscare) | "Bring the skull to the church" |
+| `Placed: Devil's Skull`, chapter 8 | [Release](#release) | "Escape the graveyard", [Hunt](#hunt), and the [car outside the gate](#escape) |
+
+**To lead the story here:** call `StoryKeeper.Remember("Offered: All Five")` once the fifth item is in place, with the player in the church. Nothing else is needed.
+
+### ChurchOpens
+
+On `The Church Opens`. A second of silence, the ground shakes, and the panel behind the altar grinds down with lamplight behind it. The player has no control for about 8 seconds; holding E for a second skips it.
+
+| Setting | Meaning |
+|---|---|
+| After | What has to have happened, in the story's words |
+| Area | Box round the inside of the church. It waits until the player is in there |
+| Door | The [SecretDoor](#secretdoor). Its Open From is chapter 6, so it can't be used before |
+| Glow | Lamps behind the panel, which come up as it sinks |
+| Dust, Dust Gap | Dust from the roof, one after another from the door to the altar |
+| Lamps | Candles that gutter |
+| Strength, Strain, Stagger | How hard it shakes, how far their view narrows, how far their knees give |
+| Silence, Turn Delay, Opens At, Linger | The timing, in seconds. Opens At has to fit the grinding in `Church_Open` |
+
+### PinMap
+
+On `Grave Map`, the caretaker's map in the hidden room. The player leans in and pins five name tags where they were laid, as the register on the desk says. A wrong one drops out. With the
+fifth, red thread makes a star and the drawer slides open. Move chooses a hole, E pushes the pin in, Esc or C steps back; pins already in stay in until the room is left by loading a save.
+
+| Setting | Meaning |
+|---|---|
+| Size, Holes | The picture in metres, and each hole from 0 to 1 across and up. They belong to the picture `Map_Graveyard`, so change both |
+| Pins | In the order the player takes them: the model on the rail, what its tag says, and the hole it belongs in, counted from 0 |
+| Star | The way the thread runs, as holes |
+| View Distance, Close Distance, Star Distance | From the eyes to the map. Keep 1.5 m in front of it clear |
+| Fear Per Try | How uneasy a wrong place leaves them. It adds up |
+| Drawer, Drawer Delay | A locked `Openable`. The page lies in it |
+
+### Shovel and HeldThing
+
+`Shovel` is a [PickUp](interaction.md#pickup) that refuses until chapter 7. It leans in the burial store's tool store.
+
+`HeldThing` shows what the player carries in their left hand, from one story word (After) until another (Until): `Held Shovel` and `Held Skull` under the camera. It sways with the step, trails behind quick
+turns, drops out of sight whenever the hand is needed, and is drawn back from walls. Where Content stands in the scene is how it is carried; after moving it, choose **Aim the sleeve** in the component's menu.
+
+### DigSite and GraveEarth
+
+`DigSite` is on `Digging`, over the grave. With the shovel, E lays the torch in the grass and brings the shovel up in both hands. Every further press is one stroke: thrust, a push with the boot, levered out, thrown on the heap. The fourth scrapes on wood, the ninth
+knocks on something hollow, and after the last the floor falls in. Every moment is worked out from the time alone, so Preview Bite and Preview Stroke show any of them in the editor. **Put Preview Stroke back to 0 before saving.**
+
+| Setting | Meaning |
+|---|---|
+| From, Needs | Chapter 7, and `Taken: Shovel`. Before that the player only reads the stone |
+| Back At to Ready At | The parts of a stroke, in seconds from the press |
+| Ready, Back, Lifted, Thrown, Hanging | How the shovel is held: metres from the eyes, and degrees |
+| Bites | One for each stroke: across, along, how deep. The last one goes through |
+| Heap | Grows to the size it has in the scene |
+| Blocker | Colliders that keep the player out until it is dug |
+| When Dug, Until Dug | What comes and goes, such as the shovel left lying |
+| Thrust Sounds, Throw Sounds | One each time, never the same twice running |
+
+`GraveEarth` is the earth itself: a mesh with a height for every 4.5 cm, made in the script. Each bite takes earth out, the loose earth round it slides after, and in the end it falls away and bares the basement's steps. It has to fit
+those steps: Step Rise and Step Run are the ones of `Cult_Basement`. **Show it dug** and **Show it whole** in its menu switch it in the editor.
+
+### HoodedFigure
+
+The devil as he is seen until the car: a robe, a hood with nothing in it but two red points, two grey hands, and the torn ends of his chains. **His face must never show before the mirror**, so there is nothing in the hood to see. There are two of them, `The Figure In The Cell` and
+`The Figure That Hunts`. He has no skeleton and no animations: other scripts say where he stands, how far he kneels, what he looks at and what he reaches for. His robe's shapes are Kneel, Stream, Sway_L, Sway_R and Breathe. Use Kneel or Stream, not both.
+
+If his model is made again, choose **Measure him again as he stands now** while he is in his imported pose.
+
+### CellScare
+
+On an object at the ritual room. He kneels in his cell. The player takes the skull, the candles go out, and he is at the bars, both arms out through them, reaching for it. After Strain seconds he never moves again; only the hood turns after them. The player keeps control all the time.
+
+| Setting | Meaning |
+|---|---|
+| Room | It only happens with the player in this box, and he only watches them there |
+| Kneels At, Stands At, Left Out, Right Out | Where he is and where his wrists are. The bars have to be at his elbows |
+| Silence, Strain, Dark For | Its timing |
+| Come Back, Weaker | How many candles burn again, and how brightly |
+
+### BloodSigil
+
+A star of blood that draws itself, on a quad with [Graveyard/Blood Sigil](shaders.md). The cutscene draws the ones in the hidden room. The small ones in `Stars On The Way Out` have Draws Itself on: from chapter 8 each starts as the player comes within Range.
+
+### SkullPlace, WallBurst
+
+`SkullPlace` is the middle of the hidden room's floor. It can only be pointed at with the skull in hand, and starts the [Release](#release).
+
+`WallBurst` breaks the false wall in front of the hall, and a second `Burst` the bars. The way of every piece is worked out beforehand, without physics, so it goes the same way every time and any moment can be shown. Pieces keep clear of the player's eyes and of the way out.
+
+### Release
+
+A [TimedScene](#timedscene), so it has the slider: **drag it back to 0 when you are done.** 45.5 seconds, in the table under [cutscene 4](story.md#cutscenes). Holding E for a second skips to the end.
+
+| Setting | Meaning |
+|---|---|
+| Room, Cell, Close Up, Rising, Outside, Waking | The shots. Each is a list of camera places with what it looks at, the time, and the lens |
+| Wakes At | Where the player stands afterwards |
+| Floor Star, Stream, Wall Star | The [stars](#bloodsigil), and the stream that carries the blood from the floor to the wall |
+| Lamps | The room's lamps. They die one after another |
+| Fallers | Books and other things that fall as it shakes |
+| Flares | Lights behind the wall and before it, as it goes |
+| Rows | The candles in the hall, the nearest first |
+| Statue Eyes, Statue Glow | They come last |
+| Figure, Walk, Footfalls | Him: standing up in the cell, and his way out of the grave. The footfalls match his steps in the sound |
+| Bars, Bent Frame, Bar Pieces | Before, once he has touched them, and as they burst |
+| Church Lights, From Now On | Red light in and over the church. It stays |
+| Dazed | A volume with a blur, `Settings/Dazed.asset` |
+
+### Hunt
+
+On `The Hunt`. From the release until the [escape](#escape) he comes for the player. He waits outside the church, dead still, until they have looked at him, come near, or hesitated; then he glides after them, always nearer than he should be.
+Somebody who runs the right way just gets there. Anybody else is caught, and sees the [death screen](#deathscreen).
+
+| Setting | Meaning |
+|---|---|
+| Ways | Where he can go: `Story/Hunt Ways.asset`. **After moving anything solid, choose Unholy Grave > Work out the devil's ways**, and look at the console: it says whether he can still get from the grave to the church and from the church to the gate |
+| Gone By Then | Solid things that won't be there any more, such as the earth in the grave |
+| Waits At, Wait Range, Wait Time, Wait Distance | Where he may stand first, and what makes him come |
+| Patience, Enters At | If the player stays in the church he comes in after them |
+| Speed | Metres a second over the metres between them. The player walks at 4 and sprints at 7. **This is the difficulty** |
+| Impatience | After this many seconds he gets faster, so nobody can lead him round a tomb for ever |
+| Unseen For, Leap, Leap Nearest | While nobody looks, he may be further on than he should be |
+| Reading Distance | He waits at this distance while the player reads |
+| Catch Distance, Catch Height | How near he has to be |
+| Lamp, Torch, Crow Distance | What he does to lamps, the torch and crows as he goes by |
+
+He passes through doors, and takes no notice of the invisible walls round the graveyard. His hand comes over the player's eyes before his hood could be looked into.
+
+### DeathScreen
+
+On `Death Screen`, a canvas above the pause menu. YOU DIED, and one line: "One man, no papers. Drawer 4." Then **Try again**, or the main menu. Trying again loads the last save, which is always in the hidden room just after the release: nothing is
+saved while he hunts.
+
+### BeenHere
+
+`Story/BeenHere.cs`. Remembers in the story that the player has set foot in a place, for a step in [StoryKeeper](#storykeeper) to wait for. Goes on an empty object that is a box, sized by its scale. `What` is the words, `From` the chapter it starts counting.
+
 ## The ending's scripts
 
 In `Scripts/Story/Ending`. [story.md](story.md#scene-9-the-escape-and-the-drive) tells what happens, [scene.md](scene.md#the-ending-scene) how `Ending.unity` is laid out.
@@ -725,8 +900,15 @@ Gap (58) is the space between headings. More than Most Rows (5) lines under one 
 
 ### The Unholy Grave menu
 
-`Scripts/Editor/PlayTheEnding.cs`. The **Unholy Grave** menu at the top of the Unity editor plays the ending from the gate, from the drive or from the credits. It asks to save open scenes first, and is greyed out in Play mode.
-From the gate, the player stands inside it in chapter 8 with the torch and everything they would have done by then. The save is never touched.
+The **Unholy Grave** menu at the top of the Unity editor plays a late part of the game without playing the rest first. It asks to save open scenes first, and is greyed out in Play mode. The save is never touched.
+
+| Entry | Starts | Script |
+|---|---|---|
+| Play the devil's skull from the church, the hidden room, the shovel, the grave, the way down, the skull, the hunt | Chapters 6 to 8, with everything done that comes before | `Scripts/Editor/PlayTheSkull.cs` |
+| Play the ending from the gate, the drive, the credits | Chapter 8 on | `Scripts/Editor/PlayTheEnding.cs` |
+| Work out the devil's ways | Nothing. It works out where he can go, for the [Hunt](#hunt) | `Scripts/Story/Skull/Editor/HuntWays.cs` |
+
+From the gate, the player stands inside it in chapter 8 with the torch and everything they would have done by then.
 
 `TimedSceneEditor.cs`, in the same folder, is the slider of [TimedScene](#timedscene). Neither goes into a build.
 

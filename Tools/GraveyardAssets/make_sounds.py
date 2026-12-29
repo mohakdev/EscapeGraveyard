@@ -106,3 +106,33 @@ r = np.random.default_rng(131); n = int(SR*.12); t = np.arange(n)/SR; save('Padl
 r = np.random.default_rng(132); n = int(SR*.7); t = np.arange(n)/SR; save('Padlock_Open', knock(r, t, .01, 700, 5500, 1, 110)+thud(t, .01, 240, .7, 45)+knock(r, t, .07, 1200, 7500, .8, 120)+ring(t, .07, ((1240, .35), (2630, .3), (4180, .2)), .45, 13))
 r = np.random.default_rng(133); n = int(SR*1.0); t = np.arange(n)/SR; save('Padlock_Drop', sum((knock(r, t, a, 250, 3800, v, 60)+thud(t, a, 118, v*.9, 26)+ring(t, a, ((1180, .3), (2470, .25), (3900, .15)), v*.35, 16)) for a, v in ((.01, 1), (.19, .5), (.29, .27), (.35, .14))))
 r = np.random.default_rng(134); n = int(SR*.9); t = np.arange(n)/SR; save('Floor_Knock', thud(t, .01, 58, 1.5, 11)+thud(t, .01, 97, 1.0, 19)+knock(r, t, .01, 110, 620, 1.1, 34)+knock(r, t, .035, 300, 1500, .16, 40)+knock(r, t, .05, 60, 260, .5, 9))
+# ---- scene 8, the devil's skull: the two that no recording gives. The rest of that scene is in mix_sounds.py. These run only when they are wanted, because forty voices take a while
+def wanted(f):
+    if os.environ.get('ONLY', f.__name__).split(',').count(f.__name__) or not os.environ.get('ONLY'): save(f.__name__, f())
+def hall(x, r, secs, wet, dark=2600):   # the answer of a great stone hall, for (samples, 2): the high notes die first
+    n = int(secs*SR); t = np.arange(n)/SR; m = 1 << int(np.ceil(np.log2(len(x)+n))); o = x.copy()
+    for c in 0, 1:
+        h = sum(band(r.normal(size=n), lo, hi)*np.exp(-t*6.9/(secs*k))*g for lo, hi, k, g in ((60, 320, 1, 1), (320, 1100, .8, .8), (1100, dark, .5, .4)))*np.clip((t-.012)/.05, 0, 1); h /= np.sqrt((h*h).sum()); o[:, c] += wet*np.fft.irfft(np.fft.rfft(x.mean(1)*.6+x[:, c]*.4, m)*np.fft.rfft(h, m), m)[:len(x)]
+    return o
+@wanted
+def Statue_Choir():                     # out of the silence comes a drone with many voices in it: almost a chord, and wrong. Loudest at 5.5 s, gone by 11 s. They sing one open vowel and no word
+    r = np.random.default_rng(900); L = 11; n = SR*L; t = np.arange(n)/SR; q = np.arange(0, L+.02, .02); o = np.zeros((n, 2)); mouth = np.interp(q, (0, 2, 5.5, 8, 11), (0, .15, 1, .35, 0))       # 0 is "oo", 1 is "ah"
+    F = [a+(b-a)*mouth for a, b in ((310, 690), (760, 1180), (2350, 2650), (3300, 3400))]
+    for f, many, g, late in ((73.4, 7, .85, 0), (110, 7, .85, .3), (146.8, 6, .9, .8), (174.6, 5, .75, 1.6), (207.6, 5, .75, 2.2), (226.5, 4, .52, 2.6), (311, 4, .40, 3.0), (370, 3, .22, 3.5)):       # D, A, D, F, and then what doesn't belong: A flat, an A that is too high, E flat, F sharp
+        for _ in range(many):
+            a, b = r.uniform(-.05, .05), r.uniform(-.045, .012); start = late+r.uniform(0, 1.2); p = f*(1+r.normal(0, .0045))*(1+a*np.interp(q, (start, start+2.6), (1, 0))+b*np.interp(q, (5.6, 9.5), (0, 1)))      # each finds the note from beside it, and loses it again after the peak
+            p = p*(1+.0075*np.sin(2*np.pi*(r.uniform(4.4, 5.9)*q+r.random()))*np.interp(q, (start+1, start+3), (0, 1))+.0035*np.interp(q, np.arange(0, L+.2, .13), r.normal(size=len(np.arange(0, L+.2, .13))))); ph = 2*np.pi*np.cumsum(np.interp(t, q, p))/SR
+            e = np.interp(q, (start, start+1.9, 5.5, 7.5, r.uniform(9.3, 10.6)), (0, .55, 1, .6, 0))*(1+.12*np.interp(q, np.arange(0, L+.4, .3), r.normal(size=len(np.arange(0, L+.4, .3))))); k = r.uniform(.94, 1.07); v = np.zeros(n)
+            for h in range(1, int(3600/f)+1):
+                w = p*h; v += np.interp(t, q, e*h**-.6*sum(A/(1+((w-c*k)/B)**2) for c, B, A in zip(F, (85, 110, 170, 260), (1, .62, .26, .12))))*np.sin(h*ph+r.uniform(0, 6.28))
+            v += band(r.normal(size=n), 500, 2600)*np.interp(t, q, e*mouth)*.05; s = r.uniform(-.95, .95); o += np.stack([v*np.sqrt(.5-.45*s), v*np.sqrt(.5+.45*s)], 1)*g/np.sqrt(many)
+    d = sum(a*np.sin(2*np.pi*f*t+1.5*np.sin(2*np.pi*m*t)+f) for f, a, m in ((36.7, .8, .11), (55.2, .5, .17), (73.1, 1, .07), (110.4, .55, .13), (147.5, .35, .19), (221, .2, .23)))*np.interp(t, (0, .4, 5.5, 8, 10.9), (0, .12, 1, .45, 0)); o = o/np.abs(o).max()+(d/np.abs(d).max()*.20)[:, None]
+    o = hall(o, r, 3.4, .95)*np.interp(t, (0, .05, 1.2, 5.5, 7.6, 10.98), (0, .25, .42, 1, .62, 0))[:, None]; return np.tanh(o/np.abs(o).max()*1.35)
+@wanted
+def Devil_Drone():                      # a loop, 12 s, played from where he is: something low and uneven that is there, and breath without a mouth. No melody
+    r = np.random.default_rng(901); L = 12; n = SR*L; t = np.arange(n)/SR; w = lambda f: 2*np.pi*round(f*L)/L*t; x = np.zeros(n)
+    for f, a, m in ((46.5, .8, .25), (49.25, .65, .17), (70, .55, .33), (93.5, .60, .42), (99, .50, .25), (141, .55, .5), (187.5, .55, .33), (199, .42, .58), (284, .32, .67), (377, .18, .42)): x += a*np.sin(w(f)+1.4*np.sin(w(m))+f)*slow(r, n, L, .25, 1, 9)
+    throat = np.clip(np.sin(w(19)+5*np.sin(w(.25))+3*np.sin(w(.75)+1)), 0, 1)**2; x += band(r.normal(size=n), 160, 560)*(.25+.75*throat)*slow(r, n, L, .1, 1, 7)*2.4       # it rattles low down, never quite evenly
+    b = np.zeros(n)
+    for at, l, g, lo, hi in ((.3, 2.2, .8, 380, 1500), (2.9, 2.6, 1, 260, 900), (6.2, 1.8, .7, 420, 1700), (8.3, 3.1, .95, 240, 820)): k = np.mod(t-at, L)/l; b += band(r.normal(size=n), lo, hi)*np.where(k < 1, np.sin(np.pi*np.clip(k, 0, 1)**.8)**1.5, 0)*g       # in, out, in, out
+    return np.tanh((x/np.abs(x).max()+b/np.abs(b).max()*1.15)*1.1)

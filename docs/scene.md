@@ -13,11 +13,11 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 |---|---|
 | Player | `CharacterController`, first-person controller, camera, flashlight, `Hands` and their `Hand Light`, `Reaching Hand` |
 | Paths, Ground, Fences, Graves, Trees, Pines | Placed models. Ground tile names must start with `Ground` for grass to grow |
-| Vegetation | 560 bushes, brambles, ferns, weeds and toadstools |
+| Vegetation | 2,224 bushes, brambles, ferns, weeds, toadstools and climbing ivy |
 | Church | The church, its furniture, the crypt, their lights, and `Marks` |
 | Burial Room | The burial store beside the church, its lamps and `Marks` |
 | Cult Basement | The open grave and everything under it |
-| Ruined Walls | Broken walls and pillars that block the view |
+| Ruined Walls | Broken walls and pillars that block the view, in [three builds](#ruined-walls) |
 | Mortuary, Guardroom | Buildings with their props and lights |
 | Parking Lot | [Lot](#the-parking-lot), cars, street lamps and failing headlights |
 | Keepsakes | Small objects left on graves |
@@ -127,7 +127,7 @@ The new ground is laid out in 8 m lanes. Pavement sits on a 2 m grid.
 | Area | What is there |
 |---|---|
 | North-west (Z above -6) | Walled lanes |
-| West (Z -46 to -6) | The wood. Many path pieces are missing on purpose |
+| West (Z -46 to -6) | The wood. Many path pieces are missing on purpose, and [what is left is falling apart](#broken-paths) |
 | Back (Z below -46) | Church and burial store in the middle, walled lanes and tombs on both sides |
 
 - **Ways in:** three gaps in the old west fence (Z 4, -24, -44), one in the old back fence (X 12), and one on each side of the
@@ -138,6 +138,35 @@ The new ground is laid out in 8 m lanes. Pavement sits on a 2 m grid.
   their branches reach the ground and cover the paths.
 - Walls and tombs use box colliders 3 m or taller, so nobody can jump over the low parts of a ruined wall.
 - After moving anything, check that a player 0.7 m wide can still get into and out of every lane.
+
+## Broken paths
+
+A path never just stops. It either reaches something (a door, a gate, a tomb or a headstone) and ends in a kerb with `Pavement_End`,
+or it falls apart:
+
+| Piece | Use |
+|---|---|
+| `Pavement_Broken_A`, `_B`, `_C` | The last piece of a path. Its blue arrow points back at the path, like `Pavement_End`, so one can take the other's place |
+| `Pavement_Loose_A`, `_B` | Stones in the grass beyond a broken piece, turned the same way. `Pavement_Loose_Both` goes in a gap of one piece with a path on both sides |
+| `Pavement_Island` | A piece on its own, broken at both ends |
+| `Pavement_Worn_A`, `_B` | A damaged straight piece. It joins at both ends, for a gap where the path should carry on, or before a broken piece |
+
+- Every piece has a `MeshCollider`, which also keeps grass from growing through the stones. The loose stones are low enough to walk over.
+- Where loose stones lead to another path, that path needs a junction there, not a kerb across the way.
+
+## Ruined walls
+
+| Build | 4 m, for lanes | 2 m | 4 m, stands alone |
+|---|---|---|---|
+| Grey blocks | `Wall_Ruined_A`, `_B` | `Wall_Ruined_Short` | `Wall_Ruined_C` |
+| Field stones, slumped and mossy | `Wall_Rubble` | `Wall_Rubble_Short` | `Wall_Rubble_Alone` |
+| Red brick with piers and a stone coping | `Wall_Brick` | `Wall_Brick_Short` | `Wall_Brick_Alone` |
+
+- Pieces of the same length share one footprint and one box collider, so any can take another's place.
+- One side of a lane keeps to one build, and as far as possible differs from the sides it meets.
+- Walls beside the look-alike junctions are all grey blocks, or the walls would tell the junctions apart.
+- Yellow walls (limestone arches, burial niches and a chapel window) were tried and removed on 2026-12-29: they looked like
+  the inside of a house.
 
 ## Names on graves
 
@@ -302,7 +331,13 @@ flat, facing up):
   a few basement props share `Bark`.
 - Plants have no colliders, so they never block the player. They were scattered clear of paths, gates, keepsakes, the open
   grave and the fronts of headstones: bushes and brambles against walls and tombs, ferns and toadstools near trees.
-- Each plant has a `LODGroup` that hides it once it is too small to see through the fog.
+- They stand thickest in the wood and within sight of the paths. No tall plant stands between the mortuary's front doors and
+  the [ghost](scripts.md#apparition) at (10, -7), and none within 2 m of anything that can be read, picked up or opened.
+- Ivy (`Veg_Ivy_A`, `_B` and `_Dead`) grows on the ruined walls. Its pivot is at the foot of the wall and its blue arrow points
+  away from it. If you move a wall, move its ivy too.
+- Each plant has a `LODGroup` that hides it when it covers less than 5% of the screen's height (2.5% for toadstools). On High
+  quality that is about 50 m for a bush, where the fog hides it anyway. With this many plants a smaller number costs frame rate.
+- Ferns, weeds, toadstools and ivy cast no shadows; bushes and brambles do.
 - Plants are ordinary objects: move, copy or delete them freely.
 
 ## Moving or resizing things
@@ -340,7 +375,7 @@ flat, facing up):
 | 10, 11 | `Crash Site/Wreck` | The road itself, where the drive ended |
 | 12 | `Set Mortuary` with `Desk` | Newspaper, lamp, and the last missing poster on the wall behind the desk. In the game it hangs on the notice board; here one camera move has to reach both |
 | 13 | `Set Mortuary` with `Slab` | Sheeted body, toe tag, and a lamp of its own, as the real one hangs 3 m to the side. The body's own blank tag is hidden with the material `Unseen` |
-| 14 | `Set Graves` with `Grave` | The new grave, crow, rain |
+| 14 | `Set Graves` with `Grave` | The player's grave, crow, rain. It is an ordinary grave: a `Tombstone_Rounded` in `Grave`, behind a `Grave_Plot` of the set. The set's own `Tombstone_Leaning` in that place is switched off, because it has no room for the date |
 | 15 | `Set Gate` with `Stranger` | The gate, which swings shut by itself, the stranger behind it, and fog |
 
 - The sets for 12 to 15 stand a kilometre from the road, far from each other, and each is on only for its own picture.

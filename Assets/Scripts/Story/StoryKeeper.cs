@@ -65,12 +65,18 @@ public class StoryKeeper : MonoBehaviour
         body.enabled = true;
     }
 
+    /// <summary>True stops the game from saving. While the player is hunted they must start again from before it began, not from a step ahead of him.</summary>
+    public static bool Hold { get; set; }
+
     // Not halfway through a cutscene, a key turning or a jump: the player has to be able to start again from here.
     void LateUpdate()
     {
-        if (Story.Unsaved && !player.InputBlocked && body.isGrounded)
+        if (Story.Unsaved && !Hold && !player.InputBlocked && body.isGrounded)
             Story.Save(player.transform.position, player.transform.eulerAngles.y);
     }
+
+    // It outlasts the scene, so never leave it set.
+    void OnDestroy() => Hold = false;
 
     /// <summary>For events in the Inspector: the number of the chapter to start.</summary>
     public void StartChapter(int number) => Story.StartChapter((Chapter)number);

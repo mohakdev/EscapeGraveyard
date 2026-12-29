@@ -44,6 +44,8 @@ public class PlayerFear : MonoBehaviour
     [Tooltip("How far the view is thrown, in metres.")]
     [SerializeField] float shakeDistance = 0.035f;
     [SerializeField] float shakeTime = 1.1f;
+    [Tooltip("The most the ground shakes the view, in degrees and in metres. See Tremor.")]
+    [SerializeField] float tremorAngle = 1.6f, tremorDistance = 0.02f;
     [Tooltip("Degrees the field of view snaps inwards.")]
     [SerializeField] float zoomKick = 14f;
     [Tooltip("Seconds the red, warped edges take to clear.")]
@@ -53,7 +55,7 @@ public class PlayerFear : MonoBehaviour
     AudioSource heavySource, pantSource, heartSource, oneShots;
     Volume vision;
     VolumeProfile profile;
-    float fear, tired, shake, blur, knock, shakeStrength, gaspAt = -1f;
+    float fear, tired, tremor, shake, blur, knock, shakeStrength, gaspAt = -1f;
     float zoom;
     Vector3 addedPosition;
     Quaternion shakenRotation, cleanRotation;
@@ -64,6 +66,13 @@ public class PlayerFear : MonoBehaviour
     {
         get => fear;
         set => fear = Mathf.Clamp01(value);
+    }
+
+    /// <summary>The ground shaking, 0 to 1, for as long as something sets it every frame. It dies down in half a second by itself.</summary>
+    public float Tremor
+    {
+        get => tremor;
+        set => tremor = Mathf.Clamp01(value);
     }
 
     /// <summary>How hard the player is breathing, 0 to 1, from fear or from running.</summary>
@@ -169,15 +178,16 @@ public class PlayerFear : MonoBehaviour
         // The edges of the view throb with the heart as they clear.
         float throb = 0.85f + 0.15f * Mathf.Sin(Time.time * 11f);
         vision.weight = blur * blur * shakeStrength * throb;
-        if (shake <= 0f)
+        if (shake <= 0f && tremor <= 0f)
             return;
 
         float amount = shake * shake * shakeStrength;
         float t = Time.time * 19f;
-        var turn = new Vector3(Noise(t, 1f), Noise(t, 5f), Noise(t, 9f) * 1.4f) * (shakeAngle * amount);
+        var turn = new Vector3(Noise(t, 1f), Noise(t, 5f), Noise(t, 9f) * 1.4f) * (shakeAngle * amount + tremorAngle * tremor);
         turn.x -= knockAngle * knock * knock * shakeStrength;
-        addedPosition = new Vector3(Noise(t, 13f), Noise(t, 17f), Noise(t, 21f)) * (shakeDistance * amount);
+        addedPosition = new Vector3(Noise(t, 13f), Noise(t, 17f), Noise(t, 21f)) * (shakeDistance * amount + tremorDistance * tremor);
         zoom = zoomKick * shakeStrength * shake * shake * shake;
+        tremor = Mathf.MoveTowards(tremor, 0f, Time.deltaTime / 0.5f);
         cleanRotation = transform.localRotation;
         transform.localPosition += addedPosition;
         transform.localRotation = cleanRotation * Quaternion.Euler(turn);

@@ -179,8 +179,9 @@ custom to use twelve. The reason is not recorded."
 **How it plays**
 
 1. Leaving the mortuary: "Leave through the main gate".
-2. If the player looks left outside the doors, a ghost is hanging in the air far off among the graves, facing them: starved, far too tall, black holes for eyes. It can't be seen from indoors. The
-   night goes silent. Its neck breaks sideways in three jerks, they blink, and nobody is there. "Am I seeing things?" Nothing blocks a player who goes that way anyway, and one who never looks left misses it.
+2. If the player looks left outside the doors, somebody tall, in white, is standing far off among the graves with their back turned. They can't be seen from indoors. The
+   night goes silent. The player blinks: it is a few metres away, facing them, dead still, with black holes for eyes. They blink again, and nobody is there. "Am I seeing things?"
+   The silence lasts until they try the main gate. Nothing blocks a player who goes that way anyway, and one who never looks left misses it.
    A player who wanders off instead of making for the gate says "I should probably get out of here".
 3. The gate rattles, "It's locked", and the player says so. That starts scene 3.
 4. The objective becomes "Read the page beside the main gate".
@@ -383,7 +384,7 @@ It can't be skipped (decided on 2026-12-29). The pause menu works throughout.
 | Hotwiring, after a failure | Press E to try again |
 | Main menu in the pause menu, during the drive or the credits | Leave before the end? |
 | Toe tag | Name left blank. Drawer 4. Today's date |
-| Headstone | Today's date, nothing else |
+| Headstone | R.I.P., as on the others, and today's date where they have a name |
 | On the last [missing poster](scene.md#the-missing-posters) | FOUND |
 
 **Nothing from him.** He leaves no word on the grave and no thanks. The player got him out, and he has already forgotten them (decided on 2026-12-29).
@@ -504,7 +505,7 @@ Seconds of the ones that aren't built are starting points.
 | 11 | 3 | Low, behind the open back door. Wet boot prints lead away from it into the fog | Creative Director **Prasiddhi Raj** |
 | 12 | 4 | The evening paper lands on the mortuary's reception desk. The camera moves in on the front page, then rises to the last missing poster. FOUND is stamped on it, under the question mark | |
 | 13 | 3 | Cold storage: the slab he woke on, a sheet, and a toe tag with a drawer and a date but no name | Game Designer **Ashutosh Kumar** |
-| 14 | 4 | A grey, wet morning. Fresh earth, a plain new headstone with a date and no name, a crow on it. The camera draws slowly back until it is one grave among many, and the crow flies off | |
+| 14 | 4 | A grey, wet morning. A grave like all the others, with a date on it and no name, and a crow on the headstone. The camera draws slowly back until it is one among many, and the crow flies off | |
 | 15 | 3 | The main gate from the road, wide open. The stranger stands inside with his back to us and puts on his hat. He never looks at us. The gate swings shut by itself, with him behind it | Lead Programmer **Mohak Jain** |
 | 16 | 11 | Black | The roll |
 | 17 | 7.5 s | Black | **Unholy Grave** |
@@ -521,7 +522,7 @@ The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. The endi
 |---|---|---|
 | `1.WhereAmI` | The player gets control after waking | The first objective |
 | `2.NoBelief` | They close the Handbook for the first time, if the gate hasn't been tried | Nothing |
-| `3.SeeingThings` | They have blinked, and the ghost outside the mortuary is gone | The objective shows again |
+| `3.SeeingThings` | They have blinked twice, and the ghost outside the mortuary is gone | The objective shows again |
 | `4.LockedGate` | The main gate has rattled | The new objective |
 | `5.GetOutOfHere` | On the way to the main gate, they turn back a long way or dawdle ([WanderingOff](scripts.md#wanderingoff)). Many players won't hear it | Nothing |
 

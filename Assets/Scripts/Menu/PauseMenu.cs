@@ -59,8 +59,8 @@ public class PauseMenu : MenuScreen
             else
                 UpdatePage();
         }
-        // While reading or at a number lock, Esc leaves that instead.
-        else if (!BookReader.IsOpen && !CodeLock.IsOpen && (StartPressed() || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)))
+        // While reading, at a number lock or at the map, Esc leaves that instead. The dead can't pause.
+        else if (!BookReader.IsOpen && !CodeLock.IsOpen && !PinMap.IsOpen && !DeathScreen.IsOpen && (StartPressed() || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)))
             Pause();
     }
 

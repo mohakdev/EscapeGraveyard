@@ -208,6 +208,9 @@ c = mix(c, (.20,.165,.10), streaks(1083, 44, .5, .75)*.65); c = stain(c, 1085, .
 # PlasterCream: smoke-yellowed plaster, 4 m
 f = paint(fbm(6, 6, 1101)); c = mix((.31,.27,.195), (.49,.435,.33), f); c = mix(c, DAMP, streaks(1103, 40, .5, .75)*.7); c = mix(c, (.10,.085,.07), ss(.30, 0, V)*.6)
 c, h = peel(c, 1107, .63, lath, bed); cr = cracks(7, 1109, .02, .46); save('PlasterCream', grime(c, 1111, .7)*(1-.7*cr)[..., None], h+f*.12-cr*.45, 6)
+# PlasterRoom: the same plaster in a room that is lived in: whole, brushed, a little smoke and a few hairline cracks, 4 m
+f = paint(fbm(6, 6, 1141)); c = mix((.40,.355,.265), (.545,.49,.38), f); br = fbm(70, 9, 1143, 3); c = c*(.94+.12*br)[..., None]; c = mix(c, (.27,.225,.16), ss(.55, .85, fbm(3, 3, 1145, 5))*.45); c = mix(c, (.20,.165,.12), ss(.16, 0, V)*.45)
+cr = cracks(5, 1149, .012, .60); save('PlasterRoom', c*(1-.5*cr)[..., None], f*.12+br*.05-cr*.3, 6)
 # Wallpaper: faded damask hanging off the wall, 2.4 m
 n = 6; a, b = (U*n) % 1-.5, (V*n+.5*(np.floor(U*n) % 2)) % 1-.5; r_ = np.hypot(a*1.5, b); t = np.arctan2(b, a*1.5); m = ss(.03, 0, r_-(.27+.10*np.cos(4*t)+.05*np.cos(8*t)))*ss(0, .03, np.abs(r_-.15)-.012); m = np.maximum(m, ss(.02, 0, np.abs(np.abs(a)-.47)-.006))
 f = paint(fbm(6, 6, 1121)); c = mix(mix((.15,.065,.06), (.225,.105,.09), f), mix((.27,.20,.115), (.36,.275,.165), f), m*(.45+.55*fbm(8, 8, 1123, 4))); c = mix(c, (.07,.055,.045), streaks(1125, 30, .48, .74)*.75)
@@ -390,3 +393,41 @@ if not ONLY or 'GlassBroken' in ONLY:
 if not ONLY or 'StoneNew' in ONLY:
     f = fbm(4, 4, 2121, 4); grain = fbm(150, 150, 2127, 2)-.5; run = ss(.60, .80, fbm(30, 2, 2125, 3))*ss(.40, .70, fbm(5, 3, 2129, 3))
     c = mix((.53,.535,.515), (.65,.645,.61), f)*(1+.10*grain)[..., None]; save('StoneNew', mix(c, (.33,.345,.335), run*.38), f*.10+grain*.10, 1)
+
+# ---- the devil's skull
+def lines(seed, n, lo, hi, w, slant=.25):    # n straight scratches, mostly along V, wrapped at the edges so that they tile
+    r = np.random.default_rng(seed); a = np.zeros((N, N))
+    for _ in range(n):
+        l = r.uniform(lo, hi); t = np.pi/2+r.normal(0, slant); c, s = np.cos(t), np.sin(t); x = (U-r.random()+.5) % 1-.5; y = (V-r.random()+.5) % 1-.5
+        q = x*c+y*s; d = np.abs(-x*s+y*c+.02*q*q*r.normal(0, 1)); a = np.maximum(a, (1-ss(w*.3, w, d))*(1-ss(.55, 1, np.abs(q)/l))*r.uniform(.35, 1))
+    return a
+if not ONLY or ONLY & {'RobeBlack', 'StatueStone', 'BoneBurnt', 'ShovelSteel', 'ShovelWood'}:
+    # RobeBlack: sackcloth dyed black: thick uneven threads over and under each other, some rubbed pale or worn through, grave dirt ground in, 0.5 m
+    n = 84; w = .0016; u, v = (U+w*(fbm(10, 10, 3001, 3)-.5)*4) % 1, (V+w*(fbm(10, 10, 3002, 3)-.5)*4) % 1; i, j = np.floor(u*n).astype(int) % n, np.floor(v*n).astype(int) % n; x, y = u*n % 1-.5, v*n % 1-.5; r = np.random.default_rng(3003); tu, tv = r.random(n), r.random(n)
+    over = np.cos(np.pi*(v*n-.5))*(1-2*(i % 2)); wide = lambda t, s: .33+.10*t+.13*s; su, sv = fbm(n, 9, 3004, 2, u, v), fbm(9, n, 3005, 2, u, v); round_ = lambda d, w: np.clip(1-(d/w)**2, 0, 1)**.5
+    hu = round_(x, wide(tu[i], su))*(.62+.38*over); hv = round_(y, wide(tv[j], sv))*(.62-.38*np.cos(np.pi*(u*n-.5))*(1-2*(j % 2))); up = hu > hv; th = np.maximum(hu, hv); twist = .5+.5*np.sin(2*np.pi*np.where(up, v*n*2.2+x*1.3+su*2, u*n*2.2+y*1.3+sv*2))       # one thread lying over the other, each spun of two
+    f = fbm(5, 5, 3006, 6); rub = ss(.46, .72, fbm(5, 6, 3007, 7)); pale = np.where(up, tu[i], tv[j]); dirt = ss(.46, .72, fbm(5, 5, 3008, 7, gain=.62)); gone = ss(.83, .88, fbm(26, 34, 3009, 3))*ss(.45, .7, fbm(3, 3, 3010, 5))*ss(.30, .55, np.where(up, su, sv)); fibre = noise(256, 256, 3011)
+    c = mix((.020,.019,.022), (.108,.102,.100), np.clip(th*(.42+.30*f+.26*pale+.16*twist)+.10*fibre, 0, 1)); c = mix(c, (.215,.200,.180), th**2*rub*(.16+.45*(pale > .80))); c = mix(c, (.150,.110,.076), dirt*(.26+.50*(1-th))*(.4+.6*fbm(40, 40, 3012, 3))); c = mix(c, (.012,.011,.012), gone*.85)
+    save('RobeBlack', c, th*.80*(1-.8*gone)+twist*th*.10+f*.5+dirt*fbm(60, 60, 3013, 2)*.18+fibre*.06, 5)
+    # StatueStone: near-black basalt, still with the marks of the chisel, wet in places, with old blood run down it, 2 m
+    res(2048)
+    f = paint(fbm(5, 5, 3021)); g = fbm(170, 170, 3022, 2); pit = ss(.76, .86, fbm(70, 70, 3023, 3)); t = (U*.8+V*1.) ; ch = ss(.55, .95, .5+.5*np.sin(2*np.pi*((U*38+V*22)+1.6*fbm(7, 7, 3024, 3))))*ss(.42, .62, fbm(6, 6, 3025, 4)); cr = np.maximum(cracks(4, 3026, .022, .52), cracks(9, 3027, .02, .60)*.7)
+    c = mix((.072,.073,.082), (.225,.220,.222), np.clip(.10+.62*f+.28*(g-.5), 0, 1)); c = c*(1+.22*ch)[..., None]; c = mix(c, (.27,.265,.255), ss(.74, .86, fbm(9, 9, 3028, 6))*.30)          # knocked and dusty
+    wet = np.clip(ss(.50, .66, fbm(3, 3, 3029, 6))*.9+streaks(3030, 30, .52, .74)*.8, 0, 1); c = mix(c, (.042,.047,.056), wet*.72); c = mix(c, (.150,.170,.190), wet*ss(.60, .80, fbm(12, 5, 3031, 4))*.45)     # the sheen where water runs over it
+    src = ss(.66, .82, fbm(4, 4, 3032, 5))*ss(.44, .62, fbm(26, 26, 3033, 3)); run = np.zeros((N, N))
+    for k in range(0, 640, 5): run = np.maximum(run, np.roll(src, -k, 0)*(1-k/640)**.8)
+    run = run*ss(.53, .62, fbm(100, 2, 3034, 3))*ss(.05, .40, run); bl = np.clip(np.maximum(run, src*.8), 0, 1); c = mix(c, mix((.118,.036,.026), (.050,.017,.014), ss(.3, .7, fbm(24, 10, 3035, 4))), bl*.88)
+    c = c*(1-.45*pit)[..., None]*(1-.8*cr)[..., None]; save('StatueStone', c, (f*.35+g*.16+ch*.22-pit*.35)*(1-.65*wet)-cr*.8+bl*.10, 7)
+    # BoneBurnt: bone that has been through the fire: brown-black, crazed, the cracks full of ash, 0.25 m
+    res(1024)
+    _, b, i = voronoi(7, 3041, .55); _, b2, _ = voronoi(19, 3042, .6); f = fbm(5, 5, 3043, 6); m = ss(.30, .62, fbm(3, 3, 3044, 5)); cr = (1-ss(.012, .055, b))*(.35+.65*m); fine = (1-ss(.02, .10, b2))*ss(.42, .60, fbm(4, 4, 3045, 5)); ash = 1-ss(.02, .22, b+.10*(fbm(30, 30, 3046, 3)-.5))
+    c = mix((.040,.030,.026), (.150,.102,.072), np.clip(.15+.35*i+.55*paint(f), 0, 1)); worn = ss(.66, .82, fbm(5, 5, 3047, 6)); c = mix(c, (.335,.265,.185), worn*.62); c = mix(c, (.255,.245,.235), ash*m*.42); c = mix(c, (.470,.455,.435), np.maximum(cr*.80, fine*.42)*(.55+.45*fbm(24, 24, 3048, 3)))
+    soot = ss(.55, .78, fbm(4, 4, 3049, 6)); c = mix(c, (.022,.019,.019), soot*.7*(1-cr*.5)); pit = ss(.79, .88, fbm(80, 80, 3050, 2)); save('BoneBurnt', c*(1-.45*pit)[..., None], f*.30+i*.10-cr*.55-fine*.28-pit*.16+worn*.08, 4)
+    # ShovelSteel: an old blade: rust, dents, bright scratches from the stones, earth left in the pits, 0.4 m
+    f = fbm(5, 5, 3061, 6); rust = ss(.36, .66, fbm(4, 4, 3062, 7)); deep = ss(.60, .78, fbm(9, 9, 3063, 6))*rust; pit = ss(.62, .74, fbm(34, 34, 3064, 4))*ss(.30, .60, rust+.2*f); dent = fbm(4, 4, 3065, 2); sc_ = np.maximum(lines(3066, 90, .05, .26, .0011), lines(3067, 40, .03, .12, .0014, .9))
+    c = mix((.150,.155,.165), (.340,.345,.350), np.clip(.15+.7*paint(f), 0, 1)); c = mix(c, mix((.175,.098,.062), (.375,.205,.112), fbm(20, 20, 3068, 4)), rust*.82); c = mix(c, (.105,.056,.040), deep*.7); c = mix(c, (.560,.560,.550), sc_*(1-.55*rust)*.75); mud = ss(.52, .74, fbm(5, 7, 3069, 6)); c = mix(c, (.125,.096,.070), np.clip(pit*.85+mud*.45*fbm(50, 50, 3070, 3), 0, 1))
+    save('ShovelSteel', c, dent*1.1+f*.15+rust*fbm(60, 60, 3071, 3)*.28-pit*.40-sc_*.18+mud*.10, 4)
+    # ShovelWood: an ash handle gone grey, black where the hands go. The grain runs along V, 0.4 m
+    w = (U+.012*(fbm(3, 2, 3081, 3)-.5)) % 1; ring = fbm(26, 1, 3082, 3, w, V); fine = fbm(150, 3, 3083, 3, w, V); pore = ss(.66, .80, fbm(180, 9, 3084, 2, w, V))*ss(.40, .62, ring); hand = ss(.40, .74, .55*fbm(2, 3, 3085, 6)+.45*fbm(40, 3, 3090, 4, w, V)); grey = ss(.45, .75, fbm(5, 3, 3086, 5)); split = ss(.80, .86, fbm(34, 1, 3087, 3, w, V))*ss(.40, .60, fbm(6, 3, 3088, 3)); nick = lines(3089, 26, .008, .03, .0022, 1.2)
+    c = mix((.250,.180,.118), (.500,.395,.275), np.clip(.10+.55*paint(ring, 4)+.35*fine, 0, 1)); c = mix(c, np.asarray((.355,.335,.300))*(.75+.4*fine)[..., None], grey*.45); c = c*(1-.45*pore)[..., None]; c = mix(c, (.105,.070,.046), hand*.62); c = mix(c, (.030,.022,.018), np.maximum(split*.85, nick*.55))
+    save('ShovelWood', c, ring*.35+fine*.18-pore*.16-split*.7-nick*.4, 3)

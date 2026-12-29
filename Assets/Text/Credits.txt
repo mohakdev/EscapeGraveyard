@@ -19,28 +19,40 @@ Joseph Sardin, BigSoundBank.com
 
 # Sounds from the Sonniss GDC Game Audio Bundles
 344 Audio
+Airborne Sound
+Alexander Fokshtein
+Antisample
 Articulated Sounds
 BluezoneCorp
 David Dumais Audio
 Epic Stock Media
+FLYSOUND
 Gamemaster Audio
+Gladestock Studios
 Gregor Quendel
+InMotionAudio
 Jake Fielding
 Justsoundeffects
 Marek Klemczak
 Mechanical Wave
 Phil Michalski
 Pole Position
+Rescopic Sound
 Rogue Waves
 RZ Post
 Sonic Bat
 SoundMorph
+Soundrangers
+The Chris Alan
+The Soundcatcher
 UberDuo
 
 # Sounds from Freesound.org
 16HPanskaZavadovsky_Igor
+_stubb
 aarom
 Alex_hears_things
+ani_music
 audible-edge
 celadon_noise
 cidchili
@@ -54,6 +66,7 @@ dr19
 draftcraft
 exsil
 Ferguido
+Hitrison
 izzl
 jedg
 kd_jack
@@ -69,6 +82,8 @@ rsellick
 Shankfosho
 sittingmonkeyanim
 SundayRecords
+Svarov
+TILIADESIGN
 toefur
 
 # Voice

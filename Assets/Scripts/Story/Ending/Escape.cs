@@ -117,6 +117,9 @@ public class Escape : MonoBehaviour
     float normalView, stand;
     bool started, gateOpen, seated;
 
+    /// <summary>True from the moment the gate takes over. Whatever is after the player stops then.</summary>
+    public bool HasStarted => started;
+
     void Awake()
     {
         eyes = interactor.transform;

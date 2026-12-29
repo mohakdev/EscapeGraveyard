@@ -37,6 +37,9 @@ public class ReachingHand : MonoBehaviour
     /// <summary>True once the hand has arrived, until it is released.</summary>
     public bool IsTouching => target != null && progress >= 1f;
 
+    /// <summary>True while it is anywhere in view, also on its way back.</summary>
+    public bool IsBusy => shown >= 0;
+
     void OnEnable()
     {
         Current = this;
