@@ -13,8 +13,8 @@ in `Graveyard.unity`, so there is no loading and the player can always walk back
 | 0 | None: nothing is saved there |
 | 1 | 1 |
 | 2 | 2 (the locked gate), 3 (the page by the gate), 4 (the guard room) |
-| 3 | 5 |
-| 4 to 7 | None yet |
+| 3 and 4 | 5 |
+| 5 to 7 | None yet |
 | 8 | 6 (the hidden room), 7 (the grave), 8 (the hunt) |
 | 9 | Still 8: nothing starts chapter 9 |
 
@@ -26,15 +26,16 @@ move it into Story to keep it, or delete it.
 | [0. The knock](#scene-0-the-knock) | The player's house | Built |
 | [1. Waking up](#scene-1-waking-up) | Mortuary | Built. Hint text still to come |
 | [2. The guard room](#scene-2-the-guard-room) | Main gate and guard room | Built |
-| [3. The necklace](#scene-3-the-necklace) | Lenora Vane's grave, church | Built, except for the clue to the next item |
-| [4 to 7](#scenes-4-to-7-to-be-decided) | | To be decided |
+| [3. The necklace](#scene-3-the-necklace) | Lenora Vane's grave, church | Built |
+| [4. The broken mirror](#scene-4-the-broken-mirror) | Church, last tomb | Built |
+| [5 to 7](#scenes-5-to-7-to-be-decided) | | To be decided |
 | [8. The devil's skull](#scene-8-the-devils-skull) | Church, burial store, the devil's grave, the run to the gate | Built |
 | [9. The escape and the drive](#scene-9-the-escape-and-the-drive) | Main gate, parking lot, road, credits | Built |
 
-**The story is built in order, one scene at a time** (decided 2026-12-30), so the rest of scene 3 is next. Until 3 to 7 are there, scene 8 and the ending can't be reached by playing: start them from the editor's [Unholy Grave menu](scripts.md#the-unholy-grave-menu).
+**The story is built in order, one scene at a time** (decided 2026-12-30), so scene 5 is next. Until 5 to 7 are there, scene 8 and the ending can't be reached by playing: start them from the editor's [Unholy Grave menu](scripts.md#the-unholy-grave-menu).
 
 Also here: [the short version](#the-short-version), [open questions](#open-questions), [what is really going
-on](#what-is-really-going-on), [characters](#characters-suggested), [cutscenes](#cutscenes), [jumpscares](#jumpscares), [ideas for scenes 4 to 7](#ideas-for-scenes-4-to-7).
+on](#what-is-really-going-on), [characters](#characters-suggested), [cutscenes](#cutscenes), [jumpscares](#jumpscares), [ideas for scenes 5 to 7](#ideas-for-scenes-5-to-7).
 
 ## The short version
 
@@ -48,9 +49,11 @@ guard room for a flashlight and the remaining pages, which they get by solving a
 The page there says the graveyard is cursed, and that leaving for good takes a trade. It asks for one thing: a necklace, from a woman's grave. Her letter
 lies with it. She was one of five people who got rid of a stranger in 1874.
 
-The player takes the necklace to the church and places it in one of five chalices. The clue to the next item is there too.
+The player takes the necklace to the church and places it in one of five chalices. A page appears on the altar and asks for the next thing.
 
-*Scenes 4 to 7 go here. They are still to be decided.*
+That is a broken mirror, in the last tomb behind the church. The man whose grave it is sits up as they take it. They lay it in a second chalice.
+
+*Scenes 5 to 7 go here. They are still to be decided.*
 
 A hidden room opens in the church. A note there asks for one more thing: the devil's skull, from the devil's grave. They dig it up in the cult basement and set it in the middle of the hidden room.
 A star of blood draws itself round it, and the wall bursts. They haven't freed themselves, they have freed the devil.
@@ -65,13 +68,13 @@ among the dead, and isn't the first to wake up here.
 
 **Decided on 2026-12-29:** the devil is the stranger from 1874, and his face is first seen in the car's mirror, never before. He has no head until the skull is brought to him. He can catch the player in scene 8, and then they die.
 
-**Decided on 2026-12-30:** everything from leaving the mortuary to the guard room's page is scene 2. Scene 3 is the necklace, placed in one of five chalices in the church. Scenes 4 to 7 are open: the dagger, the bottle, the raven and the hair are not confirmed.
+**Decided on 2026-12-30:** everything from leaving the mortuary to the guard room's page is scene 2. Scene 3 is the necklace, placed in one of five chalices in the church. Scene 4 is a broken mirror, from the last tomb. Scenes 5 to 7 are open: the dagger, the raven and the hair are not confirmed.
 
 Still open. The answers change what gets built, most important first.
 
 | # | Question | Suggested answer |
 |---|---|---|
-| 1 | **What happens in scenes 4 to 7, and what are the other four items?** | [Earlier ideas](#ideas-for-scenes-4-to-7) |
+| 1 | **What happens in scenes 5 to 7, and what are the other three items?** | [Earlier ideas](#ideas-for-scenes-5-to-7) |
 | 2 | **Is 4 AM a real countdown?** The Handbook threatens it, then the story drops it | Not a timer: the hour moves on with the story, and church bells mark it. 4 AM strikes as the devil walks free |
 
 ## What is really going on
@@ -89,7 +92,7 @@ built from notes that are already in the game.
 - **The player is the next to go missing.** Five [missing posters](scene.md#the-missing-posters) hang in the mortuary's reception. Four have
   a face, a name and an old date. The fifth has a question mark, no name, and today's date. The credits stamp it FOUND.
 
-**The five** (written on 2026-12-28 at Mohak's request; change anything). Of their things only the necklace is confirmed. The other four may become something else.
+**The five** (written on 2026-12-28 at Mohak's request; change anything). Of their things only the necklace and the broken mirror are confirmed. The other three may become something else.
 
 - In 1874 a stranger came to the parish: charming, generous, and without a shadow. Five people saw what he was and got rid of him together.
   Each used one thing. He wouldn't stay dead, so they buried each thing in a different place. **While the five lie apart, he sleeps.**
@@ -98,8 +101,8 @@ built from notes that are already in the game.
 | | Who | Their part | Their thing |
 |---|---|---|---|
 | 1 | Lenora Vane | Wore his present and led him into the wood | Necklace |
-| 2 | Josiah Thorne, coffin maker | Struck once | Dagger? |
-| 3 | Doctor Marsh | Drugged his wine | Bottle? |
+| 2 | Doctor Marsh | Held a glass to his mouth and said he was dead, knowing better | Broken mirror |
+| 3 | Josiah Thorne, coffin maker | Struck once | Dagger? |
 | 4 | Pike, gamekeeper | Set a watch on the grave | Raven? |
 | 5 | The name is cut away | Bound him with something of their own | Hair? |
 
@@ -302,19 +305,19 @@ From knowing about the necklace until it lies in its chalice.
 - The player finds the necklace on Lenora Vane's grave. Her letter hints at where it belongs, and never says it outright.
 - They take it to the church. Its door is shut. They open it, and nothing happens. A step or two inside, the ghost drops onto their face from above, and is gone.
 - Five chalices stand on the altar. They place the necklace in one of them.
-- In the church they then find the clue to the next item. What that item is isn't decided.
+- In the church they then find the clue to the next item, which begins [scene 4](#scene-4-the-broken-mirror).
 
 **How it plays**
 
 1. It follows straight on from the guard room's page. Objective: "Find the necklace".
 2. Inside the main gate is a small fenced plot with a gate of its own. Beside the tall stone in the middle is Lenora Vane's grave, under a stone cross.
 3. The necklace lies on it like any other keepsake, and her letter is just below it on the same grave. Neither is there before that page has been read.
-4. E takes the necklace. Objectives: "Read the letter on the grave", then "Take the necklace where it belongs".
+4. E takes the necklace. Objectives: "Read the letter on the grave", then "Take the necklace where it belongs". Closing the letter puts it in the Handbook, on paper of its own, so the hint can be read again in the church. It lies there beside the page that calls her a liar.
 5. The church door is locked until this scene, so that nobody uses up the scare too early. From now on it is only shut.
 6. The door swings open on an empty church: candles, pews, the altar at the far end. Nothing happens.
 7. A step or two inside: [the ghost from above](interaction.md#ceilingscare). Three and a half seconds, then the wind stays away for a while.
 8. At the altar, E lays the necklace in whichever chalice the player likes. It runs down into the cup and the light goes out for a moment. See [Offering](scripts.md#offering-and-chalice).
-9. No objective after that: the clue isn't there yet.
+9. When the light comes back there is a page on the altar: [scene 4](#scene-4-the-broken-mirror).
 
 **The guard room's page:** "There. Now you can see, and now you can read. / This graveyard is cursed. It does not let go of what it has been given, and it has been given
 you. / It will take a trade: a few old things, brought to the church before four o'clock. I would give you the whole list, but the last one I did that to sat down and cried.
@@ -328,8 +331,6 @@ If you have come for what I wore, somebody has told you to. Ask yourself who. / 
 
 The words are in `Torn Page - The Five Offerings` and `Letter - Lenora Vane` in `Assets/Story/Books`.
 
-**Still to build:** the clue to the next item, once that item is decided, and an objective to go with it.
-
 **Changing it**
 
 | To change | Do this |
@@ -338,10 +339,53 @@ The words are in `Torn Page - The Five Offerings` and `Letter - Lenora Vane` in 
 | How far inside the ghost comes | Move `Ghost From Above`, or change its Area |
 | When the church is unlocked | Unlocks on `Church_Door` ([DoorInStory](scripts.md#doorinstory)) |
 
-## Scenes 4 to 7: To be decided
+## Scene 4: The broken mirror
 
-Left empty on purpose (2026-12-30). They are talked through and built one at a time, starting with scene 4. What was thought of before is kept in
-[ideas for scenes 4 to 7](#ideas-for-scenes-4-to-7), but none of it is agreed.
+From finding the mirror until it lies in its chalice.
+
+**Story** (decided 2026-12-30)
+
+- The hint to the mirror's place is in the church, once the necklace is laid.
+- The second item is a broken mirror. It lies in the last tomb, the only one that can be entered. The other tombs are locked.
+- The inside of the tomb is dark and frightening. Picking the mirror up sets off another jumpscare.
+- The player takes it to the church and lays it in a chalice.
+
+**How it plays**
+
+1. The altar's lamp goes out as the necklace is laid. When it comes back, a torn page lies on the altar that wasn't there. Objective: "Read the page on the altar".
+2. It asks for a looking-glass, and gives the place away without a map: the last tomb, behind this church, where the path goes round in a ring and gets nowhere. Objective: "Find the broken looking-glass".
+3. Seven tombs stand in the graveyard. Each of their doors can be tried, and each is locked.
+4. The eighth is a size larger, with MARSH over the door. Until the page has been read its gate is chained like the rest. Now the chain lies on the step.
+5. Inside there is no light but the torch. The dead lie wrapped on shelves along both walls. At the back is a stone chest with half its lid gone, and somebody under a sheet in it.
+6. The mirror lies on the half that is left, with a letter beside it. The letter can be read first.
+7. E takes the mirror, and [the dead man sits up](interaction.md#situpscare). Seven seconds.
+8. "Read the letter on the lid", if they haven't, then "Take the mirror to the church". They have to read it with him lying there, his mouth open now. It goes into the Handbook, like Lenora's.
+9. At the altar, E stands the mirror in any of the four empty chalices.
+10. No objective after that: scene 5 isn't decided.
+
+**The page on the altar:** "One. / Next, a looking-glass. It is broken. Bring it anyway. / A doctor took it to his grave, so that nobody would ask him how it broke. He has the last tomb, behind this church, where
+the path goes round in a ring and gets nowhere. You will find the others locked. / He will have left a letter as well. They all had so much to say, afterwards."
+
+**Doctor Marsh's letter:** "One of us struck him, once. They sent for me to say whether it was enough. / I did what a doctor does. I held my glass to his mouth to see if he breathed. It stayed clear. I said the words,
+and they began to dig. / Then I looked at the glass. The lantern was in it, and the trees, and my own hand. He was not. / While I was looking, it misted over. / I dropped it. I told the others that he was dead, and I let them bury him.
+I have kept the glass by me ever since. / If it ever mists in your hand, do not stay to see who is breathing. / A. Marsh, physician, 1874"
+
+The words are in `Torn Page - The Looking-Glass` and `Letter - Doctor Marsh` in `Assets/Story/Books`. **Suggested:** the two texts and the doctor's part in it. Nobody has agreed to them yet.
+
+**Why there:** the caretaker's register and his map in [scene 8](#scene-8-the-devils-skull) already had Marsh in "the last tomb, in the lanes behind the church", and the map shows a tomb at that spot. Until now there was none.
+
+**Changing it**
+
+| To change | Do this |
+|---|---|
+| Try it without playing the first three scenes | "Play the mirror" in the [Unholy Grave menu](scripts.md#the-unholy-grave-menu): from the page on the altar, from the last tomb, or from the church with the mirror in hand |
+| When the tomb is unlocked | After on both gate leaves ([DoorInStory](scripts.md#doorinstory)), and on `The Chain` ([AppearsInStory](scripts.md#appearsinstory)) |
+| The tomb itself | [scene.md](scene.md#the-last-tomb) |
+
+## Scenes 5 to 7: To be decided
+
+Left empty on purpose (2026-12-30). They are talked through and built one at a time, starting with scene 5. What was thought of before is kept in
+[ideas for scenes 5 to 7](#ideas-for-scenes-5-to-7), but none of it is agreed.
 
 ## Scene 8: The devil's skull
 
@@ -552,10 +596,11 @@ The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. The endi
 | 2 | Under the lamp | 2 | Unease | Suggested. Comes soon after the figure outside the mortuary, so perhaps keep only one |
 | - | The hand under the cot | 2 | Big | Built, see [GrabScare](interaction.md#grabscare) |
 | 3 | The guard | 2 | Big | Suggested. Comes minutes after the hand under the cot, so perhaps leave it out |
-| 4 | The coffin | 3 to 7 | Small | Only an idea: its item isn't confirmed |
-| 5 | The raven | 3 to 7 | Medium | Only an idea: its item isn't confirmed |
-| 6 | Hatch 5-3 | 3 to 7 | Medium | Only an idea: its item isn't confirmed |
+| 4 | The coffin | 5 to 7 | Small | Only an idea: its item isn't confirmed |
+| 5 | The raven | 5 to 7 | Medium | Only an idea: its item isn't confirmed |
+| 6 | Hatch 5-3 | 5 to 7 | Medium | Only an idea: its item isn't confirmed |
 | 7 | The ghost from above | 3 | **Biggest** | Built, see [CeilingScare](interaction.md#ceilingscare) |
+| - | The doctor sits up | 4 | Big | Built, see [SitUpScare](interaction.md#situpscare) |
 | 8 | At the bars | 8 | Big | Built, see [CellScare](scripts.md#cellscare) |
 | 9 | The back seat | 9 | Last | Built, see cutscene 7 |
 
@@ -567,6 +612,8 @@ The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. The endi
 - A scare has to fit the line the player says after it.
 - Always leave one normal exit from each room, and don't scare anyone in the middle of a puzzle or a page.
 - Each happens once per game.
+
+- Used up so far: something leaping at the face, something at the feet, a hand from below, a figure that comes closer in the dark, the ghost dropping from above, and a dead man sitting up.
 
 **In detail**
 
@@ -586,7 +633,7 @@ The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. The endi
 8. **At the bars.** The player lifts the skull. The candles go out and something hits the bars with a crash. He is standing, both arms out through them,
    reaching for it. No face, no scream. After that he is perfectly still, and only the hood turns after them. *Sound:* iron.
 
-## Ideas for scenes 4 to 7
+## Ideas for scenes 5 to 7
 
 **Nothing here is agreed.** It was written when scenes 3 to 7 were planned as one hunt for five items, followed by an offering. Take what is useful and drop the rest. Move an idea up into its scene once Mohak has decided on it.
 
@@ -604,21 +651,20 @@ The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. The endi
 |---|---|---|
 | The guard room's page | The Handbook wants a necklace, and calls the dead woman a liar | It's a strange errand |
 | 1. Lenora's letter | Five people lured a man into the wood | It was a murder, and these are the murderers |
-| 2. Josiah's letter | The man was dead, and then he wasn't | They didn't kill a man |
-| 3. The doctor's letter | He is only asleep, as long as the five things lie apart | I'm holding three of them |
+| 2. The doctor's letter (built) | He breathed after he was dead, and no glass shows him | They didn't kill a man |
+| 3. Josiah's letter | He is only asleep, as long as the five things lie apart | I'm holding two of them |
 | 4. Pike's letter | Others came for them, each with a little book and a helpful friend | It has done this before |
 | 5. The last letter | The hair belongs to the player's own family | It's me |
 
 They go to the church anyway: it is nearly four, the gate is shut, and the Handbook is the only one offering a way out.
 
-### Four more items
+### Three more items
 
-The places are suggestions, one for each part of the map. The letters are first drafts.
+The places are suggestions, one for each part of the map. The letters are first drafts, from before the bottle gave way to the mirror.
 
 | Item | Where | What makes it hard | Their letter |
 |---|---|---|---|
-| 2. Dagger | Burial store: in one of the coffins in the coffin store. Josiah lies in the one he made for himself | Working out which coffin | "One blow. I have buried two hundred men and I know dead. He was dead. I measured him for his box. When I came back with the lid he asked me what wood it was. / The doctor's wine was meant to make it kind. Ask him what was in it. He drinks alone, on the step of the last tomb behind the church." |
-| 3. Bottle | Back lanes: on the step of a dead-end tomb, among old bottles | Only one still has something in it | "He drank enough for nine men, and slept. That is all he is doing. He cannot die, but he can be kept asleep, if five things hold him and each lies in a different place. I have left him a mouthful, in case. / Pike nailed up the bird to watch. If it ever comes down, I pity whoever took it." |
+| 3. Dagger | Burial store: in one of the coffins in the coffin store. Josiah lies in the one he made for himself | Working out which coffin | "One blow. I have buried two hundred men and I know dead. He was dead. I measured him for his box. When I came back with the lid he asked me what wood it was." |
 | 4. Raven | The wood: nailed to a dead tree near the devil's grave | Finding the way. The low drone from under the grave can be heard here | "Twice now somebody has come for them. Both had a little book with half the pages gone. Both said a friend was helping. / I sent them home. I don't know that they got there. / The fifth of us asked for no stone and no name. Look where they keep the ones nobody has claimed." |
 | 5. Hair | Mortuary: `Hatch_5_3`, the locked morgue drawer. The label has today's date | Its key is in the crematorium, and the building is dark now | "It will tell you the hair is not one of yours. It is mine, and so it is yours. It had to be somebody's. / I cut our name off everything I could reach, so that it would never find you. If you are reading this" |
 

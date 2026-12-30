@@ -8,6 +8,8 @@ using UnityEngine.UI;
 public class HandbookPages
 {
     public IReadOnlyList<string> pages;
+    /// <summary>Which of them are letters that somebody else wrote.</summary>
+    public HashSet<int> letters;
     /// <summary>How many of them were never torn out.</summary>
     public int own;
     /// <summary>How many are in the book. Those after them are loose, and are shown one at a time.</summary>
@@ -62,6 +64,10 @@ public class HandbookScreen : MonoBehaviour
     [SerializeField] Texture wholePaper;
     [Tooltip("Ragged on its left. Mirrored for a page on the left.")]
     [SerializeField] Texture tornPaper;
+    [Tooltip("For letters. Whole on every side, so it is never mirrored.")]
+    [SerializeField] Texture letterPaper;
+    [Tooltip("The writing in letters. Pages have the font of Loose Text.")]
+    [SerializeField] Font letterFont;
     [Header("A loose page")]
     [SerializeField] CanvasGroup loose;
     [SerializeField] RawImage loosePage;
@@ -87,16 +93,28 @@ public class HandbookScreen : MonoBehaviour
 
     static readonly Pose Reading = new Pose(0f, BookHeight, -1.2f, 12f);
 
+    Font pageFont;
     bool skip;
+
+    void Awake() => pageFont = looseText.font;
 
     /// <summary>The size of the writing on a loose page. The same as in the book, so nothing changes as it goes in.</summary>
     public int TextSize { set => looseText.fontSize = value; }
 
     static float Side(int index) => index % 2 == 0 ? -1f : 1f;
 
-    /// <summary>Where a page lies in the book. Those put back never lie quite straight.</summary>
-    static Pose InBook(int index, bool own) => own
+    static bool IsOwn(HandbookPages handbook, int index) => handbook == null || index < handbook.own;
+
+    static bool IsLetter(HandbookPages handbook, int index) => handbook != null && handbook.letters.Contains(index);
+
+    /// <summary>The font of that page. BookReader needs it to find the size that fits.</summary>
+    public Font FontOf(HandbookPages handbook, int index) => IsLetter(handbook, index) ? letterFont : pageFont;
+
+    /// <summary>Where a page lies in the book. Those put back never lie quite straight, and a letter is only tucked in.</summary>
+    static Pose InBook(HandbookPages handbook, int index) => IsOwn(handbook, index)
         ? new Pose(Side(index) * Slot, 0f, 0f, 0f)
+        : IsLetter(handbook, index)
+        ? new Pose(Side(index) * (Slot + 13f), (index * 7 % 5 - 2) * 1.5f, index * 3 % 4 < 2 ? 1.1f : -1.1f, 7f)
         : new Pose(Side(index) * (Slot + 8f), (index * 7 % 5 - 2) * 1.5f, (index * 3 % 5 - 2) * 0.4f, 3f);
 
     /// <param name="handbook">Null for any other book, which then gets two ordinary pages.</param>
@@ -108,7 +126,7 @@ public class HandbookScreen : MonoBehaviour
         if (readsLoose)
         {
             loose.alpha = 1f;
-            Dress(loosePage, page, false);
+            Dress(loosePage, handbook, page);
             looseText.text = handbook.pages[page];
             Move(loosePage, Reading);
         }
@@ -131,25 +149,26 @@ public class HandbookScreen : MonoBehaviour
 
     void PlacePage(RawImage paper, HandbookPages handbook, int index)
     {
-        bool own = handbook == null || index < handbook.own;
         bool isThere = handbook == null || index < handbook.inBook;
         paper.gameObject.SetActive(isThere);
         if (!isThere)
             return;
-        Dress(paper, index, own);
-        Move(paper, InBook(index, own));
+        Dress(paper, handbook, index);
+        Move(paper, InBook(handbook, index));
         if (handbook != null)
             paper.GetComponentInChildren<Text>(true).text = handbook.pages[index];
     }
 
-    /// <summary>Makes a sheet look like that page: whole or torn, with the spine on the right side of it.</summary>
-    void Dress(RawImage paper, int index, bool own)
+    /// <summary>Makes a sheet look like that page: whole or torn, with the spine on the right side of it, or a letter.</summary>
+    void Dress(RawImage paper, HandbookPages handbook, int index)
     {
-        bool isLeft = index % 2 == 0;
-        paper.texture = own ? wholePaper : tornPaper;
-        paper.uvRect = isLeft == own ? new Rect(0f, 0f, 1f, 1f) : new Rect(1f, 0f, -1f, 1f);
-        RectTransform writing = paper.GetComponentInChildren<Text>(true).rectTransform;
-        writing.anchoredPosition = new Vector2(Side(index) * Margin, writing.anchoredPosition.y);
+        bool isLeft = index % 2 == 0, own = IsOwn(handbook, index), letter = IsLetter(handbook, index);
+        paper.texture = letter ? letterPaper : own ? wholePaper : tornPaper;
+        paper.uvRect = letter || isLeft == own ? new Rect(0f, 0f, 1f, 1f) : new Rect(1f, 0f, -1f, 1f);
+        Text writing = paper.GetComponentInChildren<Text>(true);
+        writing.font = FontOf(handbook, index);
+        RectTransform area = writing.rectTransform;
+        area.anchoredPosition = new Vector2(letter ? 0f : Side(index) * Margin, area.anchoredPosition.y);
     }
 
     static void Move(RawImage paper, Pose pose)
@@ -179,13 +198,13 @@ public class HandbookScreen : MonoBehaviour
         objective.text = detail.text = "";
         loose.gameObject.SetActive(true);
         loose.alpha = 1f;
-        Dress(loosePage, index, false);
+        Dress(loosePage, handbook, index);
         looseText.text = handbook.pages[index];
 
         // The page the player was reading moves aside. Others come in from the edge of the screen.
         Pose start = handbook.fresh && index == handbook.firstLoose ? Reading : new Pose(side * 1350f, 180f, side * -16f, 20f);
         var held = new Pose(side * 520f, 70f, side * -7f, 20f);
-        Pose slot = InBook(index, false);
+        Pose slot = InBook(handbook, index);
         slot.at.y += BookHeight;
         Pose pushed = slot;
         pushed.at.x -= side * 14f;

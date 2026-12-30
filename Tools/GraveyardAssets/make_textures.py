@@ -246,6 +246,18 @@ if not ONLY or 'PageTorn' in ONLY:
     fib = .010+.014*noise(1, 40, 1331)+.006*noise(1, 220, 1333); c = mix(c, (.86,.815,.70), (1-ss(0, 1, (U-w)/fib))*.9); c = c*(1-.22*np.exp(-((U-w-fib*1.15)/.006)**2))[..., None]      # the pale inside of the paper shows along it
     png('PageTorn', np.dstack([c*(.96+.08*fbm(300, 300, 1317, 1))[..., None], ss(-.0012, .0012, U-w)])); print('tex PageTorn')
 
+# PageLetter: a letter somebody wrote and folded, kept in the Handbook, for the reading screen: greyer and finer than its pages, worn along the folds, whole on every side. Colour + alpha
+res(2048)
+if not ONLY or 'PageLetter' in ONLY:
+    d = np.minimum(np.minimum(U, 1-U), np.minimum(V, 1-V)); ed = d+.05*(fbm(9, 9, 1411, 5)-.5); c = mix((.70,.665,.565), (.79,.76,.665), fbm(5, 5, 1413, 6)); c = c*(1-.035*ss(.55, .95, np.cos(V*2*np.pi*150)*.5+.5)-.05*ss(.90, 1, np.cos(U*2*np.pi*11)*.5+.5))[..., None]      # laid paper: fine lines across, a few down
+    c = mix(c, (.42,.35,.25), (1-ss(-.012, .075, ed))*.6); c = mix(c, (.52,.42,.29), ss(.80, .86, fbm(38, 38, 1415, 2))*.3)
+    r = np.hypot(U-.86, (V-.10)*1.32)+.035*(fbm(6, 6, 1417, 4)-.5); c = mix(c, (.50,.40,.27), (1-ss(.15, .20, r))*.22+np.exp(-((r-.19)/.008)**2)*.35)        # damp has crept in at one corner
+    for a, b, k in ((V, U, .655), (V, U, .335), (U, V, .5)):                                    # folded in three, then once across
+        x = a-k-.004*(noise(9, 9, 1421+int(k*100), b, b*0)-.5); wear = .55+.45*fbm(24, 24, 1431+int(k*100), 3)
+        c = c*(1-.10*np.exp(-(np.maximum(x, 0)/.030)**2)*(x > 0))[..., None]; c = mix(c, (.90,.875,.79), np.exp(-((x+.0025)/.0028)**2)*.65*wear); c = mix(c, (.33,.26,.18), np.exp(-((x-.0016)/.0016)**2)*.6*wear)
+    w = .004+.006*(fbm(60, 60, 1441, 3)-.35)
+    png('PageLetter', np.dstack([c*(.97+.06*fbm(300, 300, 1443, 1))[..., None], ss(-.0012, .0012, d-w)])); print('tex PageLetter')
+
 # TornStubs: what is left of the pages ripped out of the end of the Handbook, on the reading screen: over the bare back cover, from the spine (U 0) outwards. Colour + alpha
 res(1024)
 if not ONLY or 'TornStubs' in ONLY:

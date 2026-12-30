@@ -21,7 +21,7 @@ RZ = lambda a: Matrix.Rotation(a, 4, 'Z')
 # ---------------------------------------------------------------- helpers
 def loop0(x0, x1, y0, y1, z, r, n=4):            # a rectangle with round corners
     r = min(r, (x1-x0)/2-.001, (y1-y0)/2-.001); return [(cx+r*cos(a), cy+r*sin(a), z) for cx, cy, s in ((x1-r, y1-r, 0), (x0+r, y1-r, 1), (x0+r, y0+r, 2), (x1-r, y0+r, 3)) for a in [pi/2*(s+i/n) for i in range(n+1)]]
-def pad(m, x0, x1, y0, y1, z0, z1, mat, r=.05, seed=0, sag=0):     # an upholstered block: round edges, a little uneven
+def cushion(m, x0, x1, y0, y1, z0, z1, mat, r=.05, seed=0, sag=0):     # an upholstered block: round edges, a little uneven
     h = z1-z0; R = random.Random(seed); rs = []; cx, cy = (x0+x1)/2, (y0+y1)/2; hx, hy = (x1-x0)/2, (y1-y0)/2
     for z, g in ((0, .7), (.12, .22), (.35, 0), (.65, 0), (.86, .20), (.96, .55), (1, 1.1), (1.0, 2.2)):
         g *= r; ring = loop0(x0+g, x1-g, y0+g, y1-g, z0+h*z, r)
@@ -128,16 +128,16 @@ def house():
 # ---------------------------------------------------------------- what stands in it. Every object sits in the house's own space
 def sofa0(name, w, cushions, xf, seed):         # front faces -Y, pivot on the floor in the middle
     m = M(); S = 'SofaCloth'; a = w/2; legs4(m, -a+.05, a-.05, -.38, .40, .10, .06)
-    pad(m, -a+.16, a-.16, -.40, .30, .09, .30, S, .03, seed); pad(m, -a, -a+.21, -.44, .42, .09, .60, S, .07, seed+1); pad(m, a-.21, a, -.44, .42, .09, .60, S, .07, seed+2); pad(m, -a+.10, a-.10, .20, .45, .09, .84, S, .07, seed+3)
+    cushion(m, -a+.16, a-.16, -.40, .30, .09, .30, S, .03, seed); cushion(m, -a, -a+.21, -.44, .42, .09, .60, S, .07, seed+1); cushion(m, a-.21, a, -.44, .42, .09, .60, S, .07, seed+2); cushion(m, -a+.10, a-.10, .20, .45, .09, .84, S, .07, seed+3)
     q = (w-.42)/cushions
     for i in range(cushions):
-        x0 = -a+.21+q*i; pad(m, x0+.004, x0+q-.004, -.43, .20, .29, .455, S, .045, seed+5+i, .035); o = m.xf
-        m.xf = Matrix.Translation((x0+q/2, .235, .44))@Matrix.Rotation(radians(-11), 4, 'X'); pad(m, -q/2+.006, q/2-.006, -.10, .06, 0, .46, S, .055, seed+9+i); m.xf = o
+        x0 = -a+.21+q*i; cushion(m, x0+.004, x0+q-.004, -.43, .20, .29, .455, S, .045, seed+5+i, .035); o = m.xf
+        m.xf = Matrix.Translation((x0+q/2, .235, .44))@Matrix.Rotation(radians(-11), 4, 'X'); cushion(m, -q/2+.006, q/2-.006, -.10, .06, 0, .46, S, .055, seed+9+i); m.xf = o
     return obj(soft(m.mesh(name), S), loc=xf[:3], rz=xf[3])
 def house_things():
     O = []; R = random.Random(1987); add = lambda m, name, x=0, y=0, z=0, a=0, bevel=0: O.append(obj(m.mesh(name, bevel), loc=(x, y, z), rz=a))
     O.append(sofa0('House_Sofa', 1.95, 2, (.80, 2.98, 0, 0), 3)); O.append(sofa0('House_Armchair', 1.02, 1, (3.02, 1.75, 0, -radians(62)), 21))
-    m = M(); m.xf = Matrix.Rotation(radians(14), 4, 'Y')@Matrix.Rotation(radians(-24), 4, 'X'); pad(m, -.20, .20, -.07, .07, 0, .38, 'RugRed', .06, 5); O.append(obj(soft(m.mesh('House_Cushion'), 'RugRed'), loc=(1.44, 3.02, .47)))
+    m = M(); m.xf = Matrix.Rotation(radians(14), 4, 'Y')@Matrix.Rotation(radians(-24), 4, 'X'); cushion(m, -.20, .20, -.07, .07, 0, .38, 'RugRed', .06, 5); O.append(obj(soft(m.mesh('House_Cushion'), 'RugRed'), loc=(1.44, 3.02, .47)))
     # a blanket thrown over the arm of the sofa
     m = M(); arc = [(-.30, .20), (-.292, .34), (-.285, .48), (-.262, .585), (-.20, .622), (-.12, .625), (-.03, .622), (.035, .590), (.052, .50), (.058, .36), (.060, .24)]
     room_skin(m, lambda u, v: (lambda p: (p[0]+.006*sin(v*17+u*9), -.30+.52*v+.018*sin(u*7)*(1-2*v), p[1]+.007*sin(v*23+u*5)+(.02*sin(v*9) if u in (0, 1) else 0)))((lambda f: [curve([(i/10, q[k]) for i, q in enumerate(arc)], f) for k in (0, 1)])(u)), 26, 12, .009, 'Plush'); O.append(obj(soft(m.mesh('House_Blanket'), 'Plush'), loc=(1.70, 2.94, 0)))
@@ -195,7 +195,7 @@ def house_things():
     for x in (x0-.10, x1+.10): m.lathe([(.001, 2.19), (.024, 2.205), (.026, 2.22), (.001, 2.242)], 8, 'Iron', (x, .125))
     for x in (x0-.03, x1+.03): m.box(x-.008, x+.008, 0, .125, 2.205, 2.222, 'Iron')
     for i in range(20): x = x0+(x1-x0)*(i+.5)/20; m.tube([(x, .125+.019*cos(a), 2.215+.019*sin(a)) for a in [2*pi*k/8 for k in range(9)]], [.003]*9, 4, 'Iron')
-    for i in range(12): x = WIN[0]+.09+i*.115; pad(m, x, x+.085, .035, .095, .14, .70, 'Enamel', .02, i)       # radiator
+    for i in range(12): x = WIN[0]+.09+i*.115; cushion(m, x, x+.085, .035, .095, .14, .70, 'Enamel', .02, i)       # radiator
     m.tube([(WIN[0]+.04, .065, .16), (WIN[1]-.02, .065, .16)], [.012, .012], 6, 'Iron'); add(m, 'House_Window_Things')
     # bookshelf on the wall towards the hall
     m = M(); xf = Matrix.Translation((-1.70+.27, 3.38, 0))@RZ(pi/2); shell(m, xf, -.46, .46, 0, .27, .06, 1.72, 'Wood', (), (.44, .84, 1.24)); m.xf = xf; m.box(-.49, .49, -.02, .27, 1.72, 1.75, 'Wood', True); m.box(-.46, .46, .0, .26, 0, .07, 'Wood', True)
@@ -237,7 +237,7 @@ def house_things():
     m.box(3.15, 3.48, 5.50, 5.70, .905, 1.09, 'Chrome'); m.box(3.18, 3.45, 5.55, 5.58, 1.088, 1.094, 'Rubber'); m.box(3.18, 3.45, 5.62, 5.65, 1.088, 1.094, 'Rubber'); m.lathe([(.05, .905), (.052, 1.07), (.030, 1.09), (.031, 1.11), (.001, 1.112)], 12, 'BottleGlass', (1.42, 5.70))
     add(m, 'House_Kitchen')
     m = M()                                       # fridge
-    pad(m, .06, .66, 5.22, 5.78, .04, 1.56, 'Enamel', .05, 1); m.box(.055, .665, 5.205, 5.24, 1.10, 1.108, 'Rubber', True); m.box(.10, .62, 5.195, 5.225, 1.13, 1.50, 'Enamel'); m.box(.10, .62, 5.195, 5.225, .10, 1.08, 'Enamel')
+    cushion(m, .06, .66, 5.22, 5.78, .04, 1.56, 'Enamel', .05, 1); m.box(.055, .665, 5.205, 5.24, 1.10, 1.108, 'Rubber', True); m.box(.10, .62, 5.195, 5.225, 1.13, 1.50, 'Enamel'); m.box(.10, .62, 5.195, 5.225, .10, 1.08, 'Enamel')
     for z in (1.16, .80): m.tube([(.145, 5.20, z), (.145, 5.165, z+.015), (.145, 5.165, z+.19), (.145, 5.20, z+.205)], [.009]*4, 6, 'Chrome')
     for x, z, w, h, k, a in ((.40, .92, .10, .14, 'Paper', .06), (.50, .74, .08, .08, 'PetalPale', -.1), (.30, .78, .07, .10, 'PageText', .1)): m.xf = Matrix.Translation((x, 5.194, z))@Matrix.Rotation(a, 4, 'Y'); m.box(-w/2, w/2, -.0015, .001, -h/2, h/2, k); m.box(-.01, .01, -.006, 0, h/2-.02, h/2, 'ToyRed')
     m.xf = Matrix(); add(m, 'House_Fridge')

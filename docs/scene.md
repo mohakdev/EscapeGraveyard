@@ -35,6 +35,8 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 | Scene 2 - The Door Opens | The [cutscene](scripts.md#opensbyitself) at the guard room's door |
 | Scene 3 - Lenora Vane | The necklace and the letter on her grave, there from chapter 5 on |
 | Scene 3 - The Church | The [ghost from above](interaction.md#ceilingscare), and the [five chalices](scripts.md#offering-and-chalice) on the altar |
+| Scene 4 - The Page On The Altar | The torn page that asks for the mirror, there once the necklace is laid |
+| Last Tomb | [The tomb that can be entered](#the-last-tomb), with everything in it |
 | Scene 8 - The Devil's Skull | Everything from the church opening to the [hunt](scripts.md#the-devils-skull-its-scripts) |
 | Scene 9 - The Escape | The [way out](scripts.md#escape), and everything that is only there from chapter 8 on; see [the parking lot](#the-parking-lot) |
 | Boundary | Six invisible walls round the play area |
@@ -45,7 +47,7 @@ The sky is the `HorrorSky` skybox.
 
 There is fog outdoors and none in the buildings. `Atmosphere/Fog` ([GraveyardFog](scripts.md#graveyardfog)) sets its colour
 and density. Each child is a box covering the inside of one building: `Mortuary`, `Guard Room`, `Burial Store`, `Church Nave`,
-`Church Tower`, `Crypt Stair House`, `Crypt` and `Cult Basement`. Only the part of a view that lies outside the boxes is fogged,
+`Church Tower`, `Crypt Stair House`, `Crypt`, `Cult Basement` and `Last Tomb`. Only the part of a view that lies outside the boxes is fogged,
 so the yard still looks foggy through a doorway or window. Ground mist stays out of the boxes too.
 
 - **Moving or adding a building:** move, resize or add its box as well. Select `Fog` to see them all. Boxes must not overlap,
@@ -96,6 +98,7 @@ in the tool store faces the church.
 - `BurialRoom` holds the building. Everything is under the `Burial Room` object, so move that.
 - Each lamp dims its own glass, `BurialRoom_Lamp_1` to `_6`. All six room lamps cast shadows; `Entrance Lanterns` doesn't.
 - The ground under it must be flat tiles, because the floor is only 7 cm above the grass.
+- Its foundation stands 15 mm above the grass. Exactly level with it, the two flicker.
 
 ## Open grave and cult basement
 
@@ -136,7 +139,7 @@ The new ground is laid out in 8 m lanes. Pavement sits on a 2 m grid.
 
 - **Ways in:** three gaps in the old west fence (Z 4, -24, -44), one in the old back fence (X 12), and one on each side of the
   church tower, which stands in the middle of that fence.
-- **Dead ends** outside the wood finish at a `Mausoleum`, which can't be opened.
+- **Dead ends** outside the wood finish at a `Mausoleum`. There are seven, and all are locked: the player can try the door. The eighth tomb is [the last tomb](#the-last-tomb).
 - **Look-alike junctions:** four share the same obelisk, lantern and dead tree, always on the same sides.
 - Trees inside the walls are `Pine_Tall`, whose branches start above head height. Don't use `Pine_A` or `Pine_B` there:
   their branches reach the ground and cover the paths.
@@ -171,6 +174,16 @@ or it falls apart:
 - Walls beside the look-alike junctions are all grey blocks, or the walls would tell the junctions apart.
 - Yellow walls (limestone arches, burial niches and a chapel window) were tried and removed on 2026-12-29: they looked like
   the inside of a house.
+
+## Surfaces that flicker
+
+Two surfaces in exactly the same plane flicker as the camera moves. Inside a model [`flush.py`](asset-pipeline.md#surfaces-that-flicker) prevents that, but not
+between two objects placed in a scene. All the scenes were searched for this on 2026-12-30, and what shared a plane was moved 2 to 5 mm apart: fence panels
+where they meet in corners, walls that cross, hedges, some furniture in the house, the mark on the drain in cold storage.
+
+- That is why some of them have odd positions such as 0.002. Don't round those.
+- Where two pieces of the same kind cross or overlap, give one of them 0.002 more on X, Y and Z.
+- Nothing may lie at exactly the height of the ground, 0.
 
 ## Names on graves
 
@@ -260,6 +273,23 @@ and key board, plus three sculpted parts of its own: `Guardroom_Coat_1` on the h
 
 It fits tightly between the gate path, the cross path and the fence, so check those before making it any bigger.
 
+## The last tomb
+
+`Last Tomb` at (10, 0, -70), inside the ring of path behind the church, with its door to the west. It is where the caretaker's map in [scene 8](story.md#scene-8-the-devils-skull) has its pin for Marsh.
+The only tomb with an inside. Outside it is a `Mausoleum` one size larger: 4.4 x 6.5 m, floor 0.23 m up. What happens in it: [scene 4](story.md#scene-4-the-broken-mirror).
+
+| Child | What it is |
+|---|---|
+| `Last_Tomb` | Walls, roof, the shelves with the wrapped dead, and the stone chest. Mesh collider |
+| `Tomb_Gate_L`, `Tomb_Gate_R` | The two leaves, [HandDoor](interaction.md#handdoor-and-reachinghand) with [DoorInStory](scripts.md#doorinstory). They swing inwards, both at once ([Twin](interaction.md#openable)): one alone leaves too little room to get through |
+| `The Chain` | Hanging on the gate until the page on the altar has been read, then in a heap on the step |
+| `On The Lid` | `Broken Mirror` and `Doctor Marsh's Letter` |
+| `Doctor Marsh` | The [scare](interaction.md#situpscare), with the dead man himself |
+
+- **No lamp in there, on purpose.** The torch is all there is. The fog has a box for it.
+- The ceiling is 2.4 m above the floor, too low for the player to jump onto the shelves or the chest.
+- The ring used to have graves and crumbling walls in the middle. They were moved, not deleted: the walls now make a small forecourt, and the graves lie along the back fence.
+
 ## The parking lot
 
 Outside the main gate, at Z above 26. The player only gets there in the ending, and until chapter 8 it looks as it always has. Then `Scene 9 - The Escape` changes it, with
@@ -293,6 +323,7 @@ The car's headlights cast no shadows; see [GetawayCar](scripts.md#getawaycar). O
 | Church and crypt | `ChurchBrick` | `ChurchBrick` | `FloorSlabs` |
 | Cult basement | | `Fieldstone`, then `ChurchBrick` | `FloorSlabs` |
 | Mausoleums | `Limestone` | | |
+| Last tomb | `Limestone` | `StoneBrick` | `FloorSlabs` |
 
 Outdoor paths use `Pavement`, which is darker and stained. Garden walls and fences keep `StoneBrick`.
 

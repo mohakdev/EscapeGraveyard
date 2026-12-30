@@ -53,6 +53,7 @@ def road_piece(name, turn, q):
         m.add([B(u, s, top(u, s)+lift) for u, s in P], f if a > 0 else [t[::-1] for t in f], mat)
     def ribbon(rows, mat, lift):                # (u left, u right, s) all the way along
         for (a, b, s), (c, d, t) in zip(rows, rows[1:]): facing(m, [B(x, y, top(x, y)+lift) for x, y in ((a, s), (b, s), (d, t), (c, t))], [[0, 1, 2, 3]], mat, (0, 0, 1))
+    # what lies on the road, by height: tar 2.8 mm, dirt 4, paint 5.5, puddles 7 and 8.5. Any closer and they flicker from a moving car
     def seam(pts, w, mat, lift):                # tar poured along a line
         P = [V(p) for p in pts]; out = []
         for i, p in enumerate(P): t = (P[min(i+1, len(P)-1)]-P[max(i-1, 0)]).normalized(); n = V((-t.y, t.x))*w/2*R.uniform(.65, 1.3)*(.35 if i in (0, len(P)-1) else 1); out.append((p-n, p+n))
@@ -87,10 +88,10 @@ def road_piece(name, turn, q):
             d += R.uniform(-.7, .7); d *= .8; u += .36*sin(d); s += .36*cos(d)
             if abs(u) > 2.7 or s > L-1: break
             P.append((u, s))
-        if len(P) > 3: seam(P, R.uniform(.040, .060), 'Rubber', .0050)
-    for u0, s0, a, b in [(R.choice([-2.38, -.85, .85, 2.38])+R.uniform(-.10, .10), R.uniform(2.5, L-2.5), R.uniform(.15, .30), R.uniform(.35, 1.1)) for _ in range(4)]: lay(blob(u0, s0, a, b, 22, .42, s0), 'Puddle', .0048)      # rain left in the ruts
+        if len(P) > 3: seam(P, R.uniform(.040, .060), 'Rubber', .0028)
+    for u0, s0, a, b in [(R.choice([-2.38, -.85, .85, 2.38])+R.uniform(-.10, .10), R.uniform(2.5, L-2.5), R.uniform(.15, .30), R.uniform(.35, 1.1)) for _ in range(4)]: lay(blob(u0, s0, a, b, 22, .42, s0), 'Puddle', .0070)      # rain left in the ruts
     for _ in range(3):                          # potholes, full of water, in a ring of broken edges
-        u0, s0, r = R.choice([-1, 1])*R.uniform(1.4, 2.6), R.uniform(2, L-2), R.uniform(.15, .30); o = blob(u0, s0, r, r*1.35, 16, .5, s0+3); big = [(u0+(u-u0)*R.uniform(1.18, 1.5), s0+(s-s0)*R.uniform(1.15, 1.4)) for u, s in o]; lay(big, 'Dirt', .0040); lay(o, 'Puddle', .0060)
+        u0, s0, r = R.choice([-1, 1])*R.uniform(1.4, 2.6), R.uniform(2, L-2), R.uniform(.15, .30); o = blob(u0, s0, r, r*1.35, 16, .5, s0+3); big = [(u0+(u-u0)*R.uniform(1.18, 1.5), s0+(s-s0)*R.uniform(1.15, 1.4)) for u, s in o]; lay(big, 'Dirt', .0040); lay(o, 'Puddle', .0085)
         for _ in range(7): t = R.uniform(0, 6.28); stone = (u0+cos(t)*r*R.uniform(.9, 1.7), s0+sin(t)*r*R.uniform(1.1, 2.1), R.uniform(.010, .026)); m.rings([[B(stone[0]+z_*stone[2]*cos(t+2*pi*i/5), stone[1]+z_*stone[2]*sin(t+2*pi*i/5), top(stone[0], stone[1])+h_*stone[2]) for i in range(5)] for z_, h_ in ((.8, -.3), (1, .2), (.5, .8))], 'Asphalt')
     def lump(u, s, h, r, mat, flat=.8):         # six corners and a point
         t0 = R.uniform(0, 6.28); m.rings([[B(u+q_*r*cos(t0+2*pi*i/6)*R.uniform(.8, 1.2), s+q_*r*sin(t0+2*pi*i/6)*R.uniform(.8, 1.2), h+z*r*flat) for i in range(6)] for q_, z in ((.7, -.4), (1, .15), (.55, .75))], mat)

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>The Undertaker's Handbook, with all but its beginning torn out. Once taken, the player carries it and opens it with Tab,
-/// where they also see their objective. The torn pages they find go into it. Lies in the world until it is taken.</summary>
+/// where they also see their objective. The torn pages and letters they find go into it. Lies in the world until it is taken.</summary>
 public class Handbook : PickUp
 {
     [Tooltip("What is left in it. Largest Text is also used for every page put back.")]
@@ -91,9 +91,17 @@ public class Handbook : PickUp
         if (Taken)
             all.AddRange(text.pages);
         int own = all.Count;
+        var letters = new HashSet<int>();
         foreach (TornPage page in found)
-            all.AddRange(page.Text.pages);
-        return new HandbookPages { pages = all, own = own, inBook = Taken ? all.Count : 0, largestText = text.largestText };
+        {
+            foreach (string words in page.Text.pages)
+            {
+                if (page.IsLetter)
+                    letters.Add(all.Count);
+                all.Add(words);
+            }
+        }
+        return new HandbookPages { pages = all, letters = letters, own = own, inBook = Taken ? all.Count : 0, largestText = text.largestText };
     }
 
     void Open(HandbookPages pages)

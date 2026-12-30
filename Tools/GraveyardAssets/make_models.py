@@ -1,5 +1,5 @@
 """Graveyard model set -> FBX. Run: Blender -b -P make_models.py -- OUTDIR   (OUTDIR/Textures must exist)
-ONLY=getaway_car,stranger builds just those functions. The ending's models are in ending_models.py, ending_stranger.py and ending_road.py, those of the devil's skull in scene8_rooms.py and scene8_figures.py, the house of Scene 0 in scene0_house.py, the chalices of Scene 3 in scene3_things.py.
+ONLY=getaway_car,stranger builds just those functions. The ending's models are in ending_models.py, ending_stranger.py and ending_road.py, those of the devil's skull in scene8_rooms.py and scene8_figures.py, the house of Scene 0 in scene0_house.py, the chalices of Scene 3 in scene3_things.py, the last tomb of Scene 4 in scene4_things.py.
 Blender: Z up, fronts face -Y (becomes +Z / forward in Unity). 1 unit = 1 m."""
 import bpy, bmesh, sys, os, math, random
 from math import sin, cos, pi, radians
@@ -76,7 +76,9 @@ def arch(w, z0, zs, cx=0, n=4):                 # pointed gothic arch, CCW from 
     return [(cx-h, z0), (cx+h, z0)]+R+[(2*cx-x, z) for x, z in R[-2::-1]]
 def obj(me, name=None, loc=(0, 0, 0), rz=0, rot=None):
     o = bpy.data.objects.new(name or me.name, me); o.location = loc; o.rotation_euler = rot or (0, 0, rz); bpy.context.scene.collection.objects.link(o); return o
+exec(compile(open(os.path.join(HERE, 'flush.py'), encoding='utf-8').read(), os.path.join(HERE, 'flush.py'), 'exec'))
 def export(fname, objs):
+    unflush(objs)                               # no two surfaces in one plane, or they flicker: see flush.py
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
     bpy.context.view_layer.update()
@@ -1063,8 +1065,8 @@ def crypt():                                    # behind and below the church; s
     m.box(-1.0, 1.0, y0, ys, -5, FL, 'FloorSlabs')
     for i in range(n): m.box(-1.0, 1.0, ys+i*tread, ys+(i+1)*tread if i < n-1 else ye+.2, -5, FL-(i+1)*rise, 'FloorSlabs')
     for i in (4, 10, 16): z = FL-i*rise+1.15; y = ys+i*tread; sx = 1 if i % 4 else -1; m.box(*sorted((sx*1.0, sx*.86)), y-.12, y+.12, z, z+.05, 'Stone'); candles(m, sx*.93, y, z+.05, 2, .04, R)
-    # ---- the caretaker's room, 9 x 6 m, 3.4 m high. Its far end is left open: the false wall stands there, from b to e
-    X, a, b, e = 4.5, ye+.2, ye+6.2, ye+6.5; f = a+.2; door = arcdoor(1.0, D-.2, D+2.0, .75); k0 = len(m.f)
+    # ---- the caretaker's room, 9 x 6 m, 3.4 m high. Its far end is left open: the false wall stands there, from b to 5 mm past e (level with e they would flicker)
+    X, a, b, e = 4.5, ye+.2, ye+6.2, ye+6.495; f = a+.2; door = arcdoor(1.0, D-.2, D+2.0, .75); k0 = len(m.f)
     m.prism([(-X-.4, D-.2)]+door+[(X+.4, D-.2), (X+.4, CE+.3), (-X-.4, CE+.3)], a-.2, f, 'Y', BR)
     for sx in (-1, 1): m.box(*sorted((sx*X, sx*(X+.4))), a, e, D-.2, CE+.3, BR)
     for i in range(k0, len(m.f)):               # brick behind, plaster on the sides that face the room
@@ -1293,6 +1295,7 @@ def burial_room(src=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'So
         if mat.startswith('Mark_'): continue                    # blood and writing are flat marks in the scene, as in the other buildings
         bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.verts.index_update(); vs = [o.matrix_world@v.co for v in bm.verts]; fs = [[v.index for v in f.verts] for f in bm.faces]; bm.free()
         if o.name.startswith('Gable boarding'): vs = [V((max(-w, min(w, v.x)), v.y, v.z)) for v in vs for w in [max(.05, 4.45+(4.93-v.z)/.327)]]     # keep the board ends under the slates
+        if o.name.startswith('Foundation'): vs = [V((v.x, v.y, .015 if v.z > -.01 else v.z)) for v in vs]             # its top was exactly level with the grass, and the two flickered
         if o.name.startswith('Lamp glass'): m = M(); lamps.append((o.matrix_world.translation.copy(), m))
         else: m = body if o.parent and o.parent.name.startswith('01') else props
         mat = {'StoneBrick': 'Limestone', 'Pavement': 'FloorSlabs'}.get(mat, mat) if o.name.startswith(('Limestone', 'Uneven', 'Stone buttress', 'Foundation')) else mat
@@ -1865,7 +1868,7 @@ def ghost():                                    # 2.45 m, starved, arms down to 
     for t in fm.materials: me.materials.append(t)
     bm.to_mesh(me); bm.free(); parts += [obj(me, loc=(0, -.145, 2.05)), obj(low.mesh('Ghost_Hair'), loc=(0, -.145, 2.05))]; export('Ghost', parts)
 
-for f in ('ending_models.py', 'ending_credits.py', 'ending_stranger.py', 'ending_road.py', 'scene8_rooms.py', 'scene8_figures.py', 'scene0_house.py', 'scene3_things.py'):     # the car, the stranger, the road and what lies about in the credits; the rooms and the figures of the devil's skull; the house of Scene 0; the chalices of Scene 3
+for f in ('ending_models.py', 'ending_credits.py', 'ending_stranger.py', 'ending_road.py', 'scene8_rooms.py', 'scene8_figures.py', 'scene0_house.py', 'scene3_things.py', 'scene4_things.py'):     # the car, the stranger, the road and what lies about in the credits; the rooms and the figures of the devil's skull; the house of Scene 0; the chalices of Scene 3
     f = os.path.join(HERE, f)
     if os.path.exists(f): exec(compile(open(f, encoding='utf-8').read(), f, 'exec'))
 
@@ -1886,3 +1889,4 @@ else:
     devil(); devil_skull(); shovel()
     house(); house_things(); house_remote(); intruder()
     chalices(); necklace_offered()
+    last_tomb(); marsh(); broken_mirror()

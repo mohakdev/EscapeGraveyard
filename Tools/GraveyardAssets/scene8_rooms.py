@@ -543,16 +543,17 @@ def fall(shapes, spots, ground):                # lets things drop until they li
     e = bpy.context.evaluated_depsgraph_get(); out = [o.evaluated_get(e).matrix_world.copy() for o in B]; bpy.ops.rigidbody.world_remove(); sc.frame_set(1)
     for o in B+G_: bpy.data.objects.remove(o)
     return out
+# where the hall meets the room (Y0) its stone stands 2 mm proud of the room's floor, walls and ceiling, or the two flicker
 def shrine():                                   # behind the false wall: seven steps down into a hall that is taller, deeper and older than the church over it
     R = random.Random(1666); m = M(); F = [M() for _ in range(5)]; BR, ST = 'ChurchBrick', 'Stone'; FL, CE, X = -6.0, ROOM_C+.3, 5.5; Y0, Y1 = WALL_B, 35.7; rise = (ROOM_D-FL)/7; HR = .36; T0 = Y0+.40; T1 = T0+6*HR; cx = 3.9; cols = (26.45, 28.65, 30.85)
     def lit(x, y, z, n, spread, tall=1):        # candles; their flames go to one of five objects, by how near the statue they are
         f = F[sum(y > q for q in (25.45, 27.55, 29.2, 30.75))]
         for _ in range(n): u, v, h, r = x+R.uniform(-spread, spread), y+R.uniform(-spread, spread), R.uniform(.06, .24)*tall, R.uniform(.022, .038); m.lathe([(r*1.7, z-.004), (r*1.25, z+.015), (r, z+.03), (r*.9, z+h), (.003, z+h-.01)], 5, 'Porcelain', (u, v)); f.lathe([(.002, z+h-.004), (.013, z+h+.025), (.009, z+h+.05), (.001, z+h+.085)], 5, 'LampGlass', (u, v))
     # ---- walls, floor, ceiling
-    for s in (-1, 1): m.box(*sorted((s*X, s*(X+.4))), Y0-.4, Y1+.4, FL-.2, CE+.3, BR); m.box(*sorted((s*(ROOM_X+.38), s*(X+.05))), Y0-.4, Y0, FL-.2, CE+.3, BR); m.box(*sorted((s*ROOM_X, s*(ROOM_X+.42))), Y0-.005, Y0+.22, ROOM_D-.1, CE+.02, ST)
-    m.box(-X-.2, X+.2, Y1, Y1+.4, FL-.2, CE+.3, BR); m.box(-X-.2, X+.2, T1-.1, Y1+.2, FL-.3, FL, 'FloorSlabs'); m.box(-X-.2, X+.2, Y0, Y1+.2, CE, CE+.35, ST); m.box(-ROOM_X-.42, ROOM_X+.42, Y0-.005, Y0+.22, ROOM_C, CE+.02, ST)
+    for s in (-1, 1): m.box(*sorted((s*X, s*(X+.4))), Y0-.4, Y1+.4, FL-.2, CE+.3, BR); m.box(*sorted((s*(ROOM_X+.38), s*(X+.05))), Y0-.4, Y0, FL-.2, CE+.3, BR); m.box(*sorted((s*(ROOM_X-.002), s*(ROOM_X+.42))), Y0-.005, Y0+.22, ROOM_D-.1, CE+.02, ST)
+    m.box(-X-.2, X+.2, Y1, Y1+.4, FL-.2, CE+.3, BR); m.box(-X-.2, X+.2, T1-.1, Y1+.2, FL-.3, FL, 'FloorSlabs'); m.box(-X-.2, X+.2, Y0, Y1+.2, CE, CE+.35, ST); m.box(-ROOM_X-.42, ROOM_X+.42, Y0-.005, Y0+.22, ROOM_C-.002, CE+.02, ST)
     # ---- the steps, and a runner down them to the altar
-    for i in range(7): z = ROOM_D-i*rise; a = Y0-.005 if i == 0 else T0+(i-1)*HR; b = T0+i*HR; m.box(-ROOM_X, ROOM_X, a, b-.03, FL-.2, z-.07, BR); m.box(-ROOM_X-.01, ROOM_X+.01, a, b, z-.075, z, ST)
+    for i in range(7): z = ROOM_D-i*rise; a = Y0-.005 if i == 0 else T0+(i-1)*HR; b = T0+i*HR; m.box(-ROOM_X, ROOM_X, a, b-.03, FL-.2, z-.07, BR); m.box(-ROOM_X-.01, ROOM_X+.01, a, b, z-.075, z+.002*(i == 0), ST)
     for s in (-1, 1):                           # the blocks at their sides
         for a, b, z in ((Y0-.005, T0+1.4*HR, ROOM_D+.10), (T0+1.4*HR, T0+4.2*HR, ROOM_D-.55), (T0+4.2*HR, T1+.35, FL+.55)): m.box(*sorted((s*ROOM_X, s*(X+.05))), a, b, FL-.2, z-.1, BR); m.box(*sorted((s*(ROOM_X-.05), s*(X+.05))), a, b+.04, z-.1, z, ST)
     rw = .78; m.box(-rw, rw, Y0+.32, T0+.012, ROOM_D-.01, ROOM_D+.012, 'BookRed')

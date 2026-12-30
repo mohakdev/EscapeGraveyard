@@ -1,26 +1,46 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>Objects that are not in the world until a chapter starts, such as a page that wasn't there before, and others that are gone
+/// <summary>Objects that are not in the world until a chapter starts, or until something has happened in it, such as a page that wasn't there before, and others that are gone
 /// from then on. Goes on an object that stays on, not on one of those it shows.</summary>
 public class AppearsInStory : MonoBehaviour
 {
     [SerializeField] Chapter from = Chapter.MissingPage;
+    [Tooltip("Also not before all of this has happened, in the words the story remembers it by, such as Placed: Necklace.")]
+    [SerializeField] string[] after = {};
     [SerializeField] GameObject[] objects = {};
-    [Tooltip("The opposite: these are there until the chapter starts, and gone from then on.")]
+    [Tooltip("The opposite: these are there until then, and gone from then on.")]
     [SerializeField] GameObject[] until = {};
     [Tooltip("Waits until the player isn't looking that way, so they never see it appear.")]
     [SerializeField] bool behindTheirBack;
 
     void Awake() => Show();
 
-    void OnEnable() => Story.ChapterStarted += OnChapter;
+    bool Begun => Story.Chapter >= from && Story.HasAll(after);
 
-    void OnDisable() => Story.ChapterStarted -= OnChapter;
-
-    void OnChapter(Chapter chapter)
+    void OnEnable()
     {
-        if (behindTheirBack && chapter >= from)
+        Story.ChapterStarted += OnChapter;
+        Story.Happened += OnHappened;
+    }
+
+    void OnDisable()
+    {
+        Story.ChapterStarted -= OnChapter;
+        Story.Happened -= OnHappened;
+    }
+
+    void OnChapter(Chapter chapter) => Match();
+
+    void OnHappened(string what)
+    {
+        if (System.Array.IndexOf(after, what) >= 0)
+            Match();
+    }
+
+    void Match()
+    {
+        if (behindTheirBack && Begun)
             StartCoroutine(ShowUnseen());
         else
             Show();
@@ -48,7 +68,7 @@ public class AppearsInStory : MonoBehaviour
 
     void Show()
     {
-        bool begun = Story.Chapter >= from;
+        bool begun = Begun;
         foreach (GameObject thing in objects)
             thing.SetActive(begun);
         foreach (GameObject thing in until)

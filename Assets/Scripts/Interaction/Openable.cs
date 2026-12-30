@@ -24,6 +24,8 @@ public class Openable : Interactable
     [SerializeField] float aimPadding = 0.14f;
     [Tooltip("Optional, for doors: something behind this, such as a morgue tray. It can only be used while this is open, and goes back in before this shuts.")]
     [SerializeField] Openable inside;
+    [Tooltip("Optional, for double doors too narrow to pass one at a time: opens and shuts together with this. Set it on both.")]
+    [SerializeField] Openable twin;
 
     [Header("Lock")]
     [SerializeField] bool locked;
@@ -144,6 +146,8 @@ public class Openable : Interactable
         if (motion != null)
             StopCoroutine(motion);
         motion = StartCoroutine(Move());
+        if (twin != null)
+            twin.SetOpen(open);
     }
 
     /// <summary>Opens it by itself along a curve, for cutscenes, with a sound of its own.</summary>

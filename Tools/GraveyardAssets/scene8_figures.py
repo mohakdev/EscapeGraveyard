@@ -288,13 +288,13 @@ def fist():                                     # his hand shut round a bar
 
 # ---------------------------------------------------------------- the hooded devil
 # Standing. Straight arms, so that code can bend them. What is above the belt never bends: kneeling, it comes down by KNEEL in one piece, and so must the hood and the arms.
-NECK, SHOULDER_, UPPER, FORE = V((0, -.095, 1.925)), V((.205, .000, 1.845)), .50, .53; KNEEL = V((0, -.06, -.80)); BELT = 1.215
-TORSO = [(1.950, .070, .075, -.090, 40), (1.922, .105, .092, -.072, 33), (1.890, .160, .110, -.042, 27), (1.850, .192, .124, -.012, 24), (1.790, .197, .134, .012, 22), (1.700, .186, .138, .030, 21), (1.580, .173, .133, .038, 20), (1.460, .161, .122, .038, 18), (1.340, .149, .111, .034, 15), (1.255, .139, .105, .030, 12), (BELT, .134, .101, .030, 11)]       # height, half width, half depth, middle, how far open (degrees)
+NECK, SHOULDER_, UPPER, FORE = V((0, -.095, 1.925)), V((.205, .000, 1.845)), .50, .53; KNEEL = V((0, -.06, -.80)); COAT_BELT = 1.215
+TORSO = [(1.950, .070, .075, -.090, 40), (1.922, .105, .092, -.072, 33), (1.890, .160, .110, -.042, 27), (1.850, .192, .124, -.012, 24), (1.790, .197, .134, .012, 22), (1.700, .186, .138, .030, 21), (1.580, .173, .133, .038, 20), (1.460, .161, .122, .038, 18), (1.340, .149, .111, .034, 15), (1.255, .139, .105, .030, 12), (COAT_BELT, .134, .101, .030, 11)]       # height, half width, half depth, middle, how far open (degrees)
 around = lambda a, w, d, cy, z: V((w*sin(a), cy-d*cos(a), z))           # a: 0 in front, on to his left
 STAND = [(1.05, .122, .112, .030, 0), (.80, .116, .126, .022, 0), (.55, .120, .140, .016, 0), (.30, .156, .162, .014, 0), (-.05, .196, .196, .010, 0)]      # what is under the cloth from the belt down, and nobody sees: height, half width, half depth, middle, how far the knees stand apart
 SPOTS = dict(stand=STAND, sway=STAND, kneel=[(.375, .165, .170, .000, 0), (.300, .185, .250, -.065, .10), (.200, .195, .315, -.075, .30), (.110, .192, .345, -.055, .30), (-.05, .185, .360, -.040, .25)], stream=[(1.05, .138, .110, .044, 0), (.80, .130, .112, .100, 0), (.55, .112, .106, .200, 0), (.30, .092, .100, .340, 0), (-.05, .070, .090, .520, 0)])
 def under_cloth(P, kind, s, off):               # push points out of the body, which is s of the way from standing to `kind`. off: how far off it they stay
-    k = KNEEL if kind == 'kneel' else V((0, 0, 0)); top = [(1.40, .132, .096, .030, 0), (BELT, .118, .086, .030, 0)]; A = np.array(top+STAND); B = np.array([(z+k.z, w, d, cy+k.y, q) for z, w, d, cy, q in top]+SPOTS[kind]); C = (A+(B-A)*s)[::-1]
+    k = KNEEL if kind == 'kneel' else V((0, 0, 0)); top = [(1.40, .132, .096, .030, 0), (COAT_BELT, .118, .086, .030, 0)]; A = np.array(top+STAND); B = np.array([(z+k.z, w, d, cy+k.y, q) for z, w, d, cy, q in top]+SPOTS[kind]); C = (A+(B-A)*s)[::-1]
     def f(p): w, d, cy, q = (np.interp(p[:, 2], C[:, 0], C[:, i]) for i in (1, 2, 3, 4)); w, d = w+off, d+off; x, y = p[:, 0]/w, (p[:, 1]-cy)/d; r = np.sqrt(x*x+y*y)+1e-9; return (r/(1-np.where(y < 0, q*np.exp(-(x/r/.30)**2), 0))-1)*np.minimum(w, d)
     for _ in range(2):
         e = f(P); i = np.where((e < 0) & (P[:, 2] < C[-1, 0]))[0]
@@ -311,7 +311,7 @@ class Skirt:
             t = j/(rows-1)
             for i, a in enumerate(A):
                 long_ = long+train*float(st_ss(.05, .95, (1-cos(A[i]))/2)); l = long_-ends[i]; q = t*long_ if t < .6 else long_*.6+(t-.6)/.4*(l-long_*.6); g = own[i]; c = s.cut[g, 'c']; slit_ = min([s.cut.get(e, 1) for e in range(cols) if own[e] == g and e in s.cut] or [1]); pull = (.10+.35*(t-slit_)/(1-slit_+1e-6)) if t > slit_ else 0; b = radians(a0+(a1-a0)*(i+(c-i)*pull)/(cols if closed else cols-1)); f = wide*(q/long)**.78; ripple = (folds[1]*(1+1.6*q/long))*sin(b*folds[0]+.7*sin(b*3+seed))+.05*f*sin(b*7+1.3*seed)
-                P.append(around(b, w0+f+ripple, d0+f*1.05+ripple, cy, BELT-q*.97)); U_.append((i*(a1-a0)/360*(2*pi*(w0+wide*.62))/cols*360/(a1-a0), -q))
+                P.append(around(b, w0+f+ripple, d0+f*1.05+ripple, cy, COAT_BELT-q*.97)); U_.append((i*(a1-a0)/360*(2*pi*(w0+wide*.62))/cols*360/(a1-a0), -q))
         s.P, s.uv = P, U_; s.F = []
         for j in range(rows-1):
             for i in range(cols if closed else cols-1):
@@ -468,8 +468,8 @@ def chain_down(sx):                             # 0.6 m of heavy chain, and the 
 # ---- the robe
 SHAPES = ('Kneel', 'Stream', 'Sway_L', 'Sway_R', 'Breathe'); LIFT = .014       # LIFT: how far the shoulders, and so the hood and arms, rise with Breathe at 1
 MANTLE = [(1.950, .078, .084, -.092, 34), (1.928, .122, .104, -.074, 30), (1.914, .184, .122, -.046, 27), (1.894, .244, .138, -.018, 25), (1.858, .284, .152, .002, 24), (1.800, .300, .162, .014, 24), (1.725, .305, .170, .024, 25), (1.645, .307, .176, .030, 26), (1.560, .309, .180, .036, 27)]
-CHEST = [(1.910, .080, .074, -.082, .50), (1.882, .125, .092, -.056, .40), (1.850, .165, .108, -.026, .33), (1.790, .182, .118, .004, .25), (1.700, .174, .124, .024, .17), (1.600, .163, .120, .033, .09), (1.520, .155, .114, .035, .02), (1.420, .147, .108, .034, -.03), (1.320, .139, .101, .032, -.05), (BELT-.01, .127, .092, .030, -.05)]
-def breath(p): k = float(st_ss(BELT, 1.66, p[2])); return (p[0]*(1+.030*k*(1-st_ss(1.80, 1.93, p[2]))), .02+(p[1]-.02)*(1+.050*k*(1-st_ss(1.80, 1.93, p[2]))), p[2]+LIFT*k)
+CHEST = [(1.910, .080, .074, -.082, .50), (1.882, .125, .092, -.056, .40), (1.850, .165, .108, -.026, .33), (1.790, .182, .118, .004, .25), (1.700, .174, .124, .024, .17), (1.600, .163, .120, .033, .09), (1.520, .155, .114, .035, .02), (1.420, .147, .108, .034, -.03), (1.320, .139, .101, .032, -.05), (COAT_BELT-.01, .127, .092, .030, -.05)]
+def breath(p): k = float(st_ss(COAT_BELT, 1.66, p[2])); return (p[0]*(1+.030*k*(1-st_ss(1.80, 1.93, p[2]))), .02+(p[1]-.02)*(1+.050*k*(1-st_ss(1.80, 1.93, p[2]))), p[2]+LIFT*k)
 def stiff(P, loose=0):                          # what every shape does to something above the belt. loose: how much of it swings
     P = np.array([tuple(p) for p in P]); z = P[:, 2]; low = np.clip((1.90-z)/.40, 0, 1)*loose; out = {'Kneel': P+np.array(KNEEL), 'Breathe': np.array([breath(p) for p in P])}
     back = np.clip((P[:, 1]+.02)/.15, 0, 1); q = P.copy(); q[:, 1] += low**1.5*(.10+.12*back)+.012*low*np.sin(z*60+P[:, 0]*25); q[:, 2] += low**1.5*.10*back; out['Stream'] = q
@@ -489,7 +489,7 @@ def robe():                                     # everything from his shoulders 
     for t in np.linspace(0, 1, 17):
         z, w, d, cy, gap = spline(TORSO, t); r = []
         for i in range(n+1):
-            a = radians(gap+(360-2*gap)*i/n); k = 1+(.050*sin(a*8+z*7+1.5*sin(z*5))+.028*sin(a*15-z*19))*float(st_ss(1.90, 1.72, z))+.045*cos(20*a)*float(st_ss(1.50, BELT, z)); r.append(around(a, w*k, d*k, cy, z)); uvs.append((a*.17, z))
+            a = radians(gap+(360-2*gap)*i/n); k = 1+(.050*sin(a*8+z*7+1.5*sin(z*5))+.028*sin(a*15-z*19))*float(st_ss(1.90, 1.72, z))+.045*cos(20*a)*float(st_ss(1.50, COAT_BELT, z)); r.append(around(a, w*k, d*k, cy, z)); uvs.append((a*.17, z))
         rows.append(r)
     cloth('t', rows[::-1], [uvs[j*(n+1)+i] for j in range(16, -1, -1) for i in range(n+1)], 'RobeBlack', .007, 0)
     n = 84; rows, uvs = [], []; rag = [R.uniform(0, .012) for _ in range(n+1)]; cut = set(); i = 0
@@ -522,7 +522,7 @@ def robe():                                     # everything from his shoulders 
         parts.append((me, sh))
     # the rope round his waist: twice about, a knot, two ends that hang
     m = M(); ring_ = lambda z, o: [around(radians(q), .141+o+.003*cos(q*.38), .108+o+.003*cos(q*.38), .030, z+.0035*sin(radians(q*2+z*900))) for q in np.linspace(0, 360, 61)]
-    rope(m, ring_(BELT+.012, .008), .0120, 95); rope(m, ring_(BELT-.012, .015), .0125, 95); knot = V((.022, -.100, BELT-.004)); rope(m, [knot+V(q) for q in ((-.030, .004, .014), (-.016, -.012, .018), (.006, -.018, .012), (.018, -.012, -.004), (.008, -.012, -.020), (-.012, -.016, -.016), (-.020, -.014, .002), (-.004, -.024, .010), (.014, -.018, .016), (.030, .004, .010))], .0120, 80); me = shade(m.mesh('belt')); parts.append((me, stiff([v.co for v in me.vertices])))
+    rope(m, ring_(COAT_BELT+.012, .008), .0120, 95); rope(m, ring_(COAT_BELT-.012, .015), .0125, 95); knot = V((.022, -.100, COAT_BELT-.004)); rope(m, [knot+V(q) for q in ((-.030, .004, .014), (-.016, -.012, .018), (.006, -.018, .012), (.018, -.012, -.004), (.008, -.012, -.020), (-.012, -.016, -.016), (-.020, -.014, .002), (-.004, -.024, .010), (.014, -.018, .016), (.030, .004, .010))], .0120, 80); me = shade(m.mesh('belt')); parts.append((me, stiff([v.co for v in me.vertices])))
     def tail(shape, long, x, seed):             # an end of the rope, lying on whatever is under it
         top = knot+V((x, -.018, -.012))+(KNEEL if shape == 'Kneel' else V((0, 0, 0))); trees = [closest(got[shape][i], c.F) for i, c in enumerate((under, coat, over))]; pull = V(dict(Stream=(0, 9, -8.4), Sway_L=(2.5, 0, -9.4), Sway_R=(-2.5, 0, -9.4)).get(shape, (0, 0, -1))).normalized(); P = [top]; ds = long/22
         for i in range(22):

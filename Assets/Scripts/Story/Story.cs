@@ -40,6 +40,9 @@ public static class Story
     /// <summary>Runs when a chapter starts, but not when a saved game is loaded.</summary>
     public static event Action<Chapter> ChapterStarted;
 
+    /// <summary>Runs when something has happened for the first time, with the words it is remembered by. Not when a saved game is loaded.</summary>
+    public static event Action<string> Happened;
+
     public static Chapter Chapter => (Chapter)record.chapter;
 
     /// <summary>True if this game was loaded from the save, so the opening shouldn't play.</summary>
@@ -55,6 +58,9 @@ public static class Story
     /// <summary>True if this has happened.</summary>
     public static bool Has(string what) => record.done.Contains(what);
 
+    /// <summary>True if all of these have happened.</summary>
+    public static bool HasAll(string[] what) => Array.TrueForAll(what, Has);
+
     /// <summary>What happened first has the lowest number. -1 if it hasn't happened.</summary>
     public static int Order(string what) => record.done.IndexOf(what);
 
@@ -65,6 +71,7 @@ public static class Story
             return;
         record.done.Add(what);
         Unsaved = true;
+        Happened?.Invoke(what);
     }
 
     /// <summary>Moves the story on. It never goes back, so starting a chapter that has already been reached does nothing.</summary>

@@ -10,11 +10,13 @@ next time it is generated.
 | `make_models.py` | Builds the models and exports FBX files |
 | `ending_models.py`, `ending_stranger.py`, `ending_road.py`, `ending_credits.py` | The models for the ending: the car and its wreck, the stranger, the road and props, the driver and the new grave. Loaded by `make_models.py`, not run by themselves |
 | `scene0_house.py` | The house at the start: the building, everything in it, the remote control and the man at the door. Loaded by `make_models.py`, not run by itself |
+| `flush.py` | Keeps surfaces from flickering: see [below](#surfaces-that-flicker). Loaded by `make_models.py`, not run by itself |
 | `scene3_things.py` | The five chalices, and Lenora's necklace in the hand and in a cup. Loaded by `make_models.py`, not run by itself |
+| `scene4_things.py` | The last tomb, the doctor who lies in it, and his broken mirror. Loaded the same way |
 | `make_broadcast.py` | The late news: sculpts and photographs the newsreader with five faces, Clara Vane, a house and a van, and sets the captions, the ticker and the two shadows. Run it like the textures. `ONLY=` takes `reader`, `clara`, `house`, `van`, `captions` and `shapes` |
 | `make_posters.py` | Writes the five missing posters. It sculpts and photographs the faces, then prints them badly. Run it like the textures. `ONLY=Poster_2` writes just that one. `PEOPLE` lists the names, dates and faces |
 | `make_sounds.py` | Writes every generated sound: `Stone_Grind`, `Cult_Drone`, `Wind_Bed`, `Wind_Gust`, `Cricket_A` to `_C`, `Drawer_Wood`, `Drawer_Metal`, `Tray_Roll`, `Door_Creak`, `Page_Turn`, `Locked_Rattle`, `Wake_Ringing`, `Cloth_Rustle`, `Iron_Door`, `Iron_Shut`, `Gate_Open`, `Gate_Shut`, `Door_Open`, `Door_Shut`, `Switch_Click`, `Lamp_Fail`, `Padlock_Tick`, `Padlock_Open`, `Padlock_Drop`, `Floor_Knock`. Run it like the textures, with `Assets/Audio` as the output folder. `ONLY=Wind_Bed,Cricket_A` writes just those |
-| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup`, `Key_Turn`, `Shade_Snuff`, `Shade_Crack`, `Rat_Shriek`, `Rat_Run`, `Rat_Dash`, `Rat_Scratch`, `Coffin_Scratch`, `Page_Tuck`, `Door_Invite` `Cot_Grab`, `Church_Scare` and `Necklace_Laid`, every sound of the ending, from `Chain_Snap` to `Wreck_Steam`, and every sound of the house, from `Rain_House` to `Sofa_Rise`. `ONLY=` works as above. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them |
+| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup`, `Key_Turn`, `Shade_Snuff`, `Shade_Crack`, `Rat_Shriek`, `Rat_Run`, `Rat_Dash`, `Rat_Scratch`, `Coffin_Scratch`, `Page_Tuck`, `Door_Invite` `Cot_Grab`, `Church_Scare`, `Necklace_Laid`, `Tomb_Scare` and `Mirror_Laid`, every sound of the ending, from `Chain_Snap` to `Wreck_Steam`, and every sound of the house, from `Rain_House` to `Sofa_Rise`. `ONLY=` works as above. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them |
 | `make_hymn.py` | Plays "Abide with Me" from its notes with recorded instruments: `Hymn_Credits` (69 beats a minute, so a bar is exactly 240/69 s, with the car's indicator ticking along) and `Hymn_Radio` (one verse through a car speaker). The cuts in the credits are placed on its bars, so its tempo must not change. Needs recordings that are not in the project, like `mix_sounds.py` |
 | `make_prints.py` | Writes the ending's printed things: the front page, the toe tag, the dials, the FOUND stamp, footprints and tyre marks. `PHOTO=/path.png` prints another photograph on the front page. Run it like the textures |
 | `render_previews.py` | Renders preview pictures of some of the models |
@@ -122,6 +124,9 @@ What builds what:
 | `church_props` | Church furniture: pews, altar, hanging cross |
 | `chalices` | `Chalices`: `Chalice_1` to `_5`, 0.285 m high, each pivoting under its foot. Foot, stem and bands differ; the bowl is the same on all, so that the necklace fits any of them |
 | `necklace_offered` | `Lenora_Necklace_Hanging`, pivot between the fingers, and `Lenora_Necklace_In_Chalice`, which shares a chalice's pivot, with the drop hanging out over the rim at the front. The links are finer than on the grave, as they are seen from close by |
+| `last_tomb` | `Last_Tomb`, the `Mausoleum` a size larger, hollow and furnished, and `Last_Tomb_Gate`: both leaves, each pivoting at its hinge, the hanging chain, and the same chain in a heap. All share the tomb's pivot |
+| `marsh` | `Marsh`: the doctor from the hips up under his sheet, upright, pivot at the hips, with the shape key `Mouth` (the sheet sucked into his open mouth), and `Marsh_Legs`, the rest of him, which shares the tomb's pivot. Also paints `Shroud_BaseColor` and `Shroud_Normal`, the stained sheet, into OUTDIR: copy both to `Textures` |
+| `broken_mirror` | `Broken_Mirror`, a hand mirror with two pieces gone. Pivot at the top of the frame. `Mirror_Mist` is a sheet just in front of the glass, for the breath on it |
 | `crypt` | Stair house, stairs and crypt, plus the ground tile with the stair hole |
 | `skull_stake` | Goat skull on a pole |
 | `ruins` | `Wall_Ruined_A`, `_B` (4 m, for lanes), `_C` (4 m) and `_Short` (2 m, both stand alone), and `Mausoleum` |
@@ -136,6 +141,23 @@ What builds what:
 | `driver`, `new_grave` | `Getaway_Driver`: the player over the wheel, in the car's own space. `Grave_New`: a plain new stone and fresh earth. Not used now: the player's grave is made of the same pieces as the others |
 | `house`, `house_things`, `house_remote`, `intruder` | `House`, `House_Things`, `Remote` and `Intruder`, for `Scene0.unity`. The intruder's head and arms pivot at the neck and shoulders. He must look dangerous, never funny: hood up, no neck, a mask without a mouth, eyes narrow under a frown, the free hand low and closing. Unlike the devil's, his hood is never empty. After changing him run `make_broadcast.py` with `ONLY=shapes`: his shadows on the curtain and the door's glass are drawn from this model |
 | `names` | `Grave_Names`: one mesh per name, each sharing its headstone's pivot. Must be built at the headstones' scale, as at the bottom of the file |
+
+## Surfaces that flicker
+
+When two surfaces lie in exactly the same plane and face the same way, the graphics card can't tell which is in front, and they flicker as the camera
+moves (z-fighting). Models made of many solids get this easily, for example a stone trim flush with its wall.
+
+`export()` calls `unflush()` in `flush.py` on every model. It looks for such faces and moves the smaller one outwards until it is clearly in front: up to
+2 mm per step, less on small or thin parts, never less than 0.3 mm. Where several lie on each other, each gets its own step. Texture coordinates, materials
+and the number of vertices stay the same. It prints a `FLUSH` line for each model it changed, and `STILL NOT CLEAR` if it couldn't solve one.
+
+- It skips meshes with shape keys, and those in `LEAVE` (the newspaper, whose sheets are thinner than the smallest step).
+- What lies on the road of the ending has fixed heights in `ending_road.py`, from tar at 2.8 mm to puddles at 8.5 mm. Keep them at least 1 mm apart.
+- Parts that are never shown together, such as the whole and the broken false wall, go in `NEVER_TOGETHER`.
+- It only sees one model at a time. Two models placed in a scene can still share a plane: see [scene.md](scene.md#surfaces-that-flicker).
+- The pillow's cloth simulation gives a different shape if Blender is started with another number of threads (`-t`), so leave that option out for `guardroom` and `study`.
+- Run `waking_body` by itself, or its legs get other names.
+- All the scripts share one set of names. A function or value at the top of one file replaces one with the same name in another, so give new ones a name of their own.
 
 ## Object names Unity depends on
 
@@ -175,7 +197,7 @@ Scene links and code rely on these, so keep them the same:
 - One-off marks are separate `Mark_<name>.png` files with transparency, made by `mark`, `drips`, `brush` and `write`.
   For new writing, add a `write('Name', ['LINE 1', 'LINE 2'], seed)` call. `FONT` only has the letters listed there.
 - `ONLY=` takes mark names too, for example `ONLY=Mark_Sigil`.
-- `TornStubs` and `PageTorn` are for the reading screen: copy them to `Assets/UI`. They are not used from `Textures`.
+- `TornStubs`, `PageTorn` and `PageLetter` (letters kept in the Handbook) are for the reading screen: copy them to `Assets/UI`. They are not used from `Textures`.
 - A new mark needs a material: duplicate an existing `Mark_...` material and swap its Base Map.
 
 - `Mark_ChalkX` is the chalk cross where the skull goes. Its material has render queue 2980, below the blood's 2990, so the blood covers it.
@@ -206,5 +228,5 @@ stored by slot number and can land on the wrong part.
    using a material it didn't have before.
 
 Don't run `UnitySetup.cs.txt` on this project as it stands: it recreates the generated materials and would overwrite
-changes made to them. Some materials, such as `LampGlass_Cold`, `LampGlass_Lit` and `StainedGlass_Lit`, exist only in
+changes made to them. Some materials, such as `Silver`, `MirrorOld`, `MirrorMist`, `Shroud`, `LampGlass_Cold`, `LampGlass_Lit` and `StainedGlass_Lit`, exist only in
 Unity and are not made by any script.

@@ -1,7 +1,8 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>The player lays something they carry in one of the chalices on the altar, whichever they like. Goes on the chalices' parent.</summary>
+/// <summary>The player lays something they carry in one of the chalices on the altar, whichever empty one they like. Goes on the chalices' parent,
+/// once for each thing.</summary>
 public class Offering : MonoBehaviour
 {
     [Tooltip("The name of the PickUp they have to have.")]
@@ -14,6 +15,8 @@ public class Offering : MonoBehaviour
     [SerializeField] Transform hanging;
     [Tooltip("How far it hangs down, in metres.")]
     [SerializeField] float hangs = 0.27f;
+    [Tooltip("On for something stiff, which goes down into the cup as it is. Off for a chain, which gathers at the bottom.")]
+    [SerializeField] bool stiff;
     [Tooltip("How it lies in a chalice. Shares the chalice's pivot, and its front (z) is turned to the player. Off in the scene.")]
     [SerializeField] Transform laid;
 
@@ -24,7 +27,7 @@ public class Offering : MonoBehaviour
     [SerializeField] float reachTime = 0.9f;
     [Tooltip("How long it hangs over the chalice before they let it down.")]
     [SerializeField] float hesitate = 0.45f;
-    [Tooltip("The chain runs into the cup for as long as this in the sound.")]
+    [Tooltip("How long it goes down for. The chain runs into the cup for as long as this in its sound.")]
     [SerializeField] float lowerTime = 0.8f;
 
     [Header("Light and sound")]
@@ -47,6 +50,9 @@ public class Offering : MonoBehaviour
 
     string PlacedId => "Placed: " + item;
 
+    // Which chalice has it, for a saved game.
+    string LaidId(Chalice chalice) => "Laid: " + item + " in " + chalice.name;
+
     public string Prompt => prompt;
 
     /// <summary>True while the player carries it and hasn't laid it down yet.</summary>
@@ -58,9 +64,10 @@ public class Offering : MonoBehaviour
         laid.gameObject.SetActive(false);
         if (!Story.Has(PlacedId))
             return;
-        foreach (Chalice chalice in chalices)
-            if (Story.Has(chalice.FilledId))
-                Show(chalice, transform.forward);
+        // Games saved while there was only the necklace know which chalice is full, but not of what.
+        Chalice holder = System.Array.Find(chalices, chalice => Story.Has(LaidId(chalice))) ?? System.Array.Find(chalices, chalice => Story.Has(chalice.FilledId));
+        if (holder != null)
+            Show(holder, transform.forward);
     }
 
     /// <summary>The player lets it down into this chalice. They can't move meanwhile.</summary>
@@ -87,7 +94,7 @@ public class Offering : MonoBehaviour
         Vector3 rim = chalice.Rim, towards = Flat(rim - eyes.position).normalized;
         // The hand points across, so that the arm stays to the left of what hangs from it.
         Quaternion wrist = Quaternion.LookRotation(Vector3.Cross(Vector3.up, towards) * 0.95f + towards * 0.35f + Vector3.down * 0.3f);
-        Vector3 high = rim + Vector3.up * (hangs + 0.01f), low = rim + Vector3.up * 0.05f;
+        Vector3 high = rim + Vector3.up * (hangs + 0.01f), low = rim + Vector3.up * (stiff ? hangs - Bowl : 0.05f);
         Vector3 at = high;
         // They look over it and a little to the left. Looking straight at it, their own arm would cover it from below.
         Vector3 watch = rim - Vector3.Cross(Vector3.up, towards) * lookBeside.x + Vector3.up * lookBeside.y;
@@ -123,8 +130,8 @@ public class Offering : MonoBehaviour
             yield return null;
             // What has reached the bottom lies there: only the rest still hangs.
             float room = at.y - (rim.y - Bowl);
-            Hang(time, Mathf.Clamp(room / hangs, 0.1f, 1f), 2.5f * (1f - k));
-            if (k > 0.72f && !laid.gameObject.activeSelf)
+            Hang(time, stiff ? 1f : Mathf.Clamp(room / hangs, 0.1f, 1f), 2.5f * (1f - k));
+            if (!stiff && k > 0.72f && !laid.gameObject.activeSelf)
                 Show(chalice, -towards);
         }
         hanging.gameObject.SetActive(false);
@@ -142,6 +149,7 @@ public class Offering : MonoBehaviour
     void Finish(Chalice chalice, Vector3 front)
     {
         Show(chalice, front);
+        Story.Set(LaidId(chalice));
         Story.Set(chalice.FilledId);
         Story.Set(PlacedId);
     }

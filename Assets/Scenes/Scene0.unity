@@ -2434,7 +2434,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7915780346411141626, guid: ff89f67ca39964531b82cf5184bb26a0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -3.34
+      value: -3.336
       objectReference: {fileID: 0}
     - target: {fileID: 7915780346411141626, guid: ff89f67ca39964531b82cf5184bb26a0, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5613,15 +5613,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 423eed8830e2843f199f18d3bd34b5df, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 8.05
+      value: 8.052
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 423eed8830e2843f199f18d3bd34b5df, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.34
+      value: -0.338
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 423eed8830e2843f199f18d3bd34b5df, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 1.3000002
+      value: 1.3020002
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 423eed8830e2843f199f18d3bd34b5df, type: 3}
       propertyPath: m_LocalRotation.w
@@ -7192,6 +7192,7 @@ MonoBehaviour:
   closePrompt: Press E to close
   aimPadding: 0.3
   inside: {fileID: 0}
+  twin: {fileID: 0}
   locked: 0
   lockedPrompt: It's locked
   key: {fileID: 0}
@@ -9942,15 +9943,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 423eed8830e2843f199f18d3bd34b5df, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 8.05
+      value: 8.052
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 423eed8830e2843f199f18d3bd34b5df, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.34
+      value: -0.338
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 423eed8830e2843f199f18d3bd34b5df, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -7.9999995
+      value: -7.9979997
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 423eed8830e2843f199f18d3bd34b5df, type: 3}
       propertyPath: m_LocalRotation.w
@@ -13289,13 +13290,37 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -6607941733022806149, guid: 8ba7be0c39ab3434b80d4d0b05d99710, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.004
+      objectReference: {fileID: 0}
     - target: {fileID: -5103338543760686550, guid: 8ba7be0c39ab3434b80d4d0b05d99710, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -1234420225272202304, guid: 8ba7be0c39ab3434b80d4d0b05d99710, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.003
+      objectReference: {fileID: 0}
+    - target: {fileID: -1234420225272202304, guid: 8ba7be0c39ab3434b80d4d0b05d99710, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.002
+      objectReference: {fileID: 0}
+    - target: {fileID: -1234420225272202304, guid: 8ba7be0c39ab3434b80d4d0b05d99710, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.003
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 8ba7be0c39ab3434b80d4d0b05d99710, type: 3}
       propertyPath: m_Name
       value: House_Things
+      objectReference: {fileID: 0}
+    - target: {fileID: 5109759496033381666, guid: 8ba7be0c39ab3434b80d4d0b05d99710, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3.253
+      objectReference: {fileID: 0}
+    - target: {fileID: 5109759496033381666, guid: 8ba7be0c39ab3434b80d4d0b05d99710, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -2.846
       objectReference: {fileID: 0}
     - target: {fileID: 6862747554452253939, guid: 8ba7be0c39ab3434b80d4d0b05d99710, type: 3}
       propertyPath: m_CastShadows

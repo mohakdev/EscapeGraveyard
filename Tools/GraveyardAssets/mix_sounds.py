@@ -559,6 +559,31 @@ def Necklace_Laid():
     def ring(f, d, g): q = np.arange(int(2.4*SR))/SR; return sum(a*np.sin(2*np.pi*f*k*q+k)*np.exp(-q*d*(.6+.5*k)) for k, a in ((1, 1), (1.006, .8), (2.71, .45), (5.18, .2)))*np.minimum(q/.001, 1)*g
     for t, g in ((.10, .3), (.22, .22), (.31, .34), (.43, .2), (.52, .3), (.66, .25), (.80, 1)): put(o, ring(1240, 1.9, g), t, .16); put(o, pitch(hit, 1.25), t, .10*g)
     return band(o, 200, 11000), .6
+# ---- scene 4, the last tomb. Tomb_Scare: the mirror comes off the stone (0 s), somebody breathes on it (1.15 to 2.7), the torch dies (2.75), cloth and bones move in the dark, it comes back (3.6),
+# and he breathes in, so hard that it is a scream (4.15 to 4.95). Then nothing; he lies down again at 5.3. The times are the ones of SitUpScare
+def pane(f, d, g, n=1.2):               # a small piece of glass or silver that is touched
+    q = np.arange(int(n*SR))/SR; return sum(a*np.sin(2*np.pi*f*k*q+k)*np.exp(-q*d*(.7+.4*k)) for k, a in ((1, 1), (1.59, .6), (2.76, .5), (4.1, .25)))*np.minimum(q/.0006, 1)*g
+@clip
+def Tomb_Scare():
+    o = new(8.2); r = np.random.default_rng(44)
+    for t, f, g in ((.03, 3100, .5), (.09, 4400, .3), (.17, 3650, .35), (.31, 5200, .16)): put(o, pane(f, 16, g), t, .05)
+    put(o, noise0(441, .45, 1800, 7000)*line(.45, (0, 0), (.05, 1), (.4, .3), (.45, 0)), .02, .035)                 # silver over stone
+    b = load('b_2195'); put(o, band(peak(pitch(cut(b, 1.22, 2.50, .15, .35), .82)), 90, 5200), 1.15, .34)            # out, slowly, on the glass
+    c = peak(load('L_latch')); [put(o, pitch(c, k), t, g) for t, k, g in ((2.42, 2.6, .06), (2.58, 2.9, .05), (2.75, 2.2, .16), (3.60, 2.3, .16))]
+    d = load('F_drag'); put(o, shape(peak(pitch(cut(d, 4.20, 5.00, .02, .1), .95)), (0, .3), (.4, 1), (.8, .5)), 2.82, .22)
+    k = load('L_icecrack')
+    for t, a in ((2.95, .1), (3.05, .5), (3.12, .9), (3.24, 1.3), (3.37, 1.6)): put(o, peak(pitch(cut(k, a, a+.06, .001, .03), .8)), t, r.uniform(.16, .30))      # his back, one bone after the other
+    E, H = 4.95, 4.15; v = new(E-H); n = len(v); s = np.arange(n)/SR; fit = lambda x: np.interp(np.linspace(0, len(x)-1, n), np.arange(len(x)), x)
+    put(v, fit(peak(cut(load('L_gasp'), .20, .72, .004, .05))), 0, .9); put(v, fit(peak(cut(load('L_wail'), 12.0, 13.1, .02, .02))[::-1]), 0, .8); put(v, fit(peak(cut(load('L_orc'), .1, 1.0, .02, .02))[::-1]), 0, .7)
+    put(v, noise0(442, E-H, 500, 6000)*np.linspace(.35, 1, n), 0, .35); v = np.tanh(peak(v)*3)*(1+.5*np.sin(2*np.pi*43*s))*np.interp(s, (0, .03, .25, .78, .80), (.4, 1, .85, 1.3, 1)); put(o, band(v, 110, 9500), H, .95)
+    put(o, peak(cut(load('L_paranoia'), 0, .8, .001, .2)), H, .75); put(o, peak(cut(load('L_slasher'), 0, .8, .001, .3)), H, .8); put(o, thump(.6, 58, 30, 6), H, .9)
+    a = int(H*SR); o[a:] = np.tanh(peak(o[a:])*2.2); o[int(E*SR):] = 0
+    put(o, band(peak(pitch(cut(d, 6.80, 7.55, .1, .3), .8)), 60, 2600), 5.3, .10); return o, .98
+@clip
+def Mirror_Laid():                      # silver slides into a gold cup, and its foot meets the bottom at 0.8 s. Offering's Lower Time follows it
+    o = new(2.8); put(o, noise0(443, .75, 1500, 8000)*line(.75, (0, 0), (.15, .5), (.6, 1), (.75, .2)), .05, .03)
+    for t, f, g in ((.22, 2900, .3), (.41, 3350, .25), (.63, 3000, .35), (.80, 1180, 1), (.803, 3240, .6), (.93, 3240, .22), (1.0, 1190, .15)): put(o, pane(f, 2.4 if f < 2000 else 9, g, 1.9), t, .17)
+    put(o, peak(cut(load('L_spade'), 0, .3, .001, .2)), .80, .10); return band(o, 200, 12000), .55
 def ending():
     for n, f in CLIPS.items():
         if not ONLY or n in ONLY.split(','): save(n, *f())

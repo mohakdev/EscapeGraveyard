@@ -39,7 +39,7 @@ public class StoryKeeper : MonoBehaviour
         found = default;
         for (int i = steps.Length - 1; i >= 0; i--)
         {
-            if (steps[i].chapter != Story.Chapter || !Array.TrueForAll(steps[i].after, Story.Has))
+            if (steps[i].chapter != Story.Chapter || !Story.HasAll(steps[i].after))
                 continue;
             found = steps[i];
             return true;

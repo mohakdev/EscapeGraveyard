@@ -125,9 +125,11 @@ public class BookReader : MonoBehaviour
         TextGenerationSettings settings = paper.GetGenerationSettings(new Vector2(area.x, 0f));
         settings.fontSize = size;
         settings.resizeTextForBestFit = false;
-        foreach (string text in pages)
+        for (int i = 0; i < pages.Count; i++)
         {
-            if (paper.cachedTextGeneratorForLayout.GetPreferredHeight(text, settings) / paper.pixelsPerUnit > area.y)
+            if (!singleSheet)
+                settings.font = handbookScreen.FontOf(handbook, i);
+            if (paper.cachedTextGeneratorForLayout.GetPreferredHeight(pages[i], settings) / paper.pixelsPerUnit > area.y)
                 return false;
         }
         return true;

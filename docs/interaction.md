@@ -10,7 +10,7 @@ PlayerInteractor (camera) --looks for--> Interactable
                                            |-- SecretDoor  the church panel
                                            |-- LightSwitch a switch on the wall --> FlickerLight
                                            |-- PickUp      something to take and carry
-                                           |     |-- Handbook, TornPage  the book the player carries, and its pages
+                                           |     |-- Handbook, TornPage  the book the player carries, its pages, and letters kept in it
                                            |     '-- KeyItem  a key --> KeyDoor or a locked Openable, turned in a Keyhole
                                            |-- KeyDoor     the lock on a door, until that key is used
                                            |-- CodeLock    a padlock with number wheels --> Knocking
@@ -85,6 +85,7 @@ read, and the drawer round it is closed. `Find()` answers "what would a player s
 | Open Prompt, Close Prompt | "Press E to open", "Press E to close" | The trays say "pull out" and "push in" |
 | Aim Padding | 0.14 | How far beside it the player may point, in metres. 0.3 on the trays, which are thin |
 | Inside | none | For doors: something behind it, such as a morgue tray. It can only be used while the door is open, and slides back in before the door shuts |
+| Twin | none | The other half of a double door too narrow to pass one leaf at a time: both open and shut together. Set it on both |
 | Locked, Locked Prompt | off | The player only finds out by trying it |
 | Key, Key Prompt, Keyhole | none | The key that unlocks it, the hint once the player has that key, and where it goes. See [KeyItem](#keyitem-and-keydoor) |
 | Open, Close and Locked Sound, Volume | | Something already partway skips that much of the sound, so it still ends as the movement does |
@@ -316,6 +317,30 @@ On `Scene 3 - The Church/Ghost From Above`, in the church's porch. Once per game
 
 The model is the same `Ghost` as [outside the mortuary](scripts.md#apparition), moved by code. `Pose(t, eye, view)` puts it where it is at one moment, for trying things out. `Scare()` starts it from a story script.
 
+## SitUpScare
+
+On `Last Tomb/Doctor Marsh`. Set off by taking the `Broken Mirror`. Once per game. No face jumps at the player: the horror is that he is simply sitting there.
+
+1. The hand lifts the mirror in front of the player's eyes, and they step to the foot of the chest. The wind stops.
+2. The glass mists over. Somebody is breathing on it. The sheet over the dead man's mouth moves with it.
+3. The torch dies. Cloth and bones in the dark.
+4. It comes back. He sits upright under his sheet an arm's length away, and doesn't move.
+5. After half a second he breathes in, so hard that it is a scream: the sheet is sucked into his mouth, and he comes at them over the lid.
+6. Dark and silent at once. When the torch comes back he lies there as before, but his mouth has stayed open. 6.9 seconds in all.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Mists, Dark At, Light At, Scream At, Gone At | (1.25, 2.6), 2.75, 3.6, 4.15, 4.95 | Seconds. `Tomb_Scare` is mixed to these, so change both together |
+| Opens At, End At | 6.2, 6.9 | When the light comes back for good, and when they can move |
+| Hold At, Handle Down | | Where the hand is, from the eyes, and how far below the frame's top it holds the mirror |
+| Sitting, Lunging | (6, 0.28, 0.22), (13, 0.38, 0.98) | Degrees he leans forward, metres he has risen, and metres he has come closer |
+| Mouth After | 0.8 | How far his mouth stays open for the rest of the game |
+| Glow, Glowing | `Glow`, (0.045, 0.3, 0.14) | A small cold light, the only one if the torch is off. How bright it is on the mirror, on him sitting there, and on him close by |
+| Stand At, Look At | | On the tomb's own axes: z points out of its door |
+| Shaded | (0.85, 0.94) | How much of the torch is kept off the mirror, and off him |
+
+`Pose(t)` puts him where he is at one moment, for trying things out. `Scare()` starts it from a story script.
+
 ## Readable and BookReader
 
 `Readable` holds a `BookText`, a sound, and a Reach in metres (0: as far as the player can normally reach). `BookReader`, on `Interaction UI`, shows it: A and D turn pages, E or Esc closes.
@@ -341,6 +366,8 @@ the inner ones leave room for the torn edges.
 
 - **Its end is torn out.** The right side has no page: only the inside of the cover and the stubs (`Bare Cover`), until a found page lies there.
 - **Pages put back** have a ragged inner edge (`PageTorn`), lie a little crooked, and let the stubs show beside them.
+- **Letters** (Is Letter on the [`TornPage`](scripts.md#handbook)) were never part of the book. They have pale folded paper that is whole on every side (`PageLetter`) and
+  italic writing, and are only tucked in: more crooked, and further from the spine. The size of the writing is still the book's.
 - **Putting one in:** the page the player was reading moves aside, the book comes up from below, and the page slides in to the spine. About 1.5 seconds;
   E, Tab or Esc skips it. The book then stays open, with the new objective above it.
 
@@ -348,6 +375,7 @@ the inner ones leave room for the torn edges.
 |---|---|---|
 | Rise Time, Slide Time, Settle Time | 0.6, 0.65, 0.2 | Seconds. `Page_Tuck` is cut so that the page comes to rest with the slide: change both together |
 | Rise Sound, Slide Sound | `Cloth_Rustle`, `Page_Tuck` | And how loud |
+| Letter Paper, Letter Font | `PageLetter`, `IMFeENit28P` | For every letter. Pages have the font of Loose Text |
 | Loose | `Loose Page` | The sheet that is read on its own and then moves. The same size as a page in the book, so nothing jumps as it lands |
 
 The font is IM Fell English, free to use under the licence beside it in `Assets/Fonts`.
@@ -360,7 +388,8 @@ The font is IM Fell English, free to use under the licence beside it in `Assets/
 | Mortuary | Front doors (with the key), 15 morgue hatches with trays, 9 filing drawers, 6 desk drawers, 3 drawers and 3 doors at reception, 4 doors under the sink. 5 light switches: office, chapel, autopsy, coffin store, crematorium |
 | Guard room | Front door, 3 desk drawers, bedside cabinet, 2 lockers: one with a [number lock](#codelock-and-knocking) |
 | Burial store | 2 cupboards, 1 chest |
-| Church | Front door (locked until chapter 5, see [DoorInStory](scripts.md#doorinstory)), 1 cupboard, 1 chest, the secret panel. Five [chalices](scripts.md#offering-and-chalice), with the necklace |
+| Church | Front door (locked until chapter 5, see [DoorInStory](scripts.md#doorinstory)), 1 cupboard, 1 chest, the secret panel. Five [chalices](scripts.md#offering-and-chalice), with the necklace and the mirror |
+| Tombs | Seven locked doors that can be tried: `Tomb Door` under each `Mausoleum`, a `KeyDoor` with no key. The [last tomb](scene.md#the-last-tomb)'s two gate leaves, locked until the page on the altar has been read |
 
 `Hatch_5_3` and the bottom right desk drawer (`Drawer_Desk_R1`) are locked, ready for the story. Nothing unlocks them yet.
 
@@ -378,7 +407,9 @@ The font is IM Fell English, free to use under the licence beside it in `Assets/
 | Page By The Gate | Pillar beside the main gate, once the gate has been tried. Goes into the Handbook. Starts chapter 4 |
 | Page In The Locker | In the guard room's locker. Goes into the Handbook. Starts chapter 5 |
 | Guard's Log, Folded Note | Guard room desk and bedside cabinet |
-| Lenora's Letter | On her grave, just below the necklace, from chapter 5 on |
+| Lenora's Letter | On her grave, just below the necklace, from chapter 5 on. Goes into the Handbook, as a letter |
+| Page - The Looking-Glass | Church altar, once the necklace is laid. Goes into the Handbook. Unlocks the last tomb |
+| Doctor Marsh's Letter | [Last tomb](scene.md#the-last-tomb), on the lid beside the mirror. Goes into the Handbook, like Lenora's |
 | Pulpit Bible, Hymn Book | Church altar, and inside the cupboard |
 | Burial Book | Chest in the burial store's preparation room |
 | Diary Under the Grave | Shelves in the cult basement |

@@ -19,11 +19,11 @@ All scripts are in `Assets/Scripts`. "Default" is the value in code; the value s
 | [Story](#story) | Nothing (static) | How far the player has got, and the save file |
 | [StoryKeeper](#storykeeper) | `Story` | Puts the player back where they saved, saves, knows the current objective |
 | [Handbook](#handbook) | `Undertaker's Handbook` | The book the player carries and opens with Tab |
-| [TornPage](#handbook) | `Page By The Gate`, `Page In The Locker` | A page that goes into the Handbook |
-| [AppearsInStory](#appearsinstory) | `Scene 2 - The Page By The Gate`, `Scene 3 - Lenora Vane`, `Scene 9 - The Escape` | Keeps things out of the world until a chapter starts, or takes them away then |
+| [TornPage](#handbook) | `Page By The Gate`, `Page In The Locker`, `Lenora's Letter` | A page or a letter that goes into the Handbook |
+| [AppearsInStory](#appearsinstory) | `Scene 2 - The Page By The Gate`, `Scene 3 - Lenora Vane`, `Scene 4 - The Page On The Altar`, `The Chain` in the last tomb, `Scene 9 - The Escape` | Keeps things out of the world until a chapter starts or something has happened, or takes them away then |
 | [OpensByItself](#opensbyitself) | `Scene 2 - The Door Opens` | The cutscene in which the guard room's door creaks open |
-| [DoorInStory](#doorinstory) | `Church_Door` | Locked until the story needs it, open by itself later |
-| [Offering, Chalice](#offering-and-chalice) | `Five Chalices` | Laying the necklace in one of the chalices |
+| [DoorInStory](#doorinstory) | `Church_Door`, the last tomb's gate | Locked until the story needs it, open by itself later |
+| [Offering, Chalice](#offering-and-chalice) | `Five Chalices` | Laying the necklace and the mirror in chalices |
 | [ObjectiveLine](#objectiveline) | `Interaction UI/Objective` | Shows what to do next |
 | [Dialogue](#dialogue) | `Story` | The player's spoken lines |
 | [Prelude](#prelude) | `Scene 0 - The Knock` in `Scene0` | The evening before the graveyard, from the first black to the blow |
@@ -51,7 +51,7 @@ All scripts are in `Assets/Scripts`. "Default" is the value in code; the value s
 | [CreditTitle, CreditRoll](#credittitle-and-creditroll) | `Screen` in `Ending` | The names, and the list of everything borrowed |
 | [WoodRoad, CrashSite](#woodroad-and-crashsite), [Daylight](#daylight), [CinemaScreen](#cinemascreen) | `Ending` | The way, the hour and weather, the black bars |
 | [GameSettings](#gamesettings) | Nothing (static) | The player's options, saved between runs |
-| [The Unholy Grave menu](#the-unholy-grave-menu) | Editor only | Plays the necklace, the devil's skull or the ending without playing the whole game first, and works out where the devil can go |
+| [The Unholy Grave menu](#the-unholy-grave-menu) | Editor only | Plays the necklace, the mirror, the devil's skull or the ending without playing the whole game first, and works out where the devil can go |
 | [Menu scripts](#menu-scripts) | `Main Menu` in `SampleScene`, `Pause Menu` | The title screen, options, credits and pause menu |
 | [Interaction scripts](interaction.md) | Drawers, doors, books, camera, spider, rat, cot | Facing things and using them; the spider, rat and hand jumpscares |
 
@@ -64,16 +64,17 @@ WindController.Gust, .Openness ----> CricketChorus (quieter in gusts, silent ind
 PlayerInteractor ----> Interactable (Openable, HandDoor, Readable, SecretDoor, LightSwitch)
 LightSwitch ----> RatScare ----> PlayerFear (Fear, Jolt, Gasp), PlayerHands (lowered)
 LightSwitch, WakeUpScene, SpiderScare, RatScare, GrabScare, CeilingScare, Offering, OpensByItself ----> FlickerLight
+PickUp (broken mirror) ----> SitUpScare ----> ReachingHand, PlayerFear, WindController.Hush, Flashlight.Aside
 KeyDoor, locked Openable ----> Keyhole (turns the key)
 HandDoor, Keyhole, LightSwitch ----> ReachingHand ----> PlayerHands (the everyday left arm makes way)
 Openable ----> SpiderScare (jumpscare on first opening) ----> PlayerFear.Scare()
 Readable ----> BookReader ----> FirstPersonController.InputBlocked
 TornPage by the gate ----> OpensByItself ----> Openable.OpenAlong()
 Readable's On Interact ----> StoryKeeper.Remember() ----> the next objective
-TornPage ----> Handbook ----> BookReader ----> HandbookScreen (torn pages, objective)
+TornPage ----> Handbook ----> BookReader ----> HandbookScreen (torn pages, letters, objective)
 Flashlight's Light ----> PlayerHands (arms trail with the beam; hand light on and off)
-PickUp, KeyDoor, locked Openable, OpensByItself, SpiderScare, RatScare, GrabScare, CeilingScare, Offering ----> Story.Set() ----> StoryKeeper (saves)
-Story.ChapterStarted ----> AppearsInStory
+PickUp, KeyDoor, locked Openable, OpensByItself, SpiderScare, RatScare, GrabScare, CeilingScare, SitUpScare, Offering ----> Story.Set() ----> StoryKeeper (saves)
+Story.ChapterStarted, Story.Happened ----> AppearsInStory, DoorInStory
 ChurchOpens ----> SecretDoor.Open(), FlickerLight, PlayerFear ----> StoryKeeper.StartChapter(6)
 PinMap ----> Openable.Locked, .SetOpen() ----> TornPage ----> StoryKeeper.StartChapter(7)
 Story words ----> HeldThing (what is in the left hand) ----> PlayerHands (the everyday left arm makes way)
@@ -185,7 +186,11 @@ After uses the words the story remembers things by: `Taken: Necklace` for a `Pic
 | (the chapter's own) | Find the necklace |
 | `Taken: Necklace` | Read the letter on the grave |
 | `Taken: Necklace`, `Read: Lenora's Letter` | Take the necklace where it belongs |
-| `Placed: Necklace` | Nothing, until there is a clue to the next item |
+| `Placed: Necklace` | Read the page on the altar |
+| and `Taken: Page - The Looking-Glass` | Find the broken looking-glass |
+| and `Taken: Broken Mirror` | Read the letter on the lid |
+| and `Read: Doctor Marsh's Letter` | Take the mirror to the church |
+| `Placed: Broken Mirror` | Nothing, until scene 5 is decided |
 
 To add the next item: a `PickUp` with its own name, a letter whose On Interact calls `StoryKeeper.Remember`, and two more steps.
 
@@ -212,30 +217,35 @@ player starts to read; for something that must happen after the page is in the b
 | First Read Line | 2 | What the player says after closing it for the first time, unless the main gate has already been tried |
 | Carry Message, Loose Message | | Shown when they first close it, and when they find a page without having it |
 
+- **Letters** go in too: turn on Is Letter on the `TornPage`. The sheet then has [letter paper and writing of its own](interaction.md#the-handbook-on-the-reading-screen),
+  so nobody takes it for one of the devil's pages. `Lenora's Letter` is one. Its On Interact still calls `StoryKeeper.Remember("Read: Lenora's Letter")`, which the objective waits for.
 - **Without the Handbook**, pages are kept as loose sheets and Tab shows those. They go in when it is taken. With nothing at all, Tab only shows the objective.
 - What the player has is remembered by the objects' names, like every `PickUp`.
 
 ## AppearsInStory
 
-`Story/AppearsInStory.cs`. Keeps its Objects switched off until the chapter in From, then on for good. Until is the opposite: things that are there
-until that chapter, and gone from then on. Put it on their parent, not on one of them. With Behind Their Back ticked, both wait until the player is looking elsewhere.
+`Story/AppearsInStory.cs`. Keeps its Objects switched off until the chapter in From, and until everything in After has happened, then on for good. After uses the same words as [StoryKeeper](#storykeeper)'s steps. Until is the opposite: things that are there
+until then, and gone from then on. Put it on their parent, not on one of them. With Behind Their Back ticked, both wait until the player is looking elsewhere.
 
 ## DoorInStory
 
 `Story/DoorInStory.cs`, on the church's front door. Locked before the chapter in Unlocks (5), so that the [scare](interaction.md#ceilingscare) behind it isn't used up early.
 From the chapter in Opens (8) it stands open by itself: the player is running for their life then.
 
+Also on both leaves of the [last tomb](scene.md#the-last-tomb)'s gate. After keeps them locked until the page on the altar has been read, and Opens is 9, a chapter that never starts.
+
 ## Offering and Chalice
 
-`Story/Offering.cs`, on `Scene 3 - The Church/Five Chalices`, and `Story/Chalice.cs` on each of the five. With the necklace in their pocket, the player can point at any chalice and lay it in there. It makes no difference which.
-They step up to it, their hand comes up with the chain hanging from it, and lets it run down into the cup. The altar's lamp goes out for a moment. Remembers `Placed: Necklace`, and `Filled: Chalice_2` or whichever it was.
+`Story/Offering.cs`, on `Scene 3 - The Church/Five Chalices`, and `Story/Chalice.cs` on each of the five. There is one Offering for each thing: the necklace, and the broken mirror. With one of them in their pocket, the player can point at any empty chalice and lay it in there. It makes no difference which.
+They step up to it, their hand comes up with the chain hanging from it, and lets it run down into the cup. The altar's lamp goes out for a moment. Remembers `Placed: Necklace`, `Filled: Chalice_2` or whichever it was, and `Laid: Necklace in Chalice_2`. Games saved before there was a mirror don't have the last one; then the first full chalice holds the necklace.
 
 | Offering setting | Meaning |
 |---|---|
 | Item | The `PickUp`'s name |
 | Hanging, Hangs, Laid | The necklace as it hangs from the hand, its length in metres, and as it lies in a chalice. Both are off in the scene |
+| Stiff | Off for the chain, which gathers at the bottom. On for the mirror, which goes down as it is and stands in the cup |
 | Look Beside | Where the player looks meanwhile, from the chalice's rim: metres to the left, and up. Looking straight at it, their own arm covers it |
-| Reach Time, Hesitate, Lower Time | Seconds. `Necklace_Laid` is mixed to Lower Time |
+| Reach Time, Hesitate, Lower Time | Seconds. `Necklace_Laid` and `Mirror_Laid` are mixed to Lower Time |
 | Lamps, Dark For | What goes out as it is let go, and for how long |
 
 `Flashlight.Aside` keeps the torch off the hand meanwhile, or it would be a white blur.
@@ -1008,6 +1018,7 @@ The **Unholy Grave** menu at the top of the Unity editor plays a late part of th
 | Entry | Starts | Script |
 |---|---|---|
 | Play the necklace from the grave, the church door | Chapter 5, with scene 2 done. From the church door also with the necklace and the letter | `Scripts/Editor/PlayTheNecklace.cs` |
+| Play the mirror from the page on the altar, the last tomb, the church | Chapter 5, with scene 3 done. From the tomb also with the page read, and from the church with the mirror in hand | `Scripts/Editor/PlayTheMirror.cs` |
 | Play the devil's skull from the church, the hidden room, the shovel, the grave, the way down, the skull, the hunt | Chapters 6 to 8, with everything done that comes before | `Scripts/Editor/PlayTheSkull.cs` |
 | Play the ending from the gate, the drive, the credits | Chapter 8 on | `Scripts/Editor/PlayTheEnding.cs` |
 | Work out the devil's ways | Nothing. It works out where he can go, for the [Hunt](#hunt) | `Scripts/Story/Skull/Editor/HuntWays.cs` |
