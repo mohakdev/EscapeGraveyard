@@ -40,6 +40,8 @@ public class WakeUpScene : MonoBehaviour
     [Header("Movement")]
     [Tooltip("In order. The first is where the player wakes, the last should have no pose.")]
     [SerializeField] Look[] looks;
+    [Tooltip("Optional: the player's own body, seen while they lie and sit. It has one pose for each look.")]
+    [SerializeField] WakingBody body;
 
     [Header("Player")]
     [SerializeField] FirstPersonController player;
@@ -82,6 +84,8 @@ public class WakeUpScene : MonoBehaviour
         // A saved game carries on from where the player was.
         playOnStart &= !Story.IsContinued;
         eyelids.gameObject.SetActive(playOnStart);
+        if (body != null)
+            body.gameObject.SetActive(playOnStart);
         if (!playOnStart)
             return;
         lids = new Material(eyelids.material);
@@ -144,6 +148,8 @@ public class WakeUpScene : MonoBehaviour
                 eyes.SetPositionAndRotation(Vector3.Lerp(fromPosition, position, k), Quaternion.Slerp(fromRotation, rotation, k) * drift);
                 if (look.pose == null)
                     hands.Lowered = 1f - k;
+                if (body != null)
+                    body.Move(Mathf.Max(i - 1, 0), i, k, player.transform);
                 ShowEyes();
                 held = interact.IsPressed() ? held + Time.deltaTime : 0f;
                 yield return null;
@@ -174,6 +180,8 @@ public class WakeUpScene : MonoBehaviour
         eyes.localPosition = standing;
         eyes.localRotation = Quaternion.identity;
         hands.Lowered = 0f;
+        if (body != null)
+            body.gameObject.SetActive(false);
         flashlight.enabled = true;
         torch.enabled = Flashlight.IsHeld;
         eyelids.gameObject.SetActive(false);

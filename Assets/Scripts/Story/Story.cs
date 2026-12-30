@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-/// <summary>The parts of the story, in order. The numbers are saved, so don't change them.</summary>
+/// <summary>The steps of the story, in order. The numbers are saved, so don't change them. They are not the scene numbers of docs/story.md:
+/// scene 2 is LockedGate to GuardRoom, and scene 8 is Offering to Release.</summary>
 public enum Chapter
 {
     WakingUp = 1,

@@ -1,0 +1,179 @@
+using System.Collections;
+using UnityEngine;
+
+/// <summary>The player lays something they carry in one of the chalices on the altar, whichever they like. Goes on the chalices' parent.</summary>
+public class Offering : MonoBehaviour
+{
+    [Tooltip("The name of the PickUp they have to have.")]
+    [SerializeField] string item = "Necklace";
+    [SerializeField] string prompt = "Press E to lay the necklace in it";
+    [SerializeField] Chalice[] chalices = {};
+
+    [Header("What they lay in it")]
+    [Tooltip("How it hangs from the hand. Pivot between the fingers. Off in the scene.")]
+    [SerializeField] Transform hanging;
+    [Tooltip("How far it hangs down, in metres.")]
+    [SerializeField] float hangs = 0.27f;
+    [Tooltip("How it lies in a chalice. Shares the chalice's pivot, and its front (z) is turned to the player. Off in the scene.")]
+    [SerializeField] Transform laid;
+
+    [Tooltip("Where they look meanwhile: how far to the left of the chalice's rim and above it, in metres. Keeps their arm out of the way.")]
+    [SerializeField] Vector2 lookBeside = new Vector2(0.03f, 0.24f);
+
+    [Header("Timing, in seconds")]
+    [SerializeField] float reachTime = 0.9f;
+    [Tooltip("How long it hangs over the chalice before they let it down.")]
+    [SerializeField] float hesitate = 0.45f;
+    [Tooltip("The chain runs into the cup for as long as this in the sound.")]
+    [SerializeField] float lowerTime = 0.8f;
+
+    [Header("Light and sound")]
+    [Tooltip("They go out for a moment as it is let go.")]
+    [SerializeField] FlickerLight[] lamps = {};
+    [SerializeField] float darkFor = 0.7f;
+    [SerializeField] AudioClip sound;
+    [SerializeField, Range(0f, 1f)] float volume = 0.8f;
+
+    // The player steps up to the altar until their eyes are this far from the chalice, measured along the floor.
+    const float StandDistance = 0.62f;
+    // How deep the bowl is, in metres.
+    const float Bowl = 0.10f;
+
+    // How much of the torch's light is kept off the hand in front of it.
+    const float Shaded = 0.985f;
+
+    FirstPersonController player;
+    bool laying;
+
+    string PlacedId => "Placed: " + item;
+
+    public string Prompt => prompt;
+
+    /// <summary>True while the player carries it and hasn't laid it down yet.</summary>
+    public bool CanLay => !laying && Story.Has("Taken: " + item) && !Story.Has(PlacedId);
+
+    void Start()
+    {
+        hanging.gameObject.SetActive(false);
+        laid.gameObject.SetActive(false);
+        if (!Story.Has(PlacedId))
+            return;
+        foreach (Chalice chalice in chalices)
+            if (Story.Has(chalice.FilledId))
+                Show(chalice, transform.forward);
+    }
+
+    /// <summary>The player lets it down into this chalice. They can't move meanwhile.</summary>
+    public void Lay(Chalice chalice)
+    {
+        if (CanLay)
+            StartCoroutine(LayIt(chalice));
+    }
+
+    IEnumerator LayIt(Chalice chalice)
+    {
+        ReachingHand hand = ReachingHand.Current;
+        if (hand == null)
+        {
+            Finish(chalice, transform.forward);
+            yield break;
+        }
+        laying = true;
+        player = hand.GetComponentInParent<FirstPersonController>();
+        var body = player.GetComponent<CharacterController>();
+        player.InputBlocked = true;
+
+        Transform eyes = hand.transform;
+        Vector3 rim = chalice.Rim, towards = Flat(rim - eyes.position).normalized;
+        // The hand points across, so that the arm stays to the left of what hangs from it.
+        Quaternion wrist = Quaternion.LookRotation(Vector3.Cross(Vector3.up, towards) * 0.95f + towards * 0.35f + Vector3.down * 0.3f);
+        Vector3 high = rim + Vector3.up * (hangs + 0.01f), low = rim + Vector3.up * 0.05f;
+        Vector3 at = high;
+        // They look over it and a little to the left. Looking straight at it, their own arm would cover it from below.
+        Vector3 watch = rim - Vector3.Cross(Vector3.up, towards) * lookBeside.x + Vector3.up * lookBeside.y;
+        Transform holder = hand.Take(ReachingHand.Shape.Key, () => new Pose(at, wrist), reachTime);
+        hanging.gameObject.SetActive(true);
+
+        // Swings a little, as a chain does when the hand that holds it isn't steady.
+        void Hang(float t, float left, float swing)
+        {
+            hanging.SetPositionAndRotation(holder.position, Quaternion.LookRotation(towards) * Quaternion.Euler(Mathf.Sin(t * 5.2f) * swing, 0f, Mathf.Sin(t * 4.1f) * swing));
+            hanging.localScale = new Vector3(1f, left, 1f);
+        }
+
+        float time = 0f;
+        for (float still = 0f; still < hesitate; time += Time.deltaTime)
+        {
+            if (hand.IsTouching)
+                still += Time.deltaTime;
+            Flashlight.Aside = Mathf.MoveTowards(Flashlight.Aside, Shaded, Time.deltaTime * 3f);
+            Vector3 gap = Flat(rim - eyes.position);
+            body.Move(gap.normalized * Mathf.Clamp(gap.magnitude - StandDistance, 0f, 1.8f * Time.deltaTime) + Vector3.down * 0.005f);
+            player.TurnTowards(watch, 110f * Time.deltaTime);
+            yield return null;
+            Hang(time, 1f, Mathf.Lerp(9f, 2.5f, still / hesitate));
+        }
+        if (sound != null)
+            AudioSource.PlayClipAtPoint(sound, rim, volume);
+        for (float t = 0f; t < lowerTime; t += Time.deltaTime, time += Time.deltaTime)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, t / lowerTime);
+            at = Vector3.Lerp(high, low, k);
+            player.TurnTowards(watch, 110f * Time.deltaTime);
+            yield return null;
+            // What has reached the bottom lies there: only the rest still hangs.
+            float room = at.y - (rim.y - Bowl);
+            Hang(time, Mathf.Clamp(room / hangs, 0.1f, 1f), 2.5f * (1f - k));
+            if (k > 0.72f && !laid.gameObject.activeSelf)
+                Show(chalice, -towards);
+        }
+        hanging.gameObject.SetActive(false);
+        Finish(chalice, -towards);
+        hand.Release();
+        SetLamps(false);
+        yield return new WaitForSeconds(darkFor);
+        SetLamps(true);
+        player.InputBlocked = false;
+        for (; Flashlight.Aside > 0f; Flashlight.Aside = Mathf.Max(0f, Flashlight.Aside - Time.deltaTime * 2f))
+            yield return null;
+        laying = false;
+    }
+
+    void Finish(Chalice chalice, Vector3 front)
+    {
+        Show(chalice, front);
+        Story.Set(chalice.FilledId);
+        Story.Set(PlacedId);
+    }
+
+    void Show(Chalice chalice, Vector3 front)
+    {
+        laid.gameObject.SetActive(true);
+        laid.SetPositionAndRotation(chalice.transform.position, Quaternion.LookRotation(Flat(front)));
+    }
+
+    static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+    void SetLamps(bool on)
+    {
+        foreach (FlickerLight lamp in lamps)
+            if (lamp != null)
+                lamp.Out = !on;
+    }
+
+    // Puts everything back if the scene stops halfway.
+    void OnDisable()
+    {
+        if (!laying)
+            return;
+        laying = false;
+        Flashlight.Aside = 0f;
+        SetLamps(true);
+        if (hanging != null)
+            hanging.gameObject.SetActive(false);
+        if (ReachingHand.Current != null)
+            ReachingHand.Current.Release();
+        if (player != null)
+            player.InputBlocked = false;
+    }
+}

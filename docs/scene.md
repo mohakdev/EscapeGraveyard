@@ -1,6 +1,6 @@
 # The Graveyard scene
 
-`Assets/Scenes/Graveyard.unity`. The game's other two scenes are at the end: [the ending](#the-ending-scene) and [the main menu](#the-main-menu-scene).
+`Assets/Scenes/Graveyard.unity`. The game's other scenes are at the end: [the house](#the-house-scene), [the ending](#the-ending-scene) and [the main menu](#the-main-menu-scene).
 
 One unit is one metre. The yard spans -58 to 26 on X and -78 to 26 on Z,
 with the main gate at +Z and the parking lot beyond it. The original yard is X above -26 and Z above -46; the
@@ -31,9 +31,11 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 | Scene 1 - The Rat | The [rat in the chapel](interaction.md#ratscare), its hole, and where the scratching comes from |
 | Scene 2 - Something Moving | The [ghost outside the mortuary](scripts.md#apparition) |
 | Scene 2 - Wandering Off | The [spoken line](scripts.md#wanderingoff) for a player who doesn't head for the main gate |
-| Scene 3 - The Page By The Gate | The torn page on the pillar beside the main gate, there from chapter 3 on |
-| Scene 4 - The Door Opens | The [cutscene](scripts.md#opensbyitself) at the guard room's door |
-| Scene 5 - Lenora Vane | The necklace and the letter on her grave, there from chapter 5 on |
+| Scene 2 - The Page By The Gate | The torn page on the pillar beside the main gate, there from chapter 3 on |
+| Scene 2 - The Door Opens | The [cutscene](scripts.md#opensbyitself) at the guard room's door |
+| Scene 3 - Lenora Vane | The necklace and the letter on her grave, there from chapter 5 on |
+| Scene 3 - The Church | The [ghost from above](interaction.md#ceilingscare), and the [five chalices](scripts.md#offering-and-chalice) on the altar |
+| Scene 8 - The Devil's Skull | Everything from the church opening to the [hunt](scripts.md#the-devils-skull-its-scripts) |
 | Scene 9 - The Escape | The [way out](scripts.md#escape), and everything that is only there from chapter 8 on; see [the parking lot](#the-parking-lot) |
 | Boundary | Six invisible walls round the play area |
 
@@ -59,6 +61,8 @@ so the yard still looks foggy through a doorway or window. Ground mist stays out
 | `Church_Crypt` | Stair house behind the church, stairs, and the hidden room |
 | `Altar Glow`, `Stair Candles`, `Crypt Candles`, `Idol Glow` | Lights |
 | `Marks` | Blood, writing and scratches; see [Marks](#marks) |
+
+**The altar:** `Five Chalices` stand along its front edge, 0.42 m apart, the three in the middle on the cloth. The Pulpit Bible and the skull lie behind them. The front door is shut when the game starts.
 
 **Getting in:** the panel is in the back wall, behind the altar. "HE IS BELOW" is painted beside it and a blood smear
 runs under it. Look at it and press E.
@@ -175,7 +179,7 @@ position zero. To move one, drag it under another headstone of the same kind and
 broken stones have no flat face, so they have no names.
 
 **Lenora Vane** lies under the cross at (-3.2, 0, 14), beside the tall obelisk in the fenced plot inside the main gate. `Name_Lenora_Vane` comes from
-`Grave_Name_Lenora` and is on the block under the cross, so it only fits crosses. Her [necklace and letter](story.md#1-the-necklace) lie on the grave.
+`Grave_Name_Lenora` and is on the block under the cross, so it only fits crosses. Her [necklace and letter](story.md#scene-3-the-necklace) lie on the grave.
 The necklace casts no shadow, because the torch turns the shadow of a chain into a black smear.
 
 ## Mortuary
@@ -205,14 +209,14 @@ Z = -21.4.
 
 | Room | Built into the model | Separate scene objects |
 |---|---|---|
-| Entrance hall | Desk, bench, clock (stopped at 2 o'clock), notice board, books, rug | `Mortuary Lamp`, `Missing Posters` |
+| Entrance hall | Desk, bench, clock (stopped at 2 o'clock), notice board, books, rug | `Mortuary Lamp`, `Reception Desk Lamp`, `Missing Posters` |
 | Office | Desk, chair, bookshelf, filing cabinets (all drawers open) | `Office Lamp` |
 | Viewing chapel | Bier, candles, upside-down cross, stained glass | 1 coffin, `Chapel Lamp` and its fitting, `Chapel Candlelight` (out), the [rat](interaction.md#ratscare) and its hole |
 | Autopsy | Drain table, counter with a sunken sink, jars, instrument tray | 1 body, `Post-Mortem Notes`, `Autopsy Lamp` |
 | Coffin store | Rack, workbench, planks | 3 coffins, `Coffin Store Lamp` |
 | Corridor | Trolley | 1 body, `Corridor Lamp` |
-| Cold storage | 15 cabinets: a hatch that swings sideways, then a tray that rolls out; floor drain | 3 slabs, 2 bodies, 6 more on trays, the `Undertaker's Handbook` on the nearest body, `Spider` ([jumpscare](interaction.md#spiderscare)), `Cold Storage Lamp` |
-| Crematorium | Furnace, loading tray, urns, ash heap | 1 body, `Crematorium Lamp` and its fitting |
+| Cold storage | 15 numbered cabinets: a hatch that swings sideways, then a tray that rolls out; floor drain | 3 slabs, 2 bodies, 6 more on trays, the `Undertaker's Handbook` on the nearest body, `Spider` ([jumpscare](interaction.md#spiderscare)), `Cold Storage Lamp` |
+| Crematorium | Furnace with a bed of coals, loading tray, urns | 1 body, `Crematorium Lamp` and its fitting, `Furnace Glow` |
 
 Two more coffins are stacked outside, and the player starts in cold storage, beside the empty slab they wake on.
 
@@ -222,7 +226,13 @@ Two more coffins are stacked outside, and the player starts in cold storage, bes
 - **Cold storage, the corridor and the entrance hall (reception) are always lit.** The other five rooms start dark, each with a
   switch just inside its doorway, under `Mortuary/Light Switches`.
 - Each lamp's `FlickerLight` dims its own bulb: `Mortuary_Bulb_<room>`, or `Lamp_Bulb` in the chapel's and crematorium's fittings
-  (`Lamp_Pendant`). `Mortuary_Embers` glows faintly by itself.
+  (`Lamp_Pendant`). `Mortuary_Embers` glows faintly by itself, and `Furnace Glow`, a weak light without shadows, gives the coals their shape.
+- **`Reception Desk Lamp`** hangs over the edge of the desk on the staff side, above the locked drawer, because the player has no torch when they look for the door
+  key. Its `Light` is a spot that shines into the open drawer; its `Glow`, without shadows, lets the desk be found from the hall. Moving it means moving it with the drawer.
+- **`Corridor Lamp`** hangs between the two pairs of doors (Z = -22.5), so that it lights the frames of the office and the chapel. Its fitting is part of the model:
+  `pend('Corridor', ...)` in `make_models.py`. Move both together.
+- **The cabinets are numbered** 1 to 15, from the top left along each row, so `Hatch_<column>_<row>` with row 3 at the top: `Hatch_4_3` is drawer 4, `Hatch_2_2` is 7,
+  `Hatch_1_1` is 11 and `Hatch_3_2`, the spider's, is 8. That fits the Mortuary Register: 4 is empty and shut, 7 and 11 are taken.
 - All the lamps cast shadows, so the building costs most with every room switched on. If the frame rate drops here, turn shadows
   off on the corridor and office lamps first.
 
@@ -246,7 +256,7 @@ The older the poster, the browner it is; the last is almost new. Names and dates
 About 7.7 x 5.5 m, one room, beside the main gate. The model holds the desk, card table, lockers, cot, stove, firewood
 and key board, plus three sculpted parts of its own: `Guardroom_Coat_1` on the hooks, `Guardroom_Coat_2` in the locker and
 `Guardroom_Pillow`. The two lanterns inside, the `Door Lantern` outside and their lights are separate scene objects, and so are the
-[locker puzzle](story.md#scene-4-the-guard-room)'s parts: `Locker Lock`, `Under The Floor`, `Flashlight` and `Page In The Locker`. `Under The Cot` is the [hand](interaction.md#grabscare).
+[locker puzzle](story.md#the-locker)'s parts: `Locker Lock`, `Under The Floor`, `Flashlight` and `Page In The Locker`. `Under The Cot` is the [hand](interaction.md#grabscare).
 
 It fits tightly between the gate path, the cross path and the fence, so check those before making it any bigger.
 
@@ -353,6 +363,27 @@ flat, facing up):
   mortuary's front doors need [a key](interaction.md#keyitem-and-keydoor) first. Keep their swing clear when placing things.
 - **Doorways:** the player is 1.8 m tall and 0.7 m wide, and can step up 0.35 m.
 
+## The house scene
+
+`Assets/Scenes/Scene0.unity`, where a new game starts. What happens is in [story.md](story.md#scene-0-the-knock). The house is at (0, 0, 0): the television is on the +Z wall, the hall runs
+towards +X, and the front door is at (4.93, 0, -2.15).
+
+| Object | Contents |
+|---|---|
+| Scene 0 - The Knock | [Prelude](scripts.md#prelude), which runs all of it |
+| House | `House.fbx` and `House_Things.fbx`, and under them the groups below. `Doorway Block` is an invisible wall, so that nobody walks out |
+| House/Belongings | A chest of drawers and small things from the graveyard's own models |
+| House/Lamps | Table lamp, the failing hall lamp, cooker hood, the television's glow, headlights through the curtain, moon, lightning |
+| House/Street | Porch lamp, road, van, street lamp, hedges, pines, rain. Only seen for the second in which the door is open |
+| House/Sounds | One source for each place a sound comes from. `In His Ears` is what he hears in the black |
+| House/Places | Where the player sits, stands up and is attacked, and where the man waits and strikes |
+| House/The Man At The Door | [Attacker](scripts.md#attacker). Off until the door is open |
+| Player, Interaction UI, Pause Menu | As in the graveyard, without a torch, a Handbook or a [StoryKeeper](scripts.md#storykeeper), so nothing is saved |
+| Fog | The graveyard's, with a box that keeps it out of the house |
+
+- There is no sky, only a dark colour: the moonlit sky was too bright behind the man.
+- The curtain and the door's glass are lit by their [shader](shaders.md#graveyardbacklit), not by lamps, so the shadows on them are pictures.
+
 ## The ending scene
 
 `Assets/Scenes/Ending.unity`, the third in the build. The drive and the credits; what happens is in [story.md](story.md#scene-9-the-escape-and-the-drive).
@@ -387,7 +418,7 @@ flat, facing up):
 
 ## The main menu scene
 
-`Assets/Scenes/SampleScene.unity` is the first scene in the build, `Graveyard` the second and `Ending` the third. Everything is under the
+`Assets/Scenes/SampleScene.unity` is the first scene in the build, `Graveyard` the second, `Ending` the third and `Scene0` the fourth. Everything is under the
 `Main Menu` canvas: `Main Page`, `Options Page`, `Credits Page`, `New Game Page` (asks before replacing a save) and the `Blackout` used for fades. Scripts are in
 [scripts.md](scripts.md#menu-scripts).
 

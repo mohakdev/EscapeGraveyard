@@ -37,7 +37,17 @@ Mixed from real recordings by Tools/GraveyardAssets/mix_sounds.py. The name in b
     Chains_Drag      "Medium chain #1" (b_0360)
                      "Medium chain #2" (b_0361)
     Lamp_Snuff       "Air leak" (b_1486)
+    Church_Scare     "Howling of a Girl #1" (b_1662)
+                     "Howling of a girl #2" (b_1663)
+                     "Barn Owl #1" (b_1400)
+    Necklace_Laid    "Medium chain #2" (b_0361)
   Sonniss GDC Game Audio Bundles, covered by the Sonniss GDC bundle licence.
+    Church_Scare     344 Audio, "Jump Scares", Slasher Hit 05 (L_slasher)
+                     Phil Michalski, "PARANOIA", Impact 11 (L_paranoia)
+                     Epic Stock Media, "Humanoid Creatures Vol 4", Orc Male Attack 03 (L_orc)
+                     Gamemaster Audio, "Punch and Combat Sounds", punch_grit_wet_impact_05 (L_grit)
+                     and whoosh_weapon_knife_swing_04 (L_swing)
+    Necklace_Laid    Pole Position, "The Metal Hit Sweeteners Library", Spade, Drumstick, Ring, Mute (L_spade)
     Breath_Gasp      UberDuo, "Inhale - Owen", gasp 17 (L_gasp)
     Spider_Scare     344 Audio, "Jump Scares", Slasher Hit 05 (L_slasher)
                      Phil Michalski, "PARANOIA", Impact 11 (L_paranoia)
@@ -388,3 +398,36 @@ The hymn, played from its score by Tools/GraveyardAssets/make_hymn.py.
     Hymn_Credits     Indicator: Pole Position, "Volvo 122 Amazon 1970 Police Car", turning signal clicks,
                      covered by the Sonniss GDC bundle licence (L_indicator)
     Hymn_Radio       The hiss and crackle are generated.
+
+Scene 0, the house. Mixed by Tools/GraveyardAssets/mix_sounds.py from Sonniss GDC Game Audio Bundle recordings, covered by the Sonniss GDC bundle
+licence, and from generated layers. The name in brackets is the source file's name in that script.
+    Fridge_Hum, Thunder_Far_1-2, House_Dread, TV_Static
+                     Generated for this project.
+    Rain_House       Discover Oregon, "Wind and Storms", Rain 2016 Steens Rain No Pops Short 4 (L_rain)
+    Clock_Tick       InspectorJ, "Essentials 02 Clocks", Clock-03 Ticking Multi (L_clock)
+    Remote_Click     LukasTvrdon, "Design Source 192", Pen, Click (L_click)
+    TV_On, TV_Off    Omar Alvarado, "Household, kitchen and hotel sounds", Electric power surge protector turned on (L_relay)
+    TV_Glitch        Rogue Waves, "Glitch Grains", LW Radio Static 11 (L_lwstatic) and Heavy Glitches 26 (L_heavyglitch)
+                     Justsoundeffects, "Glitches", Noise Glitch 92 (L_glitchnoise) and Analog Glitch Broken Walkman Noise 16 (L_walkman)
+                     CB Sound Design, "Defect - Hum, Noise And Glitches", Digital Glitch 6 (L_digital)
+    Van_Arrive, Taken
+                     Pole Position, "Dodge Ram 2500 1999", t7 Idle, Exhaust (L_dodge)
+                     Car_Door_Shut, one of the game's own sounds, above
+    Taken            Eiravaein Works, "Outward Inversion", garage door, operate (L_garage)
+                     RZ Post, "The Creepy Door", Metal Door Medium Impact 01 (L_creepy)
+    Steps_Porch, Body_Fall, Blow
+                     The Chris Alan, "Hand-to-Hand Combat", Body Slam Floor 08 (L_bodyslam)
+    Steps_Porch, Blow
+                     Antisample, "Rocks and Stones", Wood Impact Sawdust 5 (L_wood_sawdust)
+    Knock_1-3, Pound_1-2, Body_Fall
+                     Airborne Sound, "Household", Door, Wood, Bathroom, Exterior POV, Hit, Pound, x5, Impatient (L_pound)
+    Knock_2-3, Pound_1-2
+                     Bert Foley, "Noisy Buildings V1", Rumble Corridor Metal Piece Hit 04 (L_metalpiece)
+                     RZ Post, "The Creepy Door", Metal Door Medium Impact 01 (L_creepy)
+    Knock_2-3, Pound_1-2, Latch_Open
+                     Epic Stock Media, "HD Lock And Mechanism Sound Design Kit", Deep Mechanism Latch Button 02 (L_latch)
+    Latch_Open, Sofa_Rise
+                     Rogue Waves, "Creaking Door" (L_creak)
+    Crowbar_Swing    Gamemaster Audio, "Punch and Combat Sounds", whoosh_weapon_knife_swing_04 (L_swing)
+    Blow             The Chris Alan, "Hand-to-Hand Combat", Deep Punch 02 (L_deeppunch)
+                     Pole Position, "The Metal Hit Sweeteners Library", Iron, Thick, Hammer (L_ironthick)

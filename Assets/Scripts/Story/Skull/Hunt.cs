@@ -46,13 +46,13 @@ public class Hunt : MonoBehaviour
     [Header("How he comes")]
     [Tooltip("Metres a second, over the metres between them. The player walks at 4 and sprints at 7.")]
     [SerializeField] AnimationCurve speed = new AnimationCurve(
-        new Keyframe(2f, 6.2f, 0f, 0.1f), new Keyframe(5f, 6.5f, 0.1f, 0.14f), new Keyframe(10f, 7.2f, 0.14f, 0.225f), new Keyframe(18f, 9f, 0.225f, 0f));
+        new Keyframe(2f, 5.4f, 0f, 0.1f), new Keyframe(5f, 5.7f, 0.1f, 0.14f), new Keyframe(10f, 6.4f, 0.14f, 0.2f), new Keyframe(18f, 8f, 0.2f, 0f));
     [Tooltip("Nobody can lead him round a tomb for ever: after this many seconds he gets faster, by this many metres a second every second.")]
-    [SerializeField] Vector2 impatience = new Vector2(20f, 0.06f);
+    [SerializeField] Vector2 impatience = new Vector2(40f, 0.04f);
     [Tooltip("While nobody sees him he may be further on than he should be: seconds unseen, metres at most, and never nearer to them than this.")]
-    [SerializeField] float unseenFor = 1.2f, leap = 5f, leapNearest = 9f;
+    [SerializeField] float unseenFor = 1.2f, leap = 3f, leapNearest = 12f;
     [Tooltip("Only while he is further away than this, in metres.")]
-    [SerializeField] float leapFrom = 12f;
+    [SerializeField] float leapFrom = 15f;
     [Tooltip("While the player reads he comes no nearer than this, and waits.")]
     [SerializeField] float readingDistance = 4f;
     [Tooltip("How near he has to be to catch them, in metres along the ground, and how far above or below him they may be.")]

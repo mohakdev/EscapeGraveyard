@@ -20,11 +20,15 @@ All scripts are in `Assets/Scripts`. "Default" is the value in code; the value s
 | [StoryKeeper](#storykeeper) | `Story` | Puts the player back where they saved, saves, knows the current objective |
 | [Handbook](#handbook) | `Undertaker's Handbook` | The book the player carries and opens with Tab |
 | [TornPage](#handbook) | `Page By The Gate`, `Page In The Locker` | A page that goes into the Handbook |
-| [AppearsInStory](#appearsinstory) | `Scene 3 - The Page By The Gate`, `Scene 5 - Lenora Vane`, `Scene 9 - The Escape` | Keeps things out of the world until a chapter starts, or takes them away then |
-| [OpensByItself](#opensbyitself) | `Scene 4 - The Door Opens` | The cutscene in which the guard room's door creaks open |
+| [AppearsInStory](#appearsinstory) | `Scene 2 - The Page By The Gate`, `Scene 3 - Lenora Vane`, `Scene 9 - The Escape` | Keeps things out of the world until a chapter starts, or takes them away then |
+| [OpensByItself](#opensbyitself) | `Scene 2 - The Door Opens` | The cutscene in which the guard room's door creaks open |
+| [DoorInStory](#doorinstory) | `Church_Door` | Locked until the story needs it, open by itself later |
+| [Offering, Chalice](#offering-and-chalice) | `Five Chalices` | Laying the necklace in one of the chalices |
 | [ObjectiveLine](#objectiveline) | `Interaction UI/Objective` | Shows what to do next |
 | [Dialogue](#dialogue) | `Story` | The player's spoken lines |
-| [WakeUpScene](#wakeupscene) | `Scene 1 - Waking Up` | The opening cutscene |
+| [Prelude](#prelude) | `Scene 0 - The Knock` in `Scene0` | The evening before the graveyard, from the first black to the blow |
+| [Television](#television), [LitFromBehind](#litfrombehind), [DoorKnocks](#doorknocks), [Attacker](#attacker) | `Scene0` | The news, the curtain and the door's glass, the knocking, the man at the door |
+| [WakeUpScene](#wakeupscene), [WakingBody](#wakingbody) | `Scene 1 - Waking Up`, and its `Own Body` | The opening cutscene, and the player's own body in it |
 | [Apparition](#apparition) | `Scene 2 - Something Moving` | The ghost outside the mortuary |
 | [WanderingOff](#wanderingoff) | `Scene 2 - Wandering Off` | A spoken line for a player who doesn't head for the main gate |
 | [ChurchOpens](#churchopens) | `The Church Opens` | The cutscene in which the church shakes and the panel sinks |
@@ -47,7 +51,7 @@ All scripts are in `Assets/Scripts`. "Default" is the value in code; the value s
 | [CreditTitle, CreditRoll](#credittitle-and-creditroll) | `Screen` in `Ending` | The names, and the list of everything borrowed |
 | [WoodRoad, CrashSite](#woodroad-and-crashsite), [Daylight](#daylight), [CinemaScreen](#cinemascreen) | `Ending` | The way, the hour and weather, the black bars |
 | [GameSettings](#gamesettings) | Nothing (static) | The player's options, saved between runs |
-| [The Unholy Grave menu](#the-unholy-grave-menu) | Editor only | Plays the devil's skull or the ending without playing the whole game first, and works out where the devil can go |
+| [The Unholy Grave menu](#the-unholy-grave-menu) | Editor only | Plays the necklace, the devil's skull or the ending without playing the whole game first, and works out where the devil can go |
 | [Menu scripts](#menu-scripts) | `Main Menu` in `SampleScene`, `Pause Menu` | The title screen, options, credits and pause menu |
 | [Interaction scripts](interaction.md) | Drawers, doors, books, camera, spider, rat, cot | Facing things and using them; the spider, rat and hand jumpscares |
 
@@ -59,7 +63,7 @@ WindController ---- global shader values ----> WindGrass.shader (bends the blade
 WindController.Gust, .Openness ----> CricketChorus (quieter in gusts, silent indoors)
 PlayerInteractor ----> Interactable (Openable, HandDoor, Readable, SecretDoor, LightSwitch)
 LightSwitch ----> RatScare ----> PlayerFear (Fear, Jolt, Gasp), PlayerHands (lowered)
-LightSwitch, WakeUpScene, SpiderScare, RatScare, GrabScare, OpensByItself ----> FlickerLight
+LightSwitch, WakeUpScene, SpiderScare, RatScare, GrabScare, CeilingScare, Offering, OpensByItself ----> FlickerLight
 KeyDoor, locked Openable ----> Keyhole (turns the key)
 HandDoor, Keyhole, LightSwitch ----> ReachingHand ----> PlayerHands (the everyday left arm makes way)
 Openable ----> SpiderScare (jumpscare on first opening) ----> PlayerFear.Scare()
@@ -68,7 +72,7 @@ TornPage by the gate ----> OpensByItself ----> Openable.OpenAlong()
 Readable's On Interact ----> StoryKeeper.Remember() ----> the next objective
 TornPage ----> Handbook ----> BookReader ----> HandbookScreen (torn pages, objective)
 Flashlight's Light ----> PlayerHands (arms trail with the beam; hand light on and off)
-PickUp, KeyDoor, locked Openable, OpensByItself, SpiderScare, RatScare, GrabScare ----> Story.Set() ----> StoryKeeper (saves)
+PickUp, KeyDoor, locked Openable, OpensByItself, SpiderScare, RatScare, GrabScare, CeilingScare, Offering ----> Story.Set() ----> StoryKeeper (saves)
 Story.ChapterStarted ----> AppearsInStory
 ChurchOpens ----> SecretDoor.Open(), FlickerLight, PlayerFear ----> StoryKeeper.StartChapter(6)
 PinMap ----> Openable.Locked, .SetOpen() ----> TornPage ----> StoryKeeper.StartChapter(7)
@@ -83,6 +87,8 @@ Escape, Drive ----> RearMirror.Viewer
 Escape ----> NextScene (loads Ending, cuts to it) ----> Ending ----> Drive, then CreditShot, CreditRoll ----> SampleScene
 Drive, CreditShot ----> Daylight ----> GraveyardFog.Set()
 StoryKeeper.Objective ----> ObjectiveLine, HandbookScreen
+Prelude ----> Television, LitFromBehind, DoorKnocks, HandDoor, Attacker, Dialogue, ReachingHand, PlayerFear ----> Graveyard (WakeUpScene)
+WakeUpScene ----> WakingBody.Move() (set every frame)
 WakeUpScene, Handbook, Apparition, WanderingOff, main gate's KeyDoor ----> Dialogue.Say()
 Dialogue.IsTalking ----> ObjectiveLine (waits), PlayerFear (breathes quieter)
 Apparition ----> WindController.Hush (silences wind and crickets), PlayerFear (Fear, Gasp)
@@ -112,6 +118,8 @@ OptionsMenu ----> GameSettings ----> FirstPersonController (sensitivity), AudioL
 - The pointer locks when the script is enabled. If switching windows frees it, a click takes it back. The player can walk
   while it is free, but not look. Esc opens the [pause menu](#menu-scripts).
 - `InputBlocked`: while true the player can't walk, jump or look, but still falls. The reading screen uses it; cutscenes can too.
+- `Sit(range)`: the player stays where they are and can only look, up to `range` degrees to each side, until `Stand()`. A cutscene that carries the player switches the
+  `CharacterController` off, and they don't walk or fall until it is on again.
 - `TurnTowards(point, maxDegrees)` turns the view towards something while input is blocked. The front door's lock uses it.
 - It throws an error at startup if the `Move`, `Jump` or `Sprint` action is missing from the `Player` map.
 
@@ -141,7 +149,7 @@ the torch, then holds it.
 
 ## Story
 
-`Story/Story.cs`. Not on any object. It holds the chapter and a list of things that have happened, such as `Taken: Mortuary Key`. That list
+`Story/Story.cs`. Not on any object. Its chapters are steps with an objective each, **not** the scenes of the story: chapters 2 to 4 are all scene 2. [story.md](story.md) has the list. It holds the chapter and a list of things that have happened, such as `Taken: Mortuary Key`. That list
 is all that is saved: when the scene loads, each object looks there and sets itself up to match.
 
 | Call | Does |
@@ -176,7 +184,8 @@ After uses the words the story remembers things by: `Taken: Necklace` for a `Pic
 |---|---|
 | (the chapter's own) | Find the necklace |
 | `Taken: Necklace` | Read the letter on the grave |
-| `Taken: Necklace`, `Read: Lenora's Letter` | Find the dagger |
+| `Taken: Necklace`, `Read: Lenora's Letter` | Take the necklace where it belongs |
+| `Placed: Necklace` | Nothing, until there is a clue to the next item |
 
 To add the next item: a `PickUp` with its own name, a letter whose On Interact calls `StoryKeeper.Remember`, and two more steps.
 
@@ -211,9 +220,29 @@ player starts to read; for something that must happen after the page is in the b
 `Story/AppearsInStory.cs`. Keeps its Objects switched off until the chapter in From, then on for good. Until is the opposite: things that are there
 until that chapter, and gone from then on. Put it on their parent, not on one of them. With Behind Their Back ticked, both wait until the player is looking elsewhere.
 
+## DoorInStory
+
+`Story/DoorInStory.cs`, on the church's front door. Locked before the chapter in Unlocks (5), so that the [scare](interaction.md#ceilingscare) behind it isn't used up early.
+From the chapter in Opens (8) it stands open by itself: the player is running for their life then.
+
+## Offering and Chalice
+
+`Story/Offering.cs`, on `Scene 3 - The Church/Five Chalices`, and `Story/Chalice.cs` on each of the five. With the necklace in their pocket, the player can point at any chalice and lay it in there. It makes no difference which.
+They step up to it, their hand comes up with the chain hanging from it, and lets it run down into the cup. The altar's lamp goes out for a moment. Remembers `Placed: Necklace`, and `Filled: Chalice_2` or whichever it was.
+
+| Offering setting | Meaning |
+|---|---|
+| Item | The `PickUp`'s name |
+| Hanging, Hangs, Laid | The necklace as it hangs from the hand, its length in metres, and as it lies in a chalice. Both are off in the scene |
+| Look Beside | Where the player looks meanwhile, from the chalice's rim: metres to the left, and up. Looking straight at it, their own arm covers it |
+| Reach Time, Hesitate, Lower Time | Seconds. `Necklace_Laid` is mixed to Lower Time |
+| Lamps, Dark For | What goes out as it is let go, and for how long |
+
+`Flashlight.Aside` keeps the torch off the hand meanwhile, or it would be a white blur.
+
 ## OpensByItself
 
-`Story/OpensByItself.cs`, on `Scene 4 - The Door Opens`. A cutscene of about 7 seconds: the player has put the page by the gate away, and the guard room's
+`Story/OpensByItself.cs`, on `Scene 2 - The Door Opens`. A cutscene of about 7 seconds: the player has put the page by the gate away, and the guard room's
 door opens by itself. Once per game, and only if the story has got exactly as far as Chapter (4) by then.
 
 1. If the player had left the door open, it shuts while they read. Then 0.6 seconds of nothing: wind and crickets stop.
@@ -253,6 +282,59 @@ have just read there. It waits until the player has control and has [finished sp
 - `Dialogue.IsTalking` is true from the call until just after the line. New objectives wait for it.
 - **To add a line:** put the clip in the folder, add it to the end of Lines, and call `Say` with its number.
 
+## The house's scripts
+
+In `Story/Home`. What happens is in [story.md](story.md#scene-0-the-knock), where things stand in [scene.md](scene.md#the-house-scene).
+
+### Prelude
+
+`Prelude.cs` runs the scene as one long coroutine, `Run`, with a method for each part: the remote, the first knock, getting up, the door, the attack, the black.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Next Scene | `Graveyard` | Loaded during the black. Must be in the build's scene list |
+| Hold To Skip | 1.5 | Seconds of holding E. 0 turns it off. It stops working once the door opens. The press has to begin in this scene |
+| Seat, Stand, Doorstep | `Places` | Where his eyes are on the sofa, where he stands afterwards, and where he steps back to while the door swings |
+| Seat Range | 180 | Degrees he can look to each side while he sits. 180 is all the way round; less feels as if the mouse were stuck |
+| Watching | 44 | Field of view while he looks at the television. It goes back when he looks away |
+| Near | 1.8 | Metres from Doorstep at which the knocking stops. Not before he has called out that he is coming |
+| Nobody | 0.55 | Seconds from the door's first movement until the man comes |
+| Background, Stops At Knock | | Sounds that are always there, and which of them the first knock silences |
+| Hall Lamp, Lamp Fails | | Goes out as the door opens, so that the man has the light behind him |
+
+- The hint for the television is its own text, not the [PlayerInteractor](interaction.md)'s: the player needn't aim at anything.
+- The front door is a [HandDoor](interaction.md) that stays disabled until the knocking has stopped.
+- It uses [Dialogue](#dialogue) for his four lines, but no [StoryKeeper](#storykeeper): nothing is saved here.
+- Lightning comes every 17 to 27 seconds, thunder a second or two after it.
+
+### Television
+
+`Television.cs`, on `House_TV`. `SwitchOn()` runs for as long as the clip Glitch, 2 seconds. `Read(number)` runs until that report's voice ends. `BreakUp(seconds)` loses the station in snow, `SwitchOff()` cuts it off.
+
+| Setting | Meaning |
+|---|---|
+| Reports | Voice, picture, caption, and the colour the picture throws into the room. Without a picture the newsreader is shown |
+| Mouths, Eyes Shut | The newsreader with her mouth shut and wider and wider open, and blinking |
+| Speaker, Tone | Her voice, and the filter on it that closes as the player walks away |
+
+Her mouth follows how loud the voice is, measured by `Loudness` when the scene starts. The voice clips' Load Type must be Decompress On Load.
+
+### LitFromBehind
+
+`LitFromBehind.cs`, on the left curtain (for both) and on the door's glass. `Stand(across)` puts a shadow on it, `Pass(from, to, seconds, stops)` walks one past, `Headlights(turning, standing)` sweeps a car's lights
+across, and `SetGlow(strength)` is for lightning. Shape Size and Shape Height place the shadow's picture, in parts of the surface.
+
+### DoorKnocks
+
+`DoorKnocks.cs`, on `House_Door`. `Knock(number)` plays one of five sounds, from polite to furious, and the door jumps as loud as the sound is at that moment, times its Force. `Stop()` silences it at once.
+It lets go of the door between knocks, so that the door can open.
+
+### Attacker
+
+`Attacker.cs`, on `The Man At The Door`. `Show(time, eyes)` puts him where he is that many seconds after his first movement: from Waiting to Striking within Lunge (0.36), and the arm comes down at Hit At (0.56).
+He ducks by Duck on the way in, his free hand comes up by Grab, and his body pitches forward by Lean (4) with the blow. Come Over (80) and Across (30) bring the crowbar through the middle of the player's view on the last frame.
+Keep Lean small: any closer and his face leaves the shadow of the hood.
+
 ## WakeUpScene
 
 `Story/WakeUpScene.cs`, on `Scene 1 - Waking Up`. Plays the opening described in [story.md](story.md#scene-1-waking-up), then hands
@@ -265,7 +347,8 @@ over to the player.
 | Eyelids | | `Lids` | Full-screen image with the `Eyelids` material |
 | Open | | | Curve of how open the eyes are, over seconds. Dips are blinks |
 | Blur Time | 8 | | Seconds until the blur has cleared |
-| Looks | | 6 | Where the eyes go, in order: Pose, Move Time, Hold Time, Sound. The last has no Pose, which means standing |
+| Looks | | 7 | Where the eyes go, in order: Pose, Move Time, Hold Time, Sound. The last has no Pose, which means standing |
+| Body | | `Own Body` | Optional: the [player's own body](#wakingbody). Give it one pose for each look |
 | Player, Interactor, Hands, Flashlight | | | Held back during the scene |
 | Fear | 0.4 | | Starting [fear](#playerfear), for the breathing |
 | Ringing | | `Wake_Ringing` | Played while the eyes are shut |
@@ -276,6 +359,25 @@ over to the player.
 - It doesn't play when a saved game is continued.
 - `Player` must be placed where the scene ends, standing beside the slab. The camera moves; the player's body doesn't.
 - The blur is a post-processing volume made when the scene starts and removed when it ends.
+- `6 Feet on the floor` is low on purpose (1.50 m, against 1.93 m standing): it is what makes the player feel themselves rise to their height.
+
+## WakingBody
+
+`Story/WakingBody.cs`, on `Scene 1 - Waking Up/Own Body`. The player's jacket, arms and legs, so that they see themselves on the slab. The object is switched off in
+the scene; [WakeUpScene](#wakeupscene) switches it on, moves it in step with the eyes, and switches it off as the player gets control.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Poses | 7 | One for each look: Hips, Thighs, Knees (X left, Y right) and Toes, in degrees. The last has no Hips, which means standing |
+| Hips | `Hips` | What everything hangs on |
+| Left Leg, Right Leg | `Waking_Leg_L`, `_R` | Stiff models. They get a knee and an ankle when the scene starts, so `Waking_Body.fbx` must keep Read/Write on |
+| Upper Body | `Chest And Arms` | Only shown lying down |
+| Lying Poses | 3 | How many poses, from the first, count as lying |
+| Splay | 4 | How far each leg turns outwards, in degrees |
+
+- Each numbered look has a `Hips` child that says where the hips are for it. Moving a look in the scene moves its hips along.
+- Thighs are measured from the spine, so a body that leans forward needs more: to have the thighs level, 90 plus the lean.
+- The knees follow late, so that the feet clear the slab before they drop.
 
 ## Apparition
 
@@ -552,7 +654,7 @@ Too Far, or when Patience runs out. Once per game, as with every [spoken line](#
 
 ## The devil's skull: its scripts
 
-Chapters 6 to 8, from the church opening until the main gate takes over. All in `Scripts/Story/Skull/` except [BeenHere](#beenhere). Everything they need in
+Scene 8, which is chapters 6 to 8: from the church opening until the main gate takes over. All in `Scripts/Story/Skull/` except [BeenHere](#beenhere). Everything they need in
 the scene is under `Scene 8 - The Devil's Skull`, apart from the things in the player's hands (under `Player Camera`), `Death Screen`, and the key hints of the map (in `Interaction UI`).
 
 What the story remembers, in order. Every script below waits for one of these and sets the next, so a saved game can start anywhere in between:
@@ -651,6 +753,7 @@ A star of blood that draws itself, on a quad with [Graveyard/Blood Sigil](shader
 ### SkullPlace, WallBurst
 
 `SkullPlace` is the middle of the hidden room's floor. It can only be pointed at with the skull in hand, and starts the [Release](#release).
+Its Cross is the white chalk X that shows the spot. It appears once the player has taken the skull, so it is there when they come back to the room. The blood is drawn over it.
 
 `WallBurst` breaks the false wall in front of the hall, and a second `Burst` the bars. The way of every piece is worked out beforehand, without physics, so it goes the same way every time and any moment can be shown. Pieces keep clear of the player's eyes and of the way out.
 
@@ -684,9 +787,9 @@ Somebody who runs the right way just gets there. Anybody else is caught, and see
 | Gone By Then | Solid things that won't be there any more, such as the earth in the grave |
 | Waits At, Wait Range, Wait Time, Wait Distance | Where he may stand first, and what makes him come |
 | Patience, Enters At | If the player stays in the church he comes in after them |
-| Speed | Metres a second over the metres between them. The player walks at 4 and sprints at 7. **This is the difficulty** |
-| Impatience | After this many seconds he gets faster, so nobody can lead him round a tomb for ever |
-| Unseen For, Leap, Leap Nearest | While nobody looks, he may be further on than he should be |
+| Speed | Metres a second over the metres between them. The player walks at 4 and sprints at 7. **This is the difficulty.** 5.4 close behind them, 6.4 at 10 m, 8 from 18 m: a sprint gets away from him, a short stop is forgiven, a walk is not |
+| Impatience | After this many seconds (40) he gets faster, by this much every second (0.04), so nobody can lead him round a tomb for ever |
+| Unseen For, Leap, Leap Nearest, Leap From | While nobody looks, he may be further on than he should be: by 3 m at most, only from 15 m away or more, and never nearer than 12 m. It counts as speed too, so change it together with Speed |
 | Reading Distance | He waits at this distance while the player reads |
 | Catch Distance, Catch Height | How near he has to be |
 | Lamp, Torch, Crow Distance | What he does to lamps, the torch and crows as he goes by |
@@ -904,6 +1007,7 @@ The **Unholy Grave** menu at the top of the Unity editor plays a late part of th
 
 | Entry | Starts | Script |
 |---|---|---|
+| Play the necklace from the grave, the church door | Chapter 5, with scene 2 done. From the church door also with the necklace and the letter | `Scripts/Editor/PlayTheNecklace.cs` |
 | Play the devil's skull from the church, the hidden room, the shovel, the grave, the way down, the skull, the hunt | Chapters 6 to 8, with everything done that comes before | `Scripts/Editor/PlayTheSkull.cs` |
 | Play the ending from the gate, the drive, the credits | Chapter 8 on | `Scripts/Editor/PlayTheEnding.cs` |
 | Work out the devil's ways | Nothing. It works out where he can go, for the [Hunt](#hunt) | `Scripts/Story/Skull/Editor/HuntWays.cs` |
@@ -957,7 +1061,8 @@ to load another scene. It runs on real time, so it works while the game is pause
 | Setting | Default | Meaning |
 |---|---|---|
 | Continue Game | | Hidden unless there is a save. Play is then called New game, and asks before starting over |
-| Game Scene | `Graveyard` | Loaded by Play and Continue with `SceneManager`. Must be in the build's scene list |
+| Game Scene | `Graveyard` | Loaded by Continue with `SceneManager`. Must be in the build's scene list |
+| New Game Scene | `Scene0` | Loaded by Play and New game. It leads to the graveyard by itself |
 | Play Sound | `Door_Creak` | Played on Play |
 | Fade In Time | 2.5 | Seconds from black at the start. The wind fades with it |
 | Drift, Drift Time | 0.012, 50 | How far the background sways, as a fraction of its size, and the seconds per sway |
@@ -967,7 +1072,7 @@ to load another scene. It runs on real time, so it works while the game is pause
 the mouse wheel, the bar, the up and down keys or a gamepad. Settings: Gap (18, height of an empty line) and Key Speed (800, how far a held key scrolls in a second).
 
 **`PauseMenu`**, on the prefab `Prefabs/Menu/Pause Menu`, opens on Esc or a gamepad's Start. It works in any scene, with or without a player, and brings its own `EventSystem`: a scene must not have a second one.
-In `Ending.unity` it asks "Leave before the end?".
+In `Ending.unity` it asks "Leave before the end?", and in `Scene0.unity` it says that this part isn't saved.
 
 - While paused, `Time.timeScale` is 0, all sound except the menu's is paused, and the `Player` input actions are off.
 - Scripts that read the mouse or keyboard directly must check `PauseMenu.IsPaused`. Scripts that use the input actions and

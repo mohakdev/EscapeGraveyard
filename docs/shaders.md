@@ -68,6 +68,34 @@ buildings, and looks the same outdoors.
 
 [CreditTitle](scripts.md#credittitle-and-creditroll) drives Soaked In and Dried Out on copies of the material.
 
+## Graveyard/TV Screen
+
+`TvScreen.shader`, on the picture tube of the television in `Scene0`. [Television](scripts.md#television) drives a copy of the material.
+
+| Property | Meaning |
+|---|---|
+| `_MainTex` | The picture |
+| `_Caption` | Laid over it, with transparency |
+| `_Ticker`, `_TickerSpeed` | The strip that runs along the bottom, and how fast |
+| `_Power` | 0 off, 1 on. In between the picture is a bright line that opens up |
+| `_Snow` | 0 a good picture, 1 nothing but snow |
+| `_Roll`, `_Tear` | How far the picture has slipped upwards, and how much its lines are torn sideways |
+| `_Bright`, `_Glass` | Brightness of the picture, and the colour of the tube when it is off |
+
+## Graveyard/Backlit
+
+`Backlit.shader`, for the curtain (`Curtain.mat`) and the frosted pane in the front door (`DoorGlass.mat`). [LitFromBehind](scripts.md#litfrombehind) drives a copy of the material.
+
+| Property | Meaning |
+|---|---|
+| `_BaseMap`, `_BaseColor` | The cloth or glass, lit by the lamps in the room |
+| `_Glow`, `_GlowPlace` | Light from outside, and where it is brightest: middle x and y, width and height, in parts of the surface |
+| `_Sweep`, `_SweepPlace` | The same for headlights |
+| `_Shape`, `_ShapePlace`, `_ShapeStrength` | A shadow on it: the picture, its middle x and y, width and height, and how dark |
+| `_Frost` | 1 for ribbed glass, which breaks up the shadow. 0 for cloth |
+
+The surface's texture coordinates have to run from 0 to 1 over the whole curtain or pane. The two halves of the curtain share one set.
+
 ## Eyelids
 
 `Assets/Shaders/Eyelids.shader`, used by `Assets/UI/Eyelids.mat` on a full-screen UI image. Black except for an eye-shaped gap.

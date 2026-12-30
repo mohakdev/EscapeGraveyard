@@ -5,8 +5,10 @@ using UnityEngine.UI;
 public class MainMenu : MenuScreen
 {
     [Header("Main menu")]
-    [Tooltip("Scene loaded by Play and Continue. It must be in the build's scene list.")]
+    [Tooltip("Scene loaded by Continue. It must be in the build's scene list.")]
     [SerializeField] string gameScene = "Graveyard";
+    [Tooltip("Scene loaded by Play and New game: the player's house, which leads to the other one.")]
+    [SerializeField] string newGameScene = "Scene0";
     [SerializeField] CanvasGroup mainPage;
     [SerializeField] CanvasGroup creditsPage;
     [Tooltip("Only shown when there is a saved game.")]
@@ -87,7 +89,7 @@ public class MainMenu : MenuScreen
     void NewGame()
     {
         Story.NewGame();
-        Leave(gameScene, playSound);
+        Leave(newGameScene, playSound);
     }
 
     void Continue()

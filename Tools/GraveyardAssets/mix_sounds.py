@@ -433,6 +433,132 @@ def Fire_Row():                         # a row of candles catches, one after th
     r, o = np.random.default_rng(895), new(1.2); f, b = load('L_torch'), load('L_fireburst')
     for t, k, g in ((0, 1.35, .5), (.05, 1.15, .7), (.10, 1.45, .55), (.15, 1.0, .9), (.21, 1.25, .6)): put(o, tone(hit(load('L_wood_sawdust'), 1.75, 1.78, .02, r.uniform(1, 1.4)), 1500, 12000), t, .10); put(o, fade(peak(tone(pitch(cut(f, .08, 1.0), k), 90, 5500)), (0, 0), (.04, 1), (.2, .5), (.6, 0), (2, 0)), t, .6*g)
     put(o, fade(peak(tone(pitch(cut(b, 1.8, 3.5), 1.7), 80, 4500)), (0, 0), (.10, 1), (.35, .4), (.95, 0), (2, 0)), .03, .6); return fade(np.tanh(peak(o)*1.6), (0, 1), (.8, 1), (1.198, 0)), .8
+# ---- Scene 0: the house, the television, the man at the door. Everything outside is heard through a wall
+def made(n): w = wave.open(f'{OUT}/{n}.wav'); x = np.frombuffer(w.readframes(w.getnframes()), '<i2')/32768.; return x.reshape(-1, w.getnchannels()).mean(1)          # one of the game's own finished sounds
+def noise0(seed, s, lo, hi): return peak(tone(np.random.default_rng(seed).normal(size=int(round(s*SR))), lo, hi))
+def wall(x, hi=700, air=.05): return tone(x, 30, hi)+tone(x, hi, 5000)*air          # what comes through brick and plaster
+def thump(s, f0, f1, decay): t = np.arange(int(s*SR))/SR; return np.sin(2*np.pi*np.cumsum(f1+(f0-f1)*np.exp(-t*30))/SR)*np.exp(-t*decay)*np.clip(t/.0015, 0, 1)
+def around(seed, s, a, b, n=6):         # a slow wander between a and b that ends where it began
+    r = np.random.default_rng(seed); t = np.arange(int(round(s*SR)))/(s*SR); x = sum(r.normal()/k*np.sin(2*np.pi*(k*t+r.random())) for k in range(1, n+1)); x = (x-x.min())/(x.max()-x.min()); return a+(b-a)*x
+def endless(seed, s, lo, hi):           # noise whose end runs into its start
+    n = int(round(s*SR)); f = np.maximum(np.fft.rfftfreq(n, 1/SR), 1e-3); X = np.fft.rfft(np.random.default_rng(seed).normal(size=n))/(1+(lo/f)**4)/(1+(f/hi)**4); return peak(np.fft.irfft(X, n))
+@clip
+def Rain_House():                       # a loop, about 14 s: rain on the roof and against the window, from inside
+    x = peak(load('L_rain')); y = seam(tone(x, 120, 6000), 1.0, 15.0, .9); n = len(y); q = n/SR; o = y/np.sqrt((y*y).mean())*.5*around(4001, q, .75, 1); o += endless(4002, q, 90, 420)*2.2*around(4003, q, .6, 1); r = np.random.default_rng(4004)
+    for _ in range(170): ring(o, noise0(int(r.integers(1e9)), .03, r.uniform(500, 1400), r.uniform(2200, 5200))*np.exp(-np.arange(int(.03*SR))/SR*r.uniform(120, 260)), r.uniform(0, q), r.uniform(.15, .8))      # drops on the pane
+    return np.tanh(o/5), .5
+@clip
+def Clock_Tick():                       # a loop of exactly 2 s: tick at 0, tock at 1 s
+    c, o = load('L_clock'), new(2)
+    for t, a, k, g in ((0, 1.0, .92, 1), (1, 2.0, .80, .85)): ring(o, tone(hit(c, a-.05, a+.12, .16, k), 200, 9000), t, g)
+    return o, .55
+@clip
+def Fridge_Hum():                       # a loop, 6 s
+    t = np.arange(6*SR)/SR; o = sum(a*np.sin(2*np.pi*f*t+p) for f, a, p in ((50, 1, 0), (100, .8, 1), (150, .25, 2), (200, .3, .5), (300, .12, 1.5), (401, .05, .2))); return o*around(4011, 6, .85, 1)+endless(4012, 6, 80, 900)*.35, .4
+def thunder(seed, s, k):                # far off: no crack, only what rolls on behind it
+    r = np.random.default_rng(seed); o = new(s); e = new(s); t = np.arange(len(o))/SR
+    for _ in range(9): a = r.uniform(.1, s*.55); e += np.exp(-np.maximum(t-a, 0)*r.uniform(1.1, 2.6))*np.clip((t-a)/r.uniform(.08, .4), 0, 1)*r.uniform(.3, 1)*np.exp(-a*.35)
+    o = (noise0(seed+1, s, 28, 110)[:len(o)]*1.0+noise0(seed+2, s, 90, 340)[:len(o)]*.40*k)*e; return shape(np.tanh(peak(o)*1.8), (0, 0), (.15, 1), (s-1.2, .7), (s-.002, 0))
+CLIPS['Thunder_Far_1'] = lambda: (thunder(4021, 6.5, 1), .8); CLIPS['Thunder_Far_2'] = lambda: (thunder(4031, 5.5, .6), .7)
+@clip
+def House_Dread():                      # a loop, 16 s: hardly a sound, more a pressure. Two notes that don't agree, and air
+    s = 16; t = np.arange(s*SR)/SR; w = lambda f: 2*np.pi*round(f*s)/s*t; o = .9*np.sin(w(36.7)+.5*np.sin(w(.125)))+.8*np.sin(w(38.9))+.45*np.sin(w(55.1)+.8*np.sin(w(.0625)))*around(4041, s, .1, 1)+.16*np.sin(w(116.5)+.6*np.sin(w(.1875)))*around(4042, s, 0, 1)**2+.12*np.sin(w(123.4))*around(4043, s, 0, 1)**2
+    return o+endless(4044, s, 160, 520)*.55*around(4045, s, 0, 1)**2, .7
+@clip
+def Remote_Click(): c = load('L_click'); o = new(.16); put(o, hit(c, 1.45, 1.6, .05, 1.1), 0, 1); put(o, hit(c, 1.65, 1.8, .05, .95), .075, .6); return tone(o, 400, 9000), .5
+@clip
+def TV_On():                            # relay, the tube takes its charge, the whine climbs out of hearing
+    o = new(1.4); b = load('L_relay'); put(o, hit(b, .15, .35, .14, .8), 0, 1); put(o, thump(.35, 130, 52, 14), .004, .9); t = np.arange(int(1.3*SR))/SR; z = np.sin(2*np.pi*50*t)+.6*np.sin(2*np.pi*100*t+1)+.35*np.sign(np.sin(2*np.pi*50*t)); put(o, peak(tone(z, 40, 1500))*np.exp(-t*3.2), .02, .5)
+    f = 3000+4800*(1-np.exp(-t*4)); put(o, np.sin(2*np.pi*np.cumsum(f)/SR)*np.clip(t/.2, 0, 1)*np.exp(-t*1.6), .05, .035); put(o, noise0(4051, 1.2, 900, 8000)*line(1.2, (0, 0), (.25, .3), (1.2, 1)), .15, .22); return shape(o, (0, 1), (1.2, 1), (1.398, 0)), .8
+@clip
+def TV_Glitch():                        # exactly 2 s of a station that won't come in. Stops dead, for a voice to begin
+    r = np.random.default_rng(4061); o = new(2.0); s, g, a, h, d = load('L_lwstatic'), load('L_glitchnoise'), load('L_walkman'), load('L_heavyglitch'), load('L_digital'); t = 0.
+    while t < 1.96:
+        n = min(r.choice((.05, .08, .12, .19, .27)), 2-t); k = r.integers(7); q = r.uniform(0, .5)
+        x = cut(noise0(int(r.integers(1e9)), n+.02, 500, 9000), 0, n, .001, .002)*.8 if k < 3 else peak(cut(s, r.uniform(1, 25), 30, .001, .01)[:int(n*SR)]) if k < 5 else peak(cut(g, q, 1.5, .001, .01)[:int(n*SR)]) if k == 5 else peak(cut(h, q, .95, .001, .01)[:int(n*SR)])
+        put(o, x, t, r.uniform(.45, 1)); t += n
+    for t0, l, f0, f1 in ((.18, .22, 900, 3100), (.74, .16, 2600, 700), (1.22, .30, 400, 2300), (1.70, .14, 3300, 1500)): m = int(l*SR); put(o, np.sin(2*np.pi*np.cumsum(np.linspace(f0, f1, m))/SR)*np.hanning(m), t0, .30)
+    put(o, peak(cut(a, .02, 1.2, .002, .2)), .45, .5); put(o, peak(cut(d, .1, .6, .002, .1)), 1.40, .5); return speaker(shape(np.tanh(o*1.4), (0, 1), (1.985, 1), (1.998, 0))), .75
+@clip
+def TV_Static(): return speaker(np.concatenate([(x := endless(4071, 5, 300, 9000)*around(4072, 5, .8, 1)), x[:SR]]))[SR//2:SR//2+5*SR], .5         # a loop, 5 s
+@clip
+def TV_Off(): o = new(.8); put(o, hit(load('L_relay'), .15, .35, .12, .7), 0, 1); put(o, thump(.4, 95, 40, 12), .003, .8); t = np.arange(int(.6*SR))/SR; put(o, np.sin(2*np.pi*np.cumsum(5200*np.exp(-t*5)+90)/SR)*np.exp(-t*7), .01, .18); put(o, noise0(4081, .4, 1500, 9000)*np.exp(-np.arange(int(.4*SR))/SR*14), .02, .25); return shape(o, (0, 1), (.7, 1), (.798, 0)), .75
+@clip
+def Van_Arrive():                       # a diesel comes up the road, stops outside and idles; the engine dies at 5.6 s, and a door shuts at 7.2 s
+    d = load('L_dodge'); o = new(8.5); k = line(6.1, (0, 1.75), (1.6, 1.55), (2.7, 1.12), (3.3, 1.0), (5.55, 1.0), (5.75, .55), (6.1, .2)); e = peak(tone(run(d, 24, k), 30, 1600)); put(o, e*line(6.1, (0, .02), (1.2, .22), (2.4, .85), (3.1, .8), (3.6, .62), (5.5, .60), (5.75, .5), (5.95, .1), (6.1, 0)), 0, 1)
+    put(o, noise0(4091, 3.2, 250, 2200)*line(3.2, (0, .1), (1.6, .8), (2.7, 1), (3.0, .3), (3.2, 0)), 0, .32); put(o, tone(peak(pitch(made('Car_Door_Shut'), .85)), 30, 1500), 7.2, .8); put(o, thump(.3, 90, 45, 16), 7.2, .5); return shape(wall(o, 520, .10), (0, 0), (.4, 1), (8.2, 1), (8.498, 0)), .75
+@clip
+def Steps_Porch():                      # four heavy steps up to the door: 0.05, 0.85, 1.62 and 2.45 s
+    o = new(3.2); s, q = load('L_bodyslam'), load('L_wood_sawdust'); r = np.random.default_rng(4101)
+    for t, g in ((.05, .55), (.85, .7), (1.62, .85), (2.45, 1)): put(o, tone(hit(s, .08, .13, .28, .62), 35, 600), t, g); put(o, thump(.2, 85, 50, 26), t, .6*g); put(o, tone(hit(q, 1.75, 1.78, .10, .8), 150, 1800), t+.07, .22*g); put(o, noise0(int(r.integers(1e9)), .14, 500, 2600)*np.exp(-np.arange(int(.14*SR))/SR*30), t+.02, .16*g)
+    return wall(o, 650, .16), .7
+HITS = ((0, .06), (.19, .27), (.42, .50), (.58, .68), (.83, .93))        # the five blows in the recording of a man pounding on a wooden door
+def blow(i, k, n=.26): return hit(load('L_pound'), *HITS[i], n, k)
+def leaf(o, t, g, rattle):              # one blow on the front door: the fist, the boards, and everything loose on it
+    return [put(o, thump(.22, 150, 68, 20), t, .55*g), put(o, tone(hit(load('L_metalpiece'), 0, .12, .16, 1.7), 900, 7000), t+.012, .16*rattle), put(o, tone(hit(load('L_latch'), 0, .02, .12, .75), 300, 6000), t+.02, .5*rattle), put(o, tone(hit(load('L_creepy'), .1, .3, .22, 1.7), 200, 2600), t+.006, .22*rattle)]
+def knuckles(o, t, g, k): put(o, tone(blow(1, 1.55*k, .10), 260, 5200), t, g); put(o, tone(noise0(int(t*1e5)+7, .03, 700, 3200)*np.exp(-np.arange(int(.03*SR))/SR*190), 500, 4000), t, .5*g); put(o, thump(.12, 240, 165, 42), t, .55*g)
+@clip
+def Knock_1():                          # three, polite
+    o = new(1.7); [knuckles(o, t, g, k) for t, g, k in ((.004, .9, 1), (.36, .8, .97), (.72, 1, 1.02))]; return shape(o, (0, 1), (1.4, 1), (1.698, 0)), .42
+@clip
+def Knock_2():                          # four, firm
+    o = new(1.7)
+    for t, g, k in ((.004, .9, .92), (.29, .9, .9), (.58, 1, .93), (.86, 1, .88)): knuckles(o, t, g, k); leaf(o, t, .35*g, .12)
+    return shape(o, (0, 1), (1.4, 1), (1.698, 0)), .60
+@clip
+def Knock_3():                          # five with the side of the fist
+    o = new(1.8)
+    for i, (t, g) in enumerate(((.004, .85), (.23, .9), (.45, .9), (.67, 1), (.88, 1))): put(o, blow(i, 1.08), t, g); leaf(o, t, .7*g, .35)
+    return shape(np.tanh(peak(o)*1.6), (0, 1), (1.5, 1), (1.798, 0)), .78
+def pound(times, drive, level):
+    o = new(times[-1][0]+.75)
+    for t, i, k, g in times: put(o, blow(i, k, .34), t, g); leaf(o, t, 1.0*g, .9)
+    return shape(np.tanh(peak(o)*drive), (0, 1), (times[-1][0]+.45, 1), (times[-1][0]+.748, 0)), level
+CLIPS['Pound_1'] = lambda: pound(((.004, 1, .94, .9), (.21, 2, .92, .95), (.40, 3, .95, .9), (.61, 4, .90, 1), (.80, 2, .94, .95), (1.0, 1, .88, 1)), 2.4, .90)
+CLIPS['Pound_2'] = lambda: pound(((.004, 4, .86, 1), (.17, 1, .90, .9), (.33, 2, .86, 1), (.50, 3, .90, .95), (.66, 4, .84, 1), (.85, 2, .88, .95), (1.02, 1, .84, 1), (1.30, 4, .74, 1.25)), 3.6, .97)
+@clip
+def Latch_Open():                       # the latch at 0, then the door comes open on a dry hinge
+    o = new(1.5); put(o, tone(hit(load('L_latch'), 0, .02, .30, .8), 120, 9000), 0, 1); put(o, tone(hit(load('L_latch'), 0, .02, .16, 1.3), 300, 9000), .035, .4); put(o, thump(.15, 140, 80, 30), .02, .4); c = load('L_creak'); i = 2.25; put(o, peak(run(c, i, line(1.1, (0, 1.5), (.5, 1.25), (1.1, 1.0))))*line(1.1, (0, 0), (.08, .8), (.7, .6), (1.1, 0)), .16, .5); put(o, noise0(4131, 1.1, 90, 700)*line(1.1, (0, 0), (.4, 1), (1.1, 0)), .15, .16); return shape(o, (0, 1), (1.2, 1), (1.498, 0)), .75
+@clip
+def Crowbar_Swing(): s = load('L_swing'); o = new(.45); m = int(.44*SR); put(o, noise0(4141, .44, 180, 1500)*np.exp(-((np.arange(m)/SR-.21)/.075)**2), 0, 1); put(o, noise0(4142, .44, 1200, 5000)*np.exp(-((np.arange(m)/SR-.235)/.045)**2), 0, .35); put(o, tone(hit(s, 0, .4, .2, .8), 100, 6000), .12, .45); return o, .8
+@clip
+def Blow():                             # the world stops here: at 0.004 s
+    o = new(1.3); put(o, hit(load('L_deeppunch'), 0, .06, .2, .72), .004, 1); put(o, thump(.8, 120, 34, 6), .004, 1.1); put(o, tone(hit(load('L_bodyslam'), .08, .13, .3, .8), 40, 2200), .006, .8); put(o, tone(hit(load('L_ironthick'), 0, .02, .16, .6), 200, 3500), .004, .28); put(o, tone(hit(load('L_wood_sawdust'), 1.75, 1.78, .05, .7), 300, 5000), .004, .5); return shape(np.tanh(peak(o)*2.6), (0, 1), (.8, .8), (1.298, 0)), .97
+@clip
+def Body_Fall():                        # knees at 0.03 s, the rest of him at 0.34 s, an arm at 0.62 s
+    o = new(1.4); s = load('L_bodyslam')
+    for t, k, g in ((.03, .8, .55), (.34, .58, 1), (.62, 1.1, .35)): put(o, tone(hit(s, .08, .13, .32, k), 35, 1500), t, g); put(o, thump(.3, 95*k, 42, 15), t, .7*g); put(o, tone(blow(2, .6*k+.2, .25), 50, 900), t, .4*g)
+    return wall(shape(o, (0, 1), (1.1, 1), (1.398, 0)), 900, .2), .8
+@clip
+def Taken():                            # 7 s, heard by a man who is hardly there: dragged over boards, then gravel; the van's door slides and slams at 3.6 s; it drives away
+    o = new(7); d = load('L_dodge'); r = np.random.default_rng(4161); z = load('L_garage')
+    for t, l, lo, hi, g in ((.1, .75, 80, 700, .8), (1.05, .75, 80, 700, .75), (2.0, .85, 200, 1600, .6)): m = int(l*SR); put(o, noise0(int(r.integers(1e9)), l, lo, hi)*np.hanning(m)*(.6+.4*np.interp(np.arange(m), np.arange(0, m+900, 900), r.uniform(0, 1, len(np.arange(0, m+900, 900))))), t, g); put(o, thump(.2, 80, 45, 18), t+l*.9, .4)
+    put(o, peak(cut(z, 9.0, 9.75, .05, .05)), 2.95, .75); put(o, hit(load('L_creepy'), .1, .3, .7, .8), 3.6, .95); put(o, thump(.5, 85, 38, 9), 3.6, .9); put(o, tone(peak(pitch(made('Car_Door_Shut'), .85)), 30, 1500), 4.15, .5)
+    e = peak(tone(run(d, 9.0, line(2.9, (0, 1), (.6, 1), (1.4, 1.35), (2.0, 1.2), (2.9, 1.6))), 30, 1400)); put(o, e*line(2.9, (0, 0), (.15, .8), (1.3, .9), (2.9, 0)), 4.1, .8); f = line(7, (0, 900), (3.5, 620), (7, 220)); a, b, c = tone(o, 30, 900), tone(o, 30, 500), tone(o, 30, 240); q = np.arange(len(o))/len(o); o = a*np.clip(1-2*q, 0, 1)+b*(1-np.abs(2*q-1))+c*np.clip(2*q-1, 0, 1); return shape(o, (0, .9), (4.5, .8), (6.9, 0), (7, 0)), .72
+@clip
+def Sofa_Rise():                        # springs and cloth
+    o = new(1.4); s = load('L_creak'); put(o, noise0(4171, 1.1, 300, 2600)*line(1.1, (0, 0), (.15, .7), (.4, .3), (.65, .9), (1.1, 0)), .05, .30); put(o, tone(peak(run(s, 6.05, line(.7, (0, .55), (.7, .75)))), 180, 2600)*line(.7, (0, 0), (.1, 1), (.7, 0)), .1, .35); put(o, thump(.25, 90, 55, 20), .62, .45); return shape(o, (0, 1), (1.2, 1), (1.398, 0)), .5
+# ---- scene 3, the church. Church_Scare: something comes down (0 to 0.22 s), it is on their face, and screams until 1.42 s, coming closer at 0.66 and 1.08. Then nothing but ringing ears.
+# The times are the ones of CeilingScare. A little girl howling, played slower and doubled, is the voice; an owl and an orc roughen it
+@clip
+def Church_Scare():
+    o = new(4.6); H, E = .22, 1.42; n = int((E-H)*SR); s = np.arange(n)/SR
+    put(o, peak(pitch(load('L_swing'), .55)), 0, .5); put(o, peak(cut(load('b_1400'), 10.45, 10.75, .02, .02))[::-1], .0, .35)
+    v = new(E-H); g = lambda name, a, k: peak(pitch(cut(load(name), a, a+(E-H)*k+.05, .004, .02), k))
+    put(v, g('b_1663', .10, .80), 0, 1.0); put(v, g('b_1662', .20, .62), 0, .85); put(v, g('b_1663', .13, 1.19), .01, .55); put(v, g('b_1400', 5.2, .74), .0, .6); put(v, g('L_orc', .1, 1.25), .0, .55)
+    v = np.tanh(peak(v)*3.2)*(1+.45*np.sin(2*np.pi*67*s+2*np.sin(2*np.pi*9*s)))          # 67 beats a second: what makes a scream sound like one
+    v *= np.interp(s, (0, .30, .43, .46, .72, .85, .88, 1.19, 1.2), (.95, .80, .62, 1, .85, .68, 1.1, 1.25, 0)); put(o, band(v, 160, 12000), H, .95)
+    put(o, peak(cut(load('L_slasher'), 0, 1.0, .001, .4)), H, 1.0); put(o, peak(cut(load('L_paranoia'), 0, 1.15, .001, .2)), H, .8); put(o, thump(.7, 70, 34, 6), H, .9)
+    for t, k in ((.66, 1.05), (1.08, .85)): put(o, peak(pitch(load('L_grit'), k)), t, .55); put(o, peak(cut(load('L_slasher'), 0, .3, .001, .15)), t, .5)
+    o = np.tanh(peak(o)*2.3); o[int(E*SR):] = 0
+    q = np.arange(int(3.0*SR))/SR; put(o, (np.sin(2*np.pi*3950*q)+.5*np.sin(2*np.pi*4015*q))*np.minimum(q/.02, 1)*np.exp(-q*1.5), E, .035); return o, .98
+# Necklace_Laid: a chain running into a metal cup (0 to 0.8 s), and the cup rings on. Offering's Lower Time follows it
+@clip
+def Necklace_Laid():
+    o = new(3.2); c = peak(load('b_0361')); put(o, peak(cut(c, .12, .85, .05, .25)), .05, .28); hit = peak(cut(load('L_spade'), 0, .3, .001, .2))
+    def ring(f, d, g): q = np.arange(int(2.4*SR))/SR; return sum(a*np.sin(2*np.pi*f*k*q+k)*np.exp(-q*d*(.6+.5*k)) for k, a in ((1, 1), (1.006, .8), (2.71, .45), (5.18, .2)))*np.minimum(q/.001, 1)*g
+    for t, g in ((.10, .3), (.22, .22), (.31, .34), (.43, .2), (.52, .3), (.66, .25), (.80, 1)): put(o, ring(1240, 1.9, g), t, .16); put(o, pitch(hit, 1.25), t, .10*g)
+    return band(o, 200, 11000), .6
 def ending():
     for n, f in CLIPS.items():
         if not ONLY or n in ONLY.split(','): save(n, *f())
@@ -453,7 +579,7 @@ x = np.tanh(peak(o)*2.4); a, b, f = int(1.12*SR), int(1.82*SR), int(.05*SR); k =
 save('Spider_Scare', np.concatenate([x[:a], x[a:a+f]*(1-k)+x[b:b+f]*k, x[b+f:]]), .97)
 # The front door: a big old key in a gate lock (the bolt goes over at about 1 s), and the key being picked up
 save('Key_Turn', np.tanh(peak(cut(load('b_0378'), .25, 1.85, .01, .2))*4)); save('Key_Pickup', np.tanh(peak(cut(load('b_0445'), .10, .95, .005, .15))*3), .8)
-# Shade_Crack: a neck breaking in three jerks, at 0, 0.28 and 0.46 s, with the bones grinding in between. Not used now: kept for the bone snap in scene 7
+# Shade_Crack: a neck breaking in three jerks, at 0, 0.28 and 0.46 s, with the bones grinding in between. Not used now
 r = np.random.default_rng(152); o = np.zeros(int(1.5*SR)); ice, stab, whip, axe, branch = (peak(load(n)) for n in ('L_icecrack', 'L_dagger', 'L_whip', 'L_axe', 'L_branch'))
 def blow(x, a, b, n):                    # the loudest hit between a and b, from just before its peak, n seconds long
     n = min(n, b-a-.01); x = x[int(a*SR):int(b*SR)]; i = max(0, int(np.argmax(np.abs(x[:len(x)-int(n*SR)])))-int(.002*SR)); return cut(peak(x[i:i+int(n*SR)]), 0, n, .0005, n*.5)

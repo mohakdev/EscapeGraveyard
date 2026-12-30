@@ -1,5 +1,5 @@
 """Graveyard model set -> FBX. Run: Blender -b -P make_models.py -- OUTDIR   (OUTDIR/Textures must exist)
-ONLY=getaway_car,stranger builds just those functions. The ending's models are in ending_models.py, ending_stranger.py and ending_road.py, those of the devil's skull in scene8_rooms.py and scene8_figures.py.
+ONLY=getaway_car,stranger builds just those functions. The ending's models are in ending_models.py, ending_stranger.py and ending_road.py, those of the devil's skull in scene8_rooms.py and scene8_figures.py, the house of Scene 0 in scene0_house.py, the chalices of Scene 3 in scene3_things.py.
 Blender: Z up, fronts face -Y (becomes +Z / forward in Unity). 1 unit = 1 m."""
 import bpy, bmesh, sys, os, math, random
 from math import sin, cos, pi, radians
@@ -8,7 +8,7 @@ from mathutils.geometry import tessellate_polygon
 OUT = sys.argv[sys.argv.index('--')+1]; TEX = OUT+'/Textures'; HERE = os.path.dirname(os.path.abspath(__file__))
 ONLY = [n for n in os.environ.get('ONLY', '').split(',') if n]
 TILE = dict(Stone=2, StoneBrick=2, RoofSlate=2, Wood=1.5, Iron=1, Gold=1, Bark=1, Grass=5, Gravel=1.5, Pavement=2, StainedGlass=1, Asphalt=4, CarPaintRed=2, CarPaintBlue=2, CarPaintGreen=2, CarPaintCream=2, CarGlass=1.5, Rubber=.5, Needles=1.2, Feather=.4, LinePaint=1.5, LampGlass=1, CarPaintCleanRed=2, CarPaintCleanBlue=2, CarPaintCleanSilver=2, CarPaintCleanBlack=2, CarGlassClean=1.5, Chrome=1, Cloth=1.2,
-            PetalDead=.2, PetalPale=.2, StemDead=.2, Plush=.4, ToyRed=.4, ToyBlue=.4, ToyYellow=.4, Porcelain=.4, Paper=.3, Leather=.3, BottleGlass=.4, ChurchBrick=4, Bone=.4, Embers=.6, Eyes=1, Dirt=2, Skin=.25, Leaf=.3, BrickRed=2, Fieldstone=3, Limestone=2, PlasterGreen=5, PlasterCream=4, Wallpaper=2.4, FloorTiles=2, WallTiles=1.2, FloorBoards=2.4, FloorSlabs=3, SkinDead=1.1, PageText=.3, PageEdge=.12, BookRed=.3, BookBlue=.3, BookGreen=.3, CoatWool=.35, Ticking=.3, RatFur=.12,
+            PetalDead=.2, PetalPale=.2, StemDead=.2, Plush=.4, ToyRed=.4, ToyBlue=.4, ToyYellow=.4, Porcelain=.4, Paper=.3, Leather=.3, BottleGlass=.4, ChurchBrick=4, Bone=.4, Embers=.45, Eyes=1, Dirt=2, Skin=.25, Leaf=.3, BrickRed=2, Fieldstone=3, Limestone=2, PlasterGreen=5, PlasterCream=4, Wallpaper=2.4, FloorTiles=2, WallTiles=1.2, FloorBoards=2.4, FloorSlabs=3, SkinDead=1.1, PageText=.3, PageEdge=.12, BookRed=.3, BookBlue=.3, BookGreen=.3, CoatWool=.35, Ticking=.3, RatFur=.12,
             SeatVinyl=.42, DashPlastic=.32, Headliner=.5, Carpet=.4, BurialSuit=.35, SkinDried=.5, CarWindow=1.2)  # metres per repeat
 bpy.ops.wm.read_factory_settings(use_empty=True)
 MATS = {}
@@ -84,8 +84,9 @@ def export(fname, objs):
         bake_space_transform=True, mesh_smooth_type='FACE', path_mode='RELATIVE', bake_anim=False)
     t = sum(len(p.vertices)-2 for o in objs for p in o.data.polygons); print(f'MODEL {fname}: {len(objs)} obj, {t} tris')
     for o in objs: bpy.data.objects.remove(o)
-def text(m, s, size, x, y, z, depth, mat='Iron'):           # raised lettering on a front (-Y) face
-    c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.size = size; c.align_x = 'CENTER'; c.resolution_u = 1; c.extrude = depth
+def text(m, s, size, x, y, z, depth, mat='Iron', font=None, fat=0):      # raised lettering on a front (-Y) face. font: a file in Assets/Fonts; fat: how much bolder
+    c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.size = size; c.align_x = 'CENTER'; c.resolution_u = 1; c.extrude = depth; c.offset = fat
+    if font: c.font = bpy.data.fonts.load(os.path.join(HERE, '..', '..', 'Assets', 'Fonts', font), check_existing=True)
     o = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update()
     me = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.verts.index_update()
     m.add([(x+v.co.x, y-v.co.z, z+v.co.y) for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces], mat); bm.free(); bpy.data.objects.remove(o)
@@ -591,6 +592,7 @@ def morgue(m, xf, X0, cw, cols, FL):            # refrigerated cabinet, 3 high a
             for z in (.12, h-.24): d.box(-.03, .14, -.092, -.06, z, z+.12, 'Iron'); d.lathe([(.018, z-.015), (.018, z+.135)], 8, 'Iron', (-.012, -.085))
             d.box(2*w-.2, 2*w-.1, -.1, -.06, .36, .56, 'Iron'); d.box(2*w-.17, 2*w-.13, -.13, -.09, .4, .44, 'Iron'); d.box(2*w-.17, 2*w-.13, -.135, -.115, .2, .44, 'Iron'); d.box(2*w-.06, 2*w+.02, -.1, -.06, .38, .5, 'Iron')      # lever latch
             d.box(w-.15, w+.15, -.09, -.075, .68, .82, 'Iron'); d.box(w-.135, w+.135, -.094, -.088, .695, .805, 'Paper')
+            text(d, str((2-q)*cols+c+1), .120, w, -.0943, .714, .0004, 'Rubber', 'IMFeENrm28P.ttf', .0018)      # its number in printer's ink: 1 is top left, as in the Mortuary Register
             part(d, f'Hatch_{c+1}_{q+1}', xf, X0+cw*(c+.5)-w, 1.3, FL+.18+q*1.02); t = M()
             a = .41; t.box(-a, a, .03, 2.08, .10, .125, 'Chrome'); t.box(-a, -a+.02, .03, 2.08, .12, .17, 'Chrome'); t.box(a-.02, a, .03, 2.08, .12, .17, 'Chrome')
             for y in (.03, 2.06): t.box(-a, a, y, y+.02, .12, .17, 'Chrome')
@@ -651,7 +653,7 @@ def mortuary():                                 # the dead house, 9.6 x 29 m: ga
     def pend(n, x, y, zc, z, r=.34):            # the bulb is its own object so its glow can flicker with that room's light
         m.tube([(x, y, zc), (x, y, z+.2)], [.012, .012], 4, 'Iron'); m.lathe([(.05, z+.25), (r, z+.02), (r-.02, z), (.04, z+.2)], 10, 'Iron', (x, y))
         g = M(); g.lathe([(.03, .1), (.09, 0), (.07, -.1), (.01, -.13)], 7, 'LampGlass'); bulbs.append(obj(g.mesh('Mortuary_Bulb_'+n), loc=(x, y, z+.08)))
-    pend('Hall', 0, -6.2, CG, 3.8); pend('Cold', 0, 10.8, CG, 3.7); pend('Corridor', 0, 2.0, CW, 3.2, .26); pend('Autopsy', -2.6, 3.9, CW, 2.75, .5); pend('Office', -2.7, CY, CW, 3.0); pend('Coffins', 2.6, 4.3, CW, 3.0)
+    pend('Hall', 0, -6.2, CG, 3.8); pend('Cold', 0, 10.8, CG, 3.7); pend('Corridor', 0, 1.1, CW, 3.2, .26); pend('Autopsy', -2.6, 3.9, CW, 2.75, .5); pend('Office', -2.7, CY, CW, 3.0); pend('Coffins', 2.6, 4.3, CW, 3.0)
     # ---- entrance hall
     m.box(-.85, .85, -8.2, -4.1, FL, FL+.015, 'Cloth')
     m.box(1.92, 2.75, -7.0, -4.6, 1.2, 1.27, 'Wood'); xf = face(2.62, -5.8, pi/2); shell(m, xf, -1.1, 1.1, 0, .62, FL, 1.2, 'Wood', (-.367, .367), (.95,))
@@ -736,7 +738,7 @@ def mortuary():                                 # the dead house, 9.6 x 29 m: ga
     # ---- cold storage: 5 x 3 drawers along the +X wall, one left open
     m.xf = turn(W-T-3.5, 10.85, -pi/2); morgue(m, m.xf.copy(), -3.05, 1.22, 5, FL); m.xf = Matrix()
     for i in range(7): m.box(-.3+i*.09, -.26+i*.09, 10.5, 11.1, FL, FL+.012, 'Iron')                         # floor drain
-    # ---- crematorium: brick furnace under the chimney, loading tray, urns, ash
+    # ---- crematorium: brick furnace under the chimney, loading tray, urns
     f0, f1 = 17.7, K-T; mouth = arcdoor(.55, 1.0, 1.65, .4)
     m.prism([(-1.5, FL), (1.5, FL), (1.5, 2.7), (-1.5, 2.7)], f0, f0+.3, 'Y', 'BrickRed', [mouth]); B(-1.5, -.7, f0+.3, f1, FL, 2.7, 'BrickRed'); B(.7, 1.5, f0+.3, f1, FL, 2.7, 'BrickRed'); B(-.7, .7, f0+.3, f1, FL, .95, 'BrickRed'); B(-.7, .7, f0+.3, f1, 2.1, 2.7, 'BrickRed')
     m.prism([(x*1.22, 1+(z-1)*1.13) for x, z in mouth], f0-.05, f0+.02, 'Y', 'Iron', [mouth]); B(-1.6, 1.6, f0-.08, f1, 2.7, 2.82, 'Stone'); B(-.6, .6, 18.1, 19.3, 2.8, 12.4, 'BrickRed'); B(-.72, .72, 17.98, 19.42, 12.4, 12.65, 'Stone'); B(-.35, .35, 18.35, 19.05, 12.6, 13.1, 'Iron')
@@ -744,14 +746,26 @@ def mortuary():                                 # the dead house, 9.6 x 29 m: ga
     for x in (-.3, .27): m.box(x, x+.05, f0-1.9, f0+.7, .98, 1.03, 'Chrome')
     m.box(-.33, .33, f0-1.9, f0+.6, 1.03, 1.06, 'Chrome')
     for x in (-.28, .24): m.box(x, x+.04, f0-1.8, f0-1.76, FL, .98, 'Chrome'); m.box(x, x+.04, f0-.3, f0-.26, FL, .98, 'Chrome')
-    m.lathe([(.75, FL-.02), (.55, FL+.12), (.25, FL+.26), (.02, FL+.32)], 11, 'Gravel', (2.6, 18.7)); R = random.Random(9)
+    R = random.Random(9)
     for z in (1.0, 1.55, 2.1):                  # shelves of urns
         B(-W+T, -W+T+.34, 14.7, 17.3, z, z+.05, 'Wood', True)
         for i in range(6):
             if R.random() > .16: r = R.uniform(.075, .1); m.lathe([(r*.6, z+.05), (r, z+.17), (r*.95, z+.24), (r*.45, z+.29), (r*.55, z+.31), (.01, z+.36)], 8, R.choice(('Porcelain', 'Iron', 'Leather')), (-W+T+.18, 14.95+i*.42))
     for x in (3.2, 3.9): m.tube([(x, 14.45, 1.75), (x+.05, 14.4, FL)], [.018, .018], 5, 'Wood'); m.box(x-.12, x+.14, 14.36, 14.42, FL, FL+.34, 'Iron')
-    g = M(); R = random.Random(3)
-    for i in range(16): x, y, r = R.uniform(-.55, .55), R.uniform(f0+.35, f1-.2), R.uniform(.09, .2); g.lathe([(r, .93), (r*.8, .95+r*.5), (.01, .95+r*.8)], 5, 'Embers', (x, y), R.random())
+    # the fire bed: hot ash heaped against the back and the sides, broken charcoal lying on it, burnt low where the tray goes in
+    g = M(); R = random.Random(3); y0, y1 = f0+.04, f1; tray = lambda x, y: (1-smooth(.34, .52, abs(x)))*(1-smooth(f0+.60, f0+.85, y))
+    bed = lambda x, y: .945+(.05+.20*smooth(f0+.55, y1, y)+.09*smooth(.30, .68, abs(x))*smooth(f0+.1, f0+.4, y)+.05*noise.noise(V((x*5, y*5, 1.7))))*(1-.85*tray(x, y))
+    nx, ny = 18, 26; at = [(-.7+1.4*i/nx, y0+(y1-y0)*j/ny) for j in range(ny+1) for i in range(nx+1)]; g.add([(x, y, bed(x, y)) for x, y in at], [[j*(nx+1)+i, j*(nx+1)+i+1, (j+1)*(nx+1)+i+1, (j+1)*(nx+1)+i] for j in range(ny) for i in range(nx)], 'Embers')
+    def coal(x, y, r, mat):                     # one broken lump: the hull of a few points on a squashed ball
+        t = Matrix.Rotation(R.uniform(0, 2*pi), 3, 'Z')@Matrix.Rotation(R.uniform(-.5, .5), 3, 'X'); q = (R.uniform(.9, 1.35), R.uniform(.65, .95), R.uniform(.5, .75)); bm = bmesh.new()
+        for _ in range(15): n = V((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, 1))).normalized(); bm.verts.new(t@V([n[k]*q[k]*r*R.uniform(.82, 1) for k in range(3)])+V((x, y, bed(x, y)+r*.28)))
+        h = bmesh.ops.convex_hull(bm, input=bm.verts); bmesh.ops.delete(bm, geom=list({v for v in h['geom_interior']+h['geom_unused'] if isinstance(v, bmesh.types.BMVert)}), context='VERTS'); bm.verts.index_update()
+        g.add([v.co.copy() for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces], mat); bm.free()
+    n = 0
+    while n < 430:
+        x, y = R.uniform(-.64, .64), R.uniform(y0+.05, y1-.05); near = tray(x, y)
+        if near > .3 and R.random() < .75: continue
+        coal(x, y, R.uniform(.022, .034) if near > .3 else R.choice((.035, .045, .055, .065, .08, .095))*R.uniform(.85, 1.15), 'Embers' if R.random() < .10 else 'Rubber'); n += 1
     bulbs.append(obj(g.mesh('Mortuary_Embers')))
     def room(p):                                # wall covering by room; None inside the walls and outdoors
         x, y, z = p
@@ -1024,7 +1038,7 @@ def church_props():                             # stands on the nave floor; same
     # altar on two steps, player can walk round the back of it
     m.box(-2.0, 2.0, 5.9, 7.7, FL-.02, FL+.16, 'Stone'); m.box(-1.0, 1.0, 6.75, 7.4, FL+.16, FL+.98, 'ChurchBrick'); m.box(-1.25, 1.25, 6.6, 7.55, FL+.98, FL+1.12, 'Stone')
     z = FL+1.12; m.box(-.55, .55, 6.57, 7.58, z, z+.012, 'Cloth'); m.box(-.55, .55, 6.565, 6.585, z-.5, z+.012, 'Cloth')
-    skull(m, 0, 6.95, z+.012, 1.25); m.lathe([(.05, z+.01), (.02, z+.06), (.09, z+.12), (.11, z+.2), (.1, z+.2), (.02, z+.13)], 9, 'Iron', (.36, 6.85))
+    skull(m, 0, 7.18, z+.012, 1.25)       # at the back: the chalices stand along the front
     for x in (-1.0, -.8, .82, 1.03): candles(m, x, 7.1, z, 3, .1, R)
     for sx in (-1, 1):                          # standing candelabra
         for y in (6.3, 4.9):
@@ -1604,6 +1618,19 @@ def corpse(name, seed, sheets, tag, cut, hair, arm_out=False, face=False):      
     if len(objs) > 1: join(objs)
     export(name, [B])
 def bodies(): corpse('Body_Autopsy', 5, [(.02, -.74, .46, .0164)], False, True, 0, face=True); corpse('Body_Sheeted', 11, [(.99, -.80, .46, .0164)], True, False, 0); corpse('Body_Uncovered', 23, [(.36, -.78, .46, .0164)], True, False, 0, face=True); corpse('Body_ArmOut', 31, [(.99, -1.02, .46, .0164)], False, False, 0, True)
+def player_leg(side, cloth='CoatWool'):         # one of the player's own legs, -1 left, 1 right: pivot at the hip, sole 0.93 m below it, toes towards -Y
+    m = M(); R = random.Random(52+side); Z = [0]; rs = []
+    while Z[-1] > -.80: Z.append(Z[-1]-R.uniform(.022, .040))
+    Z = Z[:-1]+[-.812, -.832, -.846, -.852]
+    for j, z in enumerate(Z):
+        r = curve([(-.86, .061), (-.80, .060), (-.70, .058), (-.60, .062), (-.50, .062), (-.44, .064), (-.25, .078), (0, .092)], z)*(1.03 if j % 2 else .975)*(.985 if j == len(Z)-1 else 1); y = curve([(-.86, .012), (-.62, .012), (-.46, -.012), (-.2, 0), (0, .004)], z)+R.uniform(-.0015, .0015)
+        rs.append([(r*cos(2*pi*k/18)*(1+.012*sin(k*2.3+j)), y+r*1.06*sin(2*pi*k/18), z+.006*sin(2*pi*k/18+j*1.7)) for k in range(18)])
+    m.rings(rs, cloth); m.tube([(0, .012, -.80), (0, .010, -.86), (0, .002, -.895)], [.047, .046, .044], 14, 'Leather'); shoe = []; sole = []
+    for y, w_, h, x in ((.090, .020, .052, 0), (.080, .032, .078, 0), (.045, .0375, .098, 0), (0, .0375, .104, 0), (-.045, .0385, .088, .001), (-.095, .0455, .066, .003), (-.140, .0460, .056, .004), (-.172, .0370, .047, .002), (-.192, .0200, .034, 0)):
+        shoe.append([(-side*x+w_*(abs(cos(t))**.8)*(1 if cos(t) > 0 else -1), y, -.915+h*.5+h*.5*sin(t)) for t in [2*pi*k/14 for k in range(14)]]); sole.append([(-side*x+(w_+.004)*q, y-(.004 if y < 0 else -.004), z) for q, z in ((-1, -.93), (1, -.93), (1, -.908), (-1, -.908))])
+    m.rings(shoe, 'Leather'); m.rings(sole, 'Rubber')
+    for k in range(5): y = -.022-.021*k; z = -.915+curve([(-.14, .056), (-.095, .066), (-.045, .088), (0, .104)], y)-.001; m.tube([(-.017, y-.004, z-.006), (0, y, z), (.017, y+.004, z-.006)], [.0022]*3, 5, 'Rubber')
+    o = obj(m.mesh(f'Player_Leg_{"L" if side < 0 else "R"}')); wrap(o, (cloth, 'Leather'), 0, 0, .065, 'Z'); return o
 def cot_hand():                                 # what is under the guard's cot, and the player's own legs for it to take hold of. Both only show during GrabScare
     # Grab_Hand: a dead arm 0.95 m long, reaching towards -Y. Pivot in the middle of the ankle it grips, which stands along Z. The mesh is closed; the shape keys Open_0 (first finger) to Open_4 (thumb) each open one finger
     S_ = (0, .14, .28, .38, .50, .62, .72, .82, .90, .96, 1); K_ = (.72, .98, .93, 1.10, .90, .92, 1.08, 1.0, .90, .66, .22); RA = .046
@@ -1646,19 +1673,7 @@ def cot_hand():                                 # what is under the guard's cot,
     export('Grab_Hand', [H])
     # Player_Leg_L, _R: pivot at the hip, sole 0.93 m below it, toes towards -Y. Dark trousers over a work boot. Player_Hem: the bottom of their jacket, between the hips, so the legs don't end in mid-air
     legs = []; m = M(); R = random.Random(60); m.rings([[(a*(1+R.uniform(-.02, .02))*cos(2*pi*k/22), b*(1+R.uniform(-.02, .02))*sin(2*pi*k/22), z+(.008*sin(k*1.9) if j == 0 else 0)) for k in range(22)] for j, (z, a, b) in enumerate(((-.17, .205, .150), (-.155, .212, .156), (-.05, .205, .150), (.08, .185, .135), (.22, .19, .14), (.34, .20, .15)))], 'Leather'); m.tube([(0, -.158, z) for z in (-.16, -.05, .08, .2, .33)], [.006]*5, 5, 'Chrome'); o = obj(m.mesh('Player_Hem')); wrap(o, ('Leather',), 0, 0, .18, 'Z'); legs.append(o)
-    for side in (-1, 1):
-        m = M(); R = random.Random(52+side); Z = [0]; rs = []
-        while Z[-1] > -.80: Z.append(Z[-1]-R.uniform(.022, .040))
-        Z = Z[:-1]+[-.812, -.832, -.846, -.852]
-        for j, z in enumerate(Z):
-            r = curve([(-.86, .061), (-.80, .060), (-.70, .058), (-.60, .062), (-.50, .062), (-.44, .064), (-.25, .078), (0, .092)], z)*(1.03 if j % 2 else .975)*(.985 if j == len(Z)-1 else 1); y = curve([(-.86, .012), (-.62, .012), (-.46, -.012), (-.2, 0), (0, .004)], z)+R.uniform(-.0015, .0015)
-            rs.append([(r*cos(2*pi*k/18)*(1+.012*sin(k*2.3+j)), y+r*1.06*sin(2*pi*k/18), z+.006*sin(2*pi*k/18+j*1.7)) for k in range(18)])
-        m.rings(rs, 'CoatWool'); m.tube([(0, .012, -.80), (0, .010, -.86), (0, .002, -.895)], [.047, .046, .044], 14, 'Leather'); shoe = []; sole = []
-        for y, w_, h, x in ((.090, .020, .052, 0), (.080, .032, .078, 0), (.045, .0375, .098, 0), (0, .0375, .104, 0), (-.045, .0385, .088, .001), (-.095, .0455, .066, .003), (-.140, .0460, .056, .004), (-.172, .0370, .047, .002), (-.192, .0200, .034, 0)):
-            shoe.append([(-side*x+w_*(abs(cos(t))**.8)*(1 if cos(t) > 0 else -1), y, -.915+h*.5+h*.5*sin(t)) for t in [2*pi*k/14 for k in range(14)]]); sole.append([(-side*x+(w_+.004)*q, y-(.004 if y < 0 else -.004), z) for q, z in ((-1, -.93), (1, -.93), (1, -.908), (-1, -.908))])
-        m.rings(shoe, 'Leather'); m.rings(sole, 'Rubber')
-        for k in range(5): y = -.022-.021*k; z = -.915+curve([(-.14, .056), (-.095, .066), (-.045, .088), (0, .104)], y)-.001; m.tube([(-.017, y-.004, z-.006), (0, y, z), (.017, y+.004, z-.006)], [.0022]*3, 5, 'Rubber')
-        o = obj(m.mesh(f'Player_Leg_{"L" if side < 0 else "R"}')); wrap(o, ('CoatWool', 'Leather'), 0, 0, .065, 'Z'); legs.append(o)
+    legs += [player_leg(side) for side in (-1, 1)]
     export('Player_Legs', legs)
 def lenora():                                   # a necklace left on a grave, and the name for the cross there
     from mathutils.bvhtree import BVHTree
@@ -1773,6 +1788,18 @@ def padlock():                                  # four-number padlock hanging on
     m = M(); m.box(-.02, .02, .0235, .027, .046, .1, 'Iron'); m.tube([(0, .008+.016*cos(2*pi*k/14), .0765+.016*sin(2*pi*k/14)) for k in range(15)], [.0024]*15, 6, 'Iron'); P.append(obj(m.mesh('Padlock_Hasp')))
     export('Padlock', P)
 
+def waking_body():                              # what the player sees of themselves as they wake on the slab. Pivots at the hips, standing up, front faces -Y. Unity bends the legs (WakingBody)
+    m = M(); R = random.Random(60); n = 28          # the bottom of the jacket, with creases across the lap
+    def ring(z, a, f, b, w=.012): return [(a*(1+R.uniform(-w, w))*cos(2*pi*k/n), (b if sin(2*pi*k/n) > 0 else f)*(1+R.uniform(-w, w))*sin(2*pi*k/n), z+.004*sin(k*1.9)) for k in range(n)]
+    m.rings([ring(*q) for q in ((-.115, .188, .118, .12), (-.100, .196, .126, .13), (-.05, .192, .128, .13), (.0, .186, .124, .125), (.06, .178, .118, .12), (.12, .176, .118, .12))], 'Leather'); m.tube([(0, -.128, z) for z in (-.105, -.05, 0, .06, .11)], [.005]*5, 6, 'Chrome'); hem = obj(m.mesh('Waking_Hem'))
+    m = M(); m.rings([ring(*q) for q in ((.05, .178, .110, .110), (.075, .187, .118, .11), (.10, .182, .112, .11), (.16, .184, .114, .11), (.19, .180, .108, .11), (.25, .188, .114, .11), (.31, .194, .116, .11), (.37, .200, .116, .11), (.43, .204, .108, .11), (.48, .196, .092, .10), (.52, .150, .072, .085), (.55, .092, .062, .070))], 'Leather')
+    m.tube([(0, -curve([(.05, .114), (.10, .116), (.19, .112), (.31, .120), (.40, .116), (.48, .096), (.53, .070)], z), z) for z in (.05, .10, .16, .22, .28, .34, .40, .45, .49, .53)], [.0055]*10, 6, 'Chrome')      # zip
+    c = [(.088*cos(t), -.004+.074*sin(t), .555-.018*sin(t)) for t in [2*pi*k/18 for k in range(19)]]; m.tube(c, [.017]*19, 7, 'Leather')      # collar
+    for sx in (-1, 1): m.tube([(sx*.150, .006, .490), (sx*.190, .010, .480), (sx*.222, .020, .435), (sx*.238, .030, .36), (sx*.246, .036, .28), (sx*.250, .040, .20)], [.060, .068, .066, .061, .060, .058], 14, 'Leather'); m.tube([(sx*(.172+.062*cos(t)*.12), .010+.071*sin(t), .478+.071*cos(t)) for t in [2*pi*k/16 for k in range(17)]], [.004]*17, 5, 'Leather')      # upper arms, and the seams where they are sewn on
+    top = obj(m.mesh('Waking_Jacket')); [wrap(o, ('Leather',), 0, 0, .18, 'Z') for o in (hem, top)]
+    legs = [player_leg(side, 'Denim') for side in (-1, 1)]      # what they wore at home, in scene0_house.py
+    for o in legs: o.name = o.name.replace('Player', 'Waking'); o.data.name = o.name
+    export('Waking_Body', [hem, top]+legs)
 def lights():                                   # a wall switch (pivot on the wall, middle of the plate) and a hanging lamp (pivot in the middle of the bulb), both to be placed in Unity
     m = M(); m.box(-.042, .042, -.010, 0, -.066, .066, 'Porcelain'); m.box(-.034, .034, -.015, -.009, -.058, .058, 'Porcelain'); m.box(-.009, .009, -.0165, -.0145, -.022, .022, 'Rubber')
     for z in (-.044, .044): m.box(-.004, .004, -.018, -.014, z-.004, z+.004, 'Iron')
@@ -1780,6 +1807,11 @@ def lights():                                   # a wall switch (pivot on the wa
     export('Light_Switch', [obj(m.mesh('Light_Switch_Plate', .002)), obj(v.mesh('Light_Switch_Lever'), loc=(0, -.014, 0))])
     m = M(); m.tube([(0, 0, 1.25), (0, 0, .12)], [.012, .012], 4, 'Iron'); m.lathe([(.05, .17), (.34, -.06), (.32, -.08), (.04, .12)], 10, 'Iron')      # same shape as pend() in mortuary()
     g = M(); g.lathe([(.03, .1), (.09, 0), (.07, -.1), (.01, -.13)], 7, 'LampGlass'); export('Lamp_Pendant', [obj(m.mesh('Lamp_Shade')), obj(g.mesh('Lamp_Bulb'))])
+    # Desk_Lamp: iron foot, bent brass arm, a small shade like the ones on the ceilings. Pivot under the foot; the arm reaches .36 towards -Y and the bulb hangs at (0, -.36, .37)
+    m = M(); m.lathe([(.088, 0), (.090, .012), (.080, .022), (.040, .032), (.020, .046), (.016, .060)], 20, 'Iron'); m.lathe([(.016, .055), (.019, .062), (.016, .072), (.010, .080)], 12, 'Gold')
+    A = [(0, 0, .07), (0, .012, .18), (0, .010, .30), (0, -.012, .41), (0, -.060, .495), (0, -.130, .545), (0, -.210, .555), (0, -.290, .530), (0, -.340, .490), (0, -.358, .452)]; m.tube(A, [.0075]*len(A), 10, 'Gold')
+    m.lathe([(.012, .462), (.020, .452), (.022, .430), (.032, .424)], 14, 'Gold', (0, -.36)); m.lathe([(.030, .432), (.052, .422), (.118, .352), (.124, .340), (.118, .340), (.050, .412), (.020, .418)], 20, 'Iron', (0, -.36)); m.box(.045, .058, -.008, .008, .026, .040, 'Gold')
+    g = M(); g.lathe([(.012, .415), (.014, .398), (.028, .376), (.030, .362), (.022, .345), (.002, .336)], 14, 'LampGlass', (0, -.36)); export('Desk_Lamp', [obj(m.mesh('Desk_Lamp')), obj(g.mesh('Desk_Lamp_Bulb'))])
 
 def ghost():                                    # 2.45 m, starved, arms down to its shins. The head pivots at the neck, the arms at the shoulders. Made to be read in a glimpse: pale face, black holes, wrong proportions
     n = 28; R = random.Random(91); wob = [R.uniform(.96, 1.04) for _ in range(n)]
@@ -1833,7 +1865,7 @@ def ghost():                                    # 2.45 m, starved, arms down to 
     for t in fm.materials: me.materials.append(t)
     bm.to_mesh(me); bm.free(); parts += [obj(me, loc=(0, -.145, 2.05)), obj(low.mesh('Ghost_Hair'), loc=(0, -.145, 2.05))]; export('Ghost', parts)
 
-for f in ('ending_models.py', 'ending_credits.py', 'ending_stranger.py', 'ending_road.py', 'scene8_rooms.py', 'scene8_figures.py'):     # the car, the stranger, the road and what lies about in the credits; the rooms and the figures of the devil's skull
+for f in ('ending_models.py', 'ending_credits.py', 'ending_stranger.py', 'ending_road.py', 'scene8_rooms.py', 'scene8_figures.py', 'scene0_house.py', 'scene3_things.py'):     # the car, the stranger, the road and what lies about in the credits; the rooms and the figures of the devil's skull; the house of Scene 0; the chalices of Scene 3
     f = os.path.join(HERE, f)
     if os.path.exists(f): exec(compile(open(f, encoding='utf-8').read(), f, 'exec'))
 
@@ -1849,6 +1881,8 @@ else:
     ruins(); ruin_walls(); broken_paths(); basement(); cell_bars()
     SC = (1.15, 1.15, 1.4); names(); SC = (1, 1, 1)     # same scale as the headstones
     burial_room()
-    vegetation(); ivy(); hands(); reach(); furniture(); readables(); bodies(); spider(); rat(); cot_hand(); lenora(); key(); lock_plate(); padlock(); lights(); ghost()
+    vegetation(); ivy(); hands(); reach(); furniture(); readables(); bodies(); spider(); rat(); cot_hand(); waking_body(); lenora(); key(); lock_plate(); padlock(); lights(); ghost()
     getaway_car(); getaway_wreck(); driver(); new_grave(); stranger(); road(); ending_props()
     devil(); devil_skull(); shovel()
+    house(); house_things(); house_remote(); intruder()
+    chalices(); necklace_offered()

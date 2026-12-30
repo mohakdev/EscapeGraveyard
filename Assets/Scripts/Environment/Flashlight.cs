@@ -23,6 +23,9 @@ public class Flashlight : MonoBehaviour
     /// <summary>True once the player has found it. Taking a PickUp named "Flashlight" gives it to them.</summary>
     public static bool IsHeld => Story.Has("Taken: Flashlight");
 
+    /// <summary>0 as bright as ever, 1 dark: held aside, for when the player's other hand is right in front of it.</summary>
+    public static float Aside { get; set; }
+
     void Awake()
     {
         lamp = GetComponent<Light>();
@@ -32,7 +35,11 @@ public class Flashlight : MonoBehaviour
         rotation = transform.parent.rotation;
     }
 
-    void OnEnable() => current = this;
+    void OnEnable()
+    {
+        current = this;
+        Aside = 0f;
+    }
 
     void OnDisable()
     {
@@ -81,6 +88,6 @@ public class Flashlight : MonoBehaviour
         float distance = Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, fullPowerDistance, ~0, QueryTriggerInteraction.Ignore)
             ? hit.distance / fullPowerDistance : 1f;
         power = Mathf.Lerp(power, Mathf.Max(distance * distance, minimumPower), 1f - Mathf.Exp(-8f * Time.deltaTime));
-        lamp.intensity = baseIntensity * power;
+        lamp.intensity = baseIntensity * power * (1f - Aside);
     }
 }

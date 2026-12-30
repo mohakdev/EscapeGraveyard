@@ -17,6 +17,12 @@ public class SpiderScare : MonoBehaviour
     [Tooltip("When it bites, counted from landing. Spider_Scare has a bite at each.")]
     [SerializeField] float[] bites = { 0.34f, 0.69f };
 
+    [Header("Round the door")]
+    [Tooltip("Longest it waits for the door to finish opening, in seconds. Only when the door stands between it and the player.")]
+    [SerializeField] float doorWait = 0.8f;
+    [Tooltip("Seconds it takes to come round the door, before it leaps. The player's eyes are pulled towards it.")]
+    [SerializeField] float cornerTime = 0.2f;
+
     [Header("On the face")]
     [Tooltip("Where it holds on, in metres from the player's eyes.")]
     [SerializeField] Vector3 facePosition = new Vector3(0f, -0.07f, 0.27f);
@@ -102,6 +108,18 @@ public class SpiderScare : MonoBehaviour
         hands = eyes.GetComponent<PlayerInteractor>();
         yield return new WaitForSeconds(delay);
 
+        // Opened from the side, the door ends up between them. It never goes through things, so it waits for the door and comes round it.
+        for (float t = 0f; t < doorWait && trigger.IsMoving; t += Time.deltaTime)
+        {
+            // Doors don't move with the physics, so it has to be told where they are now.
+            Physics.SyncTransforms();
+            if (!Blocked(transform.position, eyes.position, Slim))
+                break;
+            yield return null;
+        }
+        Physics.SyncTransforms();
+        bool around = FindCorner(eyes.position, out Vector3 corner);
+
         // Everything at once: sound, spider, no control.
         holding = true;
         torchWasOn = beam.enabled;
@@ -109,11 +127,13 @@ public class SpiderScare : MonoBehaviour
             hands.Allowed = false;
         if (player != null)
             player.InputBlocked = true;
-        if (attackSound != null)
-            AudioSource.PlayClipAtPoint(attackSound, eyes.position, volume);
         Show(true);
         glow.enabled = true;
         SetFangs(1f);
+        if (around)
+            yield return ComeRound(corner, eyes);
+        if (attackSound != null)
+            AudioSource.PlayClipAtPoint(attackSound, eyes.position, volume);
         Vector3 from = transform.position;
         Quaternion fromRotation = Quaternion.LookRotation(eyes.position - from);
         Quaternion onFace = Quaternion.LookRotation(new Vector3(0f, 0.22f, -1f), Vector3.up);
@@ -165,6 +185,69 @@ public class SpiderScare : MonoBehaviour
         yield return new WaitForSeconds(1.4f);
         Release();
         gameObject.SetActive(false);
+    }
+
+    // Out of its hole and round the edge of the door, while the player's eyes snap towards it: it lands on their face from that side,
+    // where there is room for it.
+    IEnumerator ComeRound(Vector3 corner, Transform eyes)
+    {
+        Vector3 from = transform.position;
+        Quaternion fromRotation = Quaternion.LookRotation(corner - from);
+        for (float t = 0f; t < cornerTime; t += Time.deltaTime)
+        {
+            float k = t / cornerTime;
+            transform.SetPositionAndRotation(Vector3.Lerp(from, corner, k), Quaternion.Slerp(fromRotation, Quaternion.LookRotation(eyes.position - corner), k * k));
+            MoveLegs(12f, 0.5f);
+            if (player != null)
+                player.TurnTowards(corner, 180f * Time.deltaTime / cornerTime);
+            yield return null;
+        }
+        transform.position = corner;
+        if (player != null)
+            player.TurnTowards(corner, 180f);
+    }
+
+    /// <summary>Looks for a point it can reach the player from, if something is in the way. The nearest that will do.</summary>
+    bool FindCorner(Vector3 eyes, out Vector3 corner)
+    {
+        corner = Vector3.zero;
+        Vector3 from = transform.position;
+        if (!Blocked(from, eyes, Slim))
+            return false;
+        // First with plenty of room, then squeezing past, for when other drawers stand open as well.
+        foreach (float girth in new[] { Girth, Girth * 0.5f })
+        {
+            float best = float.MaxValue;
+            for (float ahead = 0.6f; ahead <= 3f; ahead += 0.15f)
+                for (float side = -1.2f; side <= 1.2f; side += 0.2f)
+                    for (float up = 0f; up <= 0.6f; up += 0.2f)
+                    {
+                        Vector3 point = from + transform.forward * ahead + transform.right * side + Vector3.up * up;
+                        float left = Vector3.Distance(point, eyes), length = Vector3.Distance(from, point) + left;
+                        if (length >= best || left < facePosition.z + Girth || Blocked(from, point, girth) || Blocked(point, eyes, girth))
+                            continue;
+                        best = length;
+                        corner = point;
+                    }
+            if (best < float.MaxValue)
+                return true;
+        }
+        return false;
+    }
+
+    // The room it wants on each side when it goes round something, in metres, and the least it needs to leap straight at them.
+    const float Girth = 0.18f, Slim = 0.08f;
+    static readonly RaycastHit[] inTheWay = new RaycastHit[16];
+
+    /// <summary>Whether something solid is between two points, with room for the spider. The player doesn't count.</summary>
+    bool Blocked(Vector3 from, Vector3 to, float girth)
+    {
+        Vector3 way = to - from;
+        int count = Physics.SphereCastNonAlloc(from, girth, way.normalized, inTheWay, way.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+            if (player == null || !inTheWay[i].transform.IsChildOf(player.transform))
+                return true;
+        return false;
     }
 
     void SetLamps(bool on)

@@ -222,6 +222,8 @@ On `Mortuary/Spider`. Set off by opening `Hatch_3_2` (middle of the cabinet wall
 nothing flickers, sounds or shows beforehand.
 
 1. The hatch swings open as usual. The moment it is out of the player's view the spider leaps out onto their face, with the sound.
+   If the player stands to the side, with the hatch between them, the spider waits for it to stop, climbs out over or round it while their eyes snap towards it, and leaps from there.
+   It never passes through anything solid: it looks for the shortest free way each time, so other open hatches and trays count too.
 2. It bites twice, with the lamps out, lit by its own glow. If the player has the torch, it flashes too. The player can't move.
 3. Black, and it is gone. The gasp, panting and heartbeat follow.
 
@@ -230,6 +232,7 @@ nothing flickers, sounds or shows beforehand.
 | Trigger | `Hatch_3_2` | The `Openable` that sets it off. Pick another to move the scare, and move the spider behind it |
 | Delay | 0.5 | Seconds from opening to the leap. Less, and it comes through the hatch; more, and the player sees an empty cabinet first |
 | Leap Time, Cling Time, Bites | 0.16, 1, (0.34, 0.69) | Seconds; bites count from landing. `Spider_Scare` is mixed to these, so change both together |
+| Door Wait, Corner Time | 0.8, 0.2 | Only from the side: the longest it waits for the hatch, and the seconds it takes to come round. The sound starts after that, so the bites still fit |
 | Face Position, Lunge | (0, -0.07, 0.27), 0.09 | Where it holds on, in metres from the eyes, and how much closer each bite comes |
 | Fright | 1 | How hard it hits, passed to [`PlayerFear`](scripts.md#playerfear) |
 | Torch, Lamps | , cold storage and corridor | What goes out or flashes |
@@ -290,6 +293,29 @@ On `Guardroom/Under The Cot`, on the floor at the middle of the cot's edge, z po
 
 `Scare()` starts it from a story script, if the player is beside the bed.
 
+## CeilingScare
+
+On `Scene 3 - The Church/Ghost From Above`, in the church's porch. Once per game, only in chapter 5, and with no warning on purpose: opening the door does nothing.
+
+1. Set off a step or two inside the door, once the player's hand is off it.
+2. The ghost drops out of the tower, arms first. The view is thrown up to it, and 0.22 seconds later it is on their face. They are knocked back and down.
+3. It screams into their face, its head shaking, and comes closer twice. The church's lamp and the torch are out; a small light shines on it from below.
+4. Its mouth closes over the view. Black, and only ringing ears.
+5. They open their eyes and stare up into the empty tower, then get to their feet. The torch flickers back on if it was on before. 3.5 seconds in all.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Chapter, Area | Five Items, (3.5, 3, 6) | When, and where the player has to be, in metres round this object. Drawn as a box when it is selected |
+| Lands At, Lunges, Gone At | 0.22, (0.66, 1.08), 1.42 | Seconds. `Church_Scare` is mixed to these, so change both together |
+| Opens At, End At | 2, 3.5 | When their eyes open, and when they can move |
+| Height | 6.5 | Metres above them it starts |
+| Distances | 0.36, 0.29, 0.21, 0.09 | Metres from their eyes to its face: as it lands, after each lunge, and at the end |
+| Look Up, Fall, Driven Back | 46, 0.85, 0.5 | Degrees the view is thrown up, and metres they go down and back |
+| Glow | `Glow`, intensity 0.22 | Brighter, and its white face loses all its detail |
+| Lamps, Sound | `Altar Glow`, `Church_Scare` | |
+
+The model is the same `Ghost` as [outside the mortuary](scripts.md#apparition), moved by code. `Pose(t, eye, view)` puts it where it is at one moment, for trying things out. `Scare()` starts it from a story script.
+
 ## Readable and BookReader
 
 `Readable` holds a `BookText`, a sound, and a Reach in metres (0: as far as the player can normally reach). `BookReader`, on `Interaction UI`, shows it: A and D turn pages, E or Esc closes.
@@ -334,7 +360,7 @@ The font is IM Fell English, free to use under the licence beside it in `Assets/
 | Mortuary | Front doors (with the key), 15 morgue hatches with trays, 9 filing drawers, 6 desk drawers, 3 drawers and 3 doors at reception, 4 doors under the sink. 5 light switches: office, chapel, autopsy, coffin store, crematorium |
 | Guard room | Front door, 3 desk drawers, bedside cabinet, 2 lockers: one with a [number lock](#codelock-and-knocking) |
 | Burial store | 2 cupboards, 1 chest |
-| Church | Front door, 1 cupboard, 1 chest, the secret panel |
+| Church | Front door (locked until chapter 5, see [DoorInStory](scripts.md#doorinstory)), 1 cupboard, 1 chest, the secret panel. Five [chalices](scripts.md#offering-and-chalice), with the necklace |
 
 `Hatch_5_3` and the bottom right desk drawer (`Drawer_Desk_R1`) are locked, ready for the story. Nothing unlocks them yet.
 

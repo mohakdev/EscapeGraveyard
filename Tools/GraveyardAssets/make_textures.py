@@ -354,6 +354,12 @@ for row in range(4):
         for k in range(n_): a = np.maximum(a, brush(seg([(x+k*.06+r.normal(0, .006), y), (x+k*.06+r.normal(0, .01), y+.24+r.normal(0, .02))]), .009, .006))
         if n_ == 4: a = np.maximum(a, brush(seg([(x-.04, y+.03), (x+.23, y+.2)]), .009, .006))
 mark('Tally', a*dry, (.05,.04,.036), (.02,.018,.018))
+# ChalkX: where the skull goes. Two strokes, each gone over twice; chalk only takes on the high spots of the wood
+a = np.zeros((N, N))
+for x0, y0, x1, y1, w in ((-.74, .70, .72, -.74, .060), (-.70, .74, .76, -.68, .036), (.70, .76, -.76, -.70, .062), (.76, .69, -.69, -.75, .034)):
+    a = np.maximum(a, brush(seg([(x0, y0), ((x0+x1)/2+.02, (y0+y1)/2-.015), (x1, y1)]), w, .014))
+grain = ss(.30, .52, .55*fbm(120, 26, 961, 3)+.45*fbm(60, 60, 963, 3))
+mark('ChalkX', a*(.28+.72*grain)*.94, (.90,.89,.84), (.72,.71,.67))
 
 # ---- the ending: inside the car, and what the stranger is made of
 res(1024)
@@ -431,3 +437,25 @@ if not ONLY or ONLY & {'RobeBlack', 'StatueStone', 'BoneBurnt', 'ShovelSteel', '
     w = (U+.012*(fbm(3, 2, 3081, 3)-.5)) % 1; ring = fbm(26, 1, 3082, 3, w, V); fine = fbm(150, 3, 3083, 3, w, V); pore = ss(.66, .80, fbm(180, 9, 3084, 2, w, V))*ss(.40, .62, ring); hand = ss(.40, .74, .55*fbm(2, 3, 3085, 6)+.45*fbm(40, 3, 3090, 4, w, V)); grey = ss(.45, .75, fbm(5, 3, 3086, 5)); split = ss(.80, .86, fbm(34, 1, 3087, 3, w, V))*ss(.40, .60, fbm(6, 3, 3088, 3)); nick = lines(3089, 26, .008, .03, .0022, 1.2)
     c = mix((.250,.180,.118), (.500,.395,.275), np.clip(.10+.55*paint(ring, 4)+.35*fine, 0, 1)); c = mix(c, np.asarray((.355,.335,.300))*(.75+.4*fine)[..., None], grey*.45); c = c*(1-.45*pore)[..., None]; c = mix(c, (.105,.070,.046), hand*.62); c = mix(c, (.030,.022,.018), np.maximum(split*.85, nick*.55))
     save('ShovelWood', c, ring*.35+fine*.18-pore*.16-split*.7-nick*.4, 3)
+
+# ---- Scene 0, the player's house: the same hands painted it, but somebody still lives here
+if not ONLY or ONLY & {'WallpaperHome', 'SofaCloth', 'RugRed', 'CurtainCloth', 'Denim', 'Knit', 'Enamel'}:
+    res(1024)
+    # WallpaperHome: the pattern of Wallpaper in tobacco and olive, faded, smoke-stained, loose in only a few places, 2.4 m
+    n = 6; a, b = (U*n) % 1-.5, (V*n+.5*(np.floor(U*n) % 2)) % 1-.5; r_ = np.hypot(a*1.5, b); t = np.arctan2(b, a*1.5); m = ss(.03, 0, r_-(.27+.10*np.cos(4*t)+.05*np.cos(8*t)))*ss(0, .03, np.abs(r_-.15)-.012); m = np.maximum(m, ss(.02, 0, np.abs(np.abs(a)-.47)-.006))
+    f = paint(fbm(6, 6, 4121)); c = mix(mix((.235,.205,.135), (.330,.290,.195), f), mix((.150,.125,.080), (.215,.180,.115), f), m*(.45+.45*fbm(8, 8, 4123, 4))); c = mix(c, (.105,.085,.055), streaks(4125, 26, .56, .84)*.55); c = mix(c, (.16,.125,.075), ss(.58, .82, fbm(3, 3, 4127, 5))*.4)
+    c, h = peel(c, 4129, .79, mix((.30,.265,.205), (.41,.365,.285), f), f*.2); save('WallpaperHome', grime(c, 4131, .35), h+m*.06, 5)
+    # SofaCloth: brown-green corduroy, the ribs along V, worn pale where people sit, 0.6 m
+    rib = .5+.5*np.sin(2*np.pi*U*34); f = paint(fbm(4, 4, 4141, 5)); worn = ss(.52, .78, fbm(3, 3, 4143, 5))*(.6+.4*noise(120, 60, 4144)); c = mix((.070,.068,.042), (.205,.180,.105), np.clip(.45*rib+.5*f, 0, 1)); c = mix(c, (.315,.270,.175), worn*.45*rib); c = mix(c, (.045,.032,.024), ss(.70, .84, fbm(4, 4, 4145, 5))*.7)
+    save('SofaCloth', c, rib*.55*(1-.5*worn)+f*.25+noise(200, 200, 4147)*.1, 3)
+    # RugRed: a cheap woven rug, 1.6 m a repeat: diamonds in a dark red field, trodden grey
+    u, v = (U*4) % 1-.5, (V*4) % 1-.5; d = np.abs(u)+np.abs(v); w1 = ss(.03, 0, np.abs(d-.40)-.02); w2 = ss(.03, 0, np.abs(d-.25)-.035); w3 = ss(.02, 0, d-.10); th = .5+.5*np.sin(2*np.pi*V*150)*np.sin(2*np.pi*U*110); f = fbm(5, 5, 4161, 6)
+    c = mix((.120,.040,.034), (.205,.075,.058), f); c = mix(c, (.335,.265,.165), w1*.8); c = mix(c, (.075,.080,.080), w2*.85); c = mix(c, (.310,.245,.150), w3*.8); c = c*(.78+.32*th)[..., None]; c = mix(c, (.165,.140,.115), ss(.55, .80, fbm(3, 4, 4163, 6))*.6); c = mix(c, (.040,.030,.026), ss(.72, .82, fbm(5, 5, 4165, 5))*.6); save('RugRed', c, th*.4+f*.25, 4)
+    # CurtainCloth: thin rust-brown cotton with a woven stripe, sun-bleached, 1 m
+    s_ = ss(.40, .46, np.abs((U*8) % 1-.5)); f = fbm(3, 2, 4181, 5); wv = noise(300, 300, 4183); c = mix((.235,.135,.080), (.355,.225,.140), np.clip(.7*f+.3*wv, 0, 1)); c = mix(c, (.150,.085,.055), s_*.6); c = mix(c, (.40,.315,.215), ss(.6, .85, fbm(4, 1, 4185, 4))*.4); save('CurtainCloth', c, wv*.3+f*.2+s_*.1, 2)
+    # Denim: old work trousers, 0.35 m
+    tw = .5+.5*np.sin(2*np.pi*(U*110+V*110)); f = fbm(5, 5, 4191, 6); c = mix((.050,.062,.085), (.135,.160,.200), np.clip(.30*tw+.65*f, 0, 1)); c = mix(c, (.235,.250,.270), ss(.60, .85, fbm(4, 6, 4193, 6))*.4); c = mix(c, (.075,.060,.045), ss(.66, .84, fbm(4, 4, 4195, 5))*.5); save('Denim', c, tw*.35+f*.3, 2.5)
+    # Knit: the black wool of a balaclava, 0.12 m: rows of little v-shaped stitches
+    u = (U*16) % 1; k = np.abs(u-.5)*2; q = (V*22+k*.45) % 1; st = ss(0, .30, q)*ss(1, .70, q)*(1-.75*ss(.82, 1, k)); st = st*(1-.6*ss(.12, 0, k)); f = fbm(4, 4, 4197, 4); fz = noise(260, 260, 4199); c = mix((.012,.011,.011), (.078,.072,.068), np.clip(st*.75+.2*f+.15*fz, 0, 1)); save('Knit', c, st*.9+fz*.15, 5)
+    # Enamel: cream stove enamel gone yellow, chipped to the iron in a few places, 1.1 m
+    f = paint(fbm(4, 4, 4211, 5)); c = mix((.42,.39,.30), (.56,.53,.43), f); c = mix(c, (.30,.23,.13), streaks(4213, 22, .58, .86)*.45); c = mix(c, (.22,.17,.11), ss(.66, .88, fbm(3, 3, 4215, 6))*.45); ch = ss(.86, .88, fbm(18, 18, 4217, 4)); c = mix(c, (.10,.055,.035), np.clip(ss(.835, .86, fbm(18, 18, 4217, 4))-ch, 0, 1)*.8); c = mix(c, (.045,.040,.040), ch); save('Enamel', c, f*.08-ch*.35+noise(160, 160, 4219)*.04, 3)

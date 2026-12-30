@@ -3,36 +3,27 @@
 What has to be built to play the [story](story.md) from start to finish, and in what order. Details marked "suggested" in the story
 aren't agreed yet, so check there before building one.
 
-**The ending is built, but the story doesn't lead to it yet.** Chapters 6 to 8 aren't there, and chapter 5 has only its first item. So the ending can't be reached by playing. For now
-the only way in is the editor's [Unholy Grave menu](scripts.md#the-unholy-grave-menu), which starts it at the main gate, in the car or at the credits.
+**The beginning and the end are built, the middle isn't.** Scenes 0 to 3 can be played through, until the necklace lies in its chalice. Scenes 8 and 9 can be played from the church opening to the credits.
+Scene 3's clue to the next item isn't there yet, and scenes 4 to 7 are [still to be decided](story.md#scenes-4-to-7-to-be-decided), so nothing joins the two halves yet. For now the only way into scenes 8 and 9
+is the editor's [Unholy Grave menu](scripts.md#the-unholy-grave-menu).
 
-**What joins them up:** scene 8 has to call `StoryKeeper.StartChapter(8)` once the devil is free, with the player back in the church. That puts the car outside the gate and shows "Escape the
-graveyard". Everything from the gate on then happens by itself, as soon as the player gets there.
-
-## What the story clashes with today
-
-Things already in the game that have to change:
-
-| In the game now | The story needs |
-|---|---|
-| Church and secret panel open at any time | Church locked until all five items are held; the panel opens by itself (suggested) |
-| Open grave can be walked into at once | Filled in until it is dug out in scene 7 |
-| From chapter 8 to the gate, the graveyard is as quiet as before | Something to run from: see [the run](story.md#scene-8-the-release) (suggested) |
-| Pentagrams were taken out | Back for scene 8. The image, material and old positions are kept in [scene.md](scene.md#the-pentagram-removed-kept-for-later) |
+**What joins them up:** the end of scene 7 has to call `StoryKeeper.Remember("Offered: All Five")` with the player in the church. Scene 8 then starts by itself.
 
 ## Build order
 
-Each step ends in something that can be played.
+The story is built in order, one scene at a time (decided 2026-12-30). Each step ends in something that can be played.
 
 | Step | Build | Done when |
 |---|---|---|
-| **1. Groundwork** (done 2026-12-28) | [Story progress and saving](scripts.md#story), [items to pick up](interaction.md#pickup), a line showing the current objective, and the locked main gate | Trying the gate moves the story on, and it is still there after a reload |
-| **2. Scenes 2 to 4** (done 2026-12-28) | Torn page beside the gate, [padlock puzzle](interaction.md#codelock-and-knocking), and the torch as its reward | From the slab to reading the five items, without help |
-| **3. Scene 5** (started 2026-12-28) | Five items, each with a letter that leads to the next, the hatch key, the spade. Done: the [necklace](story.md#1-the-necklace) | All five can be found, one after another |
-| **4. Scenes 6 and 7** | Church lock, offering, crypt note, digging, skeleton, skull | The skull can be carried into the church |
-| **5. Scene 8** | Pentagrams, the release, the run to the gate, starting chapter 8 | Someone can play from the slab to the credits |
+| **Groundwork** (done 2026-12-28) | [Story progress and saving](scripts.md#story), [items to pick up](interaction.md#pickup), a line showing the current objective, and the locked main gate | Trying the gate moves the story on, and it is still there after a reload |
+| **Scene 0** (built 2026-12-30) | [The house before the graveyard](story.md#scene-0-the-knock) | New game leads from the sofa to the slab |
+| **Scene 1** (built) | [Waking up in the mortuary](story.md#scene-1-waking-up). Hints to the keys are still to come | The player gets out of the front doors |
+| **Scene 2** (done 2026-12-28) | [The locked gate, the torn page, the guard room](story.md#scene-2-the-guard-room) with its [padlock puzzle](interaction.md#codelock-and-knocking), and the torch as its reward | From the slab to knowing about the necklace, without help |
+| **Scene 3** (built 2026-12-30, but for the clue) | [The necklace](story.md#scene-3-the-necklace): finding it, the ghost in the church, five chalices. Missing: the clue to the next item | The necklace lies in a chalice, and the player knows where to go next |
+| **Scenes 4 to 7** (next) | To be decided, one at a time | Scene 8 starts without the editor's menu |
+| **Scene 8** (built 2026-12-29, ahead of its turn) | [The hidden room, the grave, the skull, the release and the hunt](story.md#scene-8-the-devils-skull). The note's real words are still to come | From the church opening to the main gate |
 | **Scene 9** (built 2026-12-29, ahead of its turn) | [The escape, the drive and the credits](story.md#scene-9-the-escape-and-the-drive) | From the gate to the main menu, with one way in |
-| **6. Scares and sound** | Jumpscares 2 to 8, voices, the far-off chains, the bell | Someone who hasn't seen the game plays it through and jumps |
+| **Scares and sound** | The [jumpscares](story.md#jumpscares) that are left, voices, the far-off chains | Someone who hasn't seen the game plays it through and jumps |
 
 Build every scene plain first and scare people last: a jumpscare can only be timed once the walk up to it is final.
 
@@ -58,16 +49,17 @@ the lamps and the lit windows are enough outside, and the light switches glow. T
 | Lamps dying in a row | `FlickerLight` |
 | Crows going up at once | `Crow` |
 | Church figures | The kneeling hooded figures in the crypt, exported on their own |
-| The ghost screaming in the church | `Ghost`: its face has teeth and holds up close, and the head and arms are separate parts |
+| Laying the next item in a chalice | Another [`Offering`](scripts.md#offering-and-chalice). It doesn't look yet whether a chalice is already filled |
 | Things that turn up later, or go away | `AppearsInStory`, with Objects or Until |
 | Another number lock | `Padlock` model with `CodeLock` |
-| Bottle, doll | `Keepsake_OldBottles`, `Keepsake_PorcelainDoll` |
+| Bottle, doll, if either becomes an item | `Keepsake_OldBottles`, `Keepsake_PorcelainDoll` |
 
 ## What has to be made
 
 | Kind | List |
 |---|---|
-| Models | Dagger, hair, dead raven, spade, skeleton with a separate skull, the guard, one standing hooded figure, filled-in grave |
-| Sounds | Church bell, digging, footsteps, church scare, pentagram burning. For the bone snap there is `Shade_Crack`, which nothing uses now. A chain snapping far off could be made from `Chain_Snap` |
-| Code | Altar, digging, the scares, two or three cutscenes |
-| Writing | Church note, four more [letters](story.md#2-to-5-not-built-yet) (drafted), player's lines |
+| Scene 3 | The clue to the next item |
+| Scenes 4 to 7 | Not listed until they are decided |
+| Models | The guard, if [his scare](story.md#jumpscares) is kept. |
+| Sounds | A chain snapping far off could be made from `Chain_Snap` |
+| Writing | The real words of the note that asks for the skull |

@@ -221,6 +221,7 @@ public static partial class Scene8Builder
             screen, eyelids = lids, dazed, effects, atHim, quake, quakeVolume = 0.6f, drone = Path("Cult Basement/Drone").GetComponent<AudioSource>(),
         });
         Set(place.gameObject.AddComponent<SkullPlace>(), new { release });
+        BuildCross();
         placed.gameObject.SetActive(false);
         cellParts.bentFrame.SetActive(false);
         Clear("Veg_Fern", new Vector3(-50.07f, 0.37f, -32.84f), new Vector3(-3.6f, 0f, -1.2f));
@@ -381,4 +382,24 @@ public static partial class Scene8Builder
 
     /// <summary>All of it, in order.</summary>
     public static string BuildAll() => BuildChurch() + BuildGrave() + BuildDevil();
+
+    /// <summary>The chalk cross where the skull goes. Under the blood, which is drawn at 2990.</summary>
+    public static string BuildCross()
+    {
+        const string Folder = "Assets/Models/Graveyard/Materials/", Path_ = Folder + "Mark_ChalkX.mat";
+        if (AssetDatabase.LoadAssetAtPath<Material>(Path_) == null) AssetDatabase.CopyAsset(Folder + "Mark_Tally.mat", Path_);
+        var chalk = AssetDatabase.LoadAssetAtPath<Material>(Path_);
+        var picture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Models/Graveyard/Textures/Mark_ChalkX.png");
+        chalk.SetTexture("_BaseMap", picture); chalk.SetTexture("_MainTex", picture); chalk.SetTexture("_BumpMap", null);
+        chalk.SetFloat("_QueueOffset", -20f); chalk.renderQueue = 2980;
+        EditorUtility.SetDirty(chalk);
+        var place = The<SkullPlace>();
+        Transform old = place.transform.parent.Find("Chalk Cross");
+        if (old != null) Object.DestroyImmediate(old.gameObject);
+        GameObject cross = Quad("Chalk Cross", place.transform.parent, new Vector3(-10f, -4.392f, -74.6f), Quaternion.Euler(90f, 171f, 0f), new Vector2(0.72f, 0.72f), "Mark_ChalkX");
+        cross.SetActive(false);
+        Set(place, new { cross });
+        EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        return "cross " + cross.transform.position + ", picture " + (picture != null) + ", queue " + chalk.renderQueue;
+    }
 }

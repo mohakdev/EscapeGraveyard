@@ -29,6 +29,21 @@ public class FirstPersonController : MonoBehaviour
     /// <summary>While true the player can't walk, jump or look, but still falls. Used by the reading screen; cutscenes can use it too.</summary>
     public bool InputBlocked { get; set; }
 
+    /// <summary>True while the player sits: they can look round, but not walk, jump or fall.</summary>
+    public bool Seated { get; private set; }
+
+    float seatHeading, seatRange;
+
+    /// <summary>Sits the player down where they are. They can look this many degrees to each side of straight ahead, until Stand.</summary>
+    public void Sit(float range)
+    {
+        Seated = true;
+        seatHeading = transform.eulerAngles.y;
+        seatRange = range;
+    }
+
+    public void Stand() => Seated = false;
+
     void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -50,7 +65,9 @@ public class FirstPersonController : MonoBehaviour
             SetCursorLocked(true);
         if (!InputBlocked && Cursor.lockState == CursorLockMode.Locked)
             Look();
-        Move();
+        // A cutscene that carries the player somewhere switches the controller off meanwhile.
+        if (!Seated && controller.enabled)
+            Move();
     }
 
     void Look()
@@ -61,6 +78,11 @@ public class FirstPersonController : MonoBehaviour
         // Mouse delta is already per-frame, so it must not be scaled by deltaTime.
         Vector2 look = Mouse.current.delta.ReadValue() * (mouseSensitivity * GameSettings.Sensitivity);
         transform.Rotate(Vector3.up, look.x);
+        if (Seated)
+        {
+            float turned = Mathf.DeltaAngle(seatHeading, transform.eulerAngles.y);
+            transform.rotation = Quaternion.Euler(0f, seatHeading + Mathf.Clamp(turned, -seatRange, seatRange), 0f);
+        }
         pitch = Mathf.Clamp(pitch - look.y, -maxLookAngle, maxLookAngle);
         cameraTransform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }

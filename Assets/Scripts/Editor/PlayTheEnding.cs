@@ -17,14 +17,19 @@ public static class PlayTheEnding
     // Just inside the main gate, facing it.
     static readonly Vector3 start = new Vector3(0f, 0.1f, 20f);
 
-    /// <summary>What the player has done before the hidden room in the church opens, as far as it shows.</summary>
-    internal static readonly string[] BeforeTheRoom =
+    /// <summary>What the player has done by the end of scene 2, as far as it shows.</summary>
+    internal static readonly string[] BeforeTheNecklace =
     {
         "Said: 1.WhereAmI", "Said: 2.NoBelief", "Said: 3.SeeingThings", "Said: 4.LockedGate",
         "Taken: Undertaker's Handbook", "Taken: Handbook Page", "Taken: Handbook Pages", "Taken: Flashlight",
         "Taken: Mortuary Key", "Unlocked: Front Doors", "Taken: Guard Room Key", "Unlocked: Guard Room Lock", "Unlocked: Locker Lock",
-        "Taken: Necklace", "Read: Lenora's Letter",
     };
+
+    /// <summary>What they have done before the hidden room in the church opens.</summary>
+    internal static readonly string[] BeforeTheRoom = BeforeTheNecklace.Concat(new[]
+    {
+        "Taken: Necklace", "Read: Lenora's Letter", "Scared: Ghost From Above", "Filled: Chalice_3", "Placed: Necklace",
+    }).ToArray();
 
     /// <summary>What they have done from then until the devil is free.</summary>
     internal static readonly string[] InTheRoom =
