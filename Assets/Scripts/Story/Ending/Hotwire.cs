@@ -54,7 +54,7 @@ public class Hotwire : MonoBehaviour
     [SerializeField] float touching = 0.02f;
 
     [Header("The tries")]
-    [SerializeField] Try[] tries = new Try[3];
+    [SerializeField] Try[] tries = new Try[2];
     [SerializeField] Text prompt;
     [Tooltip("Seconds from the press until the wires touch.")]
     [SerializeField] float toTouch = 0.32f;
@@ -229,7 +229,7 @@ public class Hotwire : MonoBehaviour
             yield break;
         }
 
-        // Dark. On the second try the car settles under a weight that wasn't there.
+        // Dark. With Gets In set, the car settles under a weight that wasn't there.
         bool creaked = false;
         for (float t = 0f; t < now.dark; t += Time.deltaTime)
         {

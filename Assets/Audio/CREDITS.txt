@@ -425,7 +425,7 @@ licence, and from generated layers. The name in brackets is the source file's na
                      Car_Door_Shut, one of the game's own sounds, above
     Taken            Eiravaein Works, "Outward Inversion", garage door, operate (L_garage)
                      RZ Post, "The Creepy Door", Metal Door Medium Impact 01 (L_creepy)
-    Steps_Porch, Body_Fall, Blow
+    Steps_Porch, Body_Fall
                      The Chris Alan, "Hand-to-Hand Combat", Body Slam Floor 08 (L_bodyslam)
     Steps_Porch, Blow
                      Antisample, "Rocks and Stones", Wood Impact Sawdust 5 (L_wood_sawdust)
@@ -439,5 +439,9 @@ licence, and from generated layers. The name in brackets is the source file's na
     Latch_Open, Sofa_Rise
                      Rogue Waves, "Creaking Door" (L_creak)
     Crowbar_Swing    Gamemaster Audio, "Punch and Combat Sounds", whoosh_weapon_knife_swing_04 (L_swing)
-    Blow             The Chris Alan, "Hand-to-Hand Combat", Deep Punch 02 (L_deeppunch)
+    Blow             Gamemaster Audio, "Punch and Combat Sounds", punch_grit_wet_impact_05 (L_punchgrit)
+                     SoundMorph, "Gore", Shovel Whoosh Impact Gore 1 (L_shovelgore)
+                     FLYSOUND, "Ice Fury", Crowbar Hit Debris 12 (L_crowbar)
+                     David Dumais Audio, "Melee Weapons Sound Effects Pack 2", Weapon Swing To Metallic Body Impact And Resonant Tail 01 (L_metalbody)
+                     BluezoneCorp, "Forest Textures", tree branch leaf foliage impact short 012 (L_branch)
                      Pole Position, "The Metal Hit Sweeteners Library", Iron, Thick, Hammer (L_ironthick)

@@ -49,9 +49,9 @@ guard room for a flashlight and the remaining pages, which they get by solving a
 The page there says the graveyard is cursed, and that leaving for good takes a trade. It asks for one thing: a necklace, from a woman's grave. Her letter
 lies with it. She was one of five people who got rid of a stranger in 1874.
 
-The player takes the necklace to the church and places it in one of five chalices. A page appears on the altar and asks for the next thing.
+The player takes the necklace to the church and places it in one of five vessels. A page appears on the altar and asks for the next thing.
 
-That is a broken mirror, in the last tomb behind the church. The man whose grave it is sits up as they take it. They lay it in a second chalice.
+That is a broken mirror, in the last tomb behind the church. The man whose grave it is sits up as they take it. They lay it in a second vessel.
 
 *Scenes 5 to 7 go here. They are still to be decided.*
 
@@ -68,7 +68,7 @@ among the dead, and isn't the first to wake up here.
 
 **Decided on 2026-12-29:** the devil is the stranger from 1874, and his face is first seen in the car's mirror, never before. He has no head until the skull is brought to him. He can catch the player in scene 8, and then they die.
 
-**Decided on 2026-12-30:** everything from leaving the mortuary to the guard room's page is scene 2. Scene 3 is the necklace, placed in one of five chalices in the church. Scene 4 is a broken mirror, from the last tomb. Scenes 5 to 7 are open: the dagger, the raven and the hair are not confirmed.
+**Decided on 2026-12-30:** everything from leaving the mortuary to the guard room's page is scene 2. Scene 3 is the necklace, placed in one of five vessels in the church. Scene 4 is a broken mirror, from the last tomb. Scenes 5 to 7 are open: the dagger, the raven and the hair are not confirmed.
 
 Still open. The answers change what gets built, most important first.
 
@@ -154,12 +154,12 @@ Scene 9 has no lines at all.
 3. Each report has something outside that goes with it, easy to miss: a van stops and its headlights cross the curtain; somebody walks past the window, and stops for a moment; steps on the porch.
 4. The fourth report ends "opened from the inside", and there is the first knock. The clock and the fridge stop. The lamps flicker.
 5. A second, harder knock. He gets up by himself, and the player has control. "Open the door".
-6. The knocking turns into pounding: the door jumps in its frame, dust falls, a man's shadow fills the glass. The news breaks up into snow.
-7. Near the door, everything stops, the television too. "Who is it?" No answer. The shadow slides away. Only then can the door be opened. A player who waits hears three polite knocks, with nobody in the glass.
-8. E opens it. The hall lamp dies. Rain, a van, nobody, for half a second. Then he comes round the frame from the left, a big man with his hood up and only his eyes showing, and strikes.
+6. The knocking turns into pounding: the door jumps in its frame, dust falls, a man's shadow fills the glass. The news breaks up into snow. He calls out that he is coming, and the hardest blows of all answer him, even if he is already at the door.
+7. Near the door, everything stops, the television too. "Who is it?" No answer, and the shadow in the glass stands quite still. Only then can the door be opened. A player who waits hears three polite knocks.
+8. E opens it. The hall lamp dies. The swinging door uncovers him: he stands on the porch right in front of it, in the rain, a big man with his hood up and only his eyes showing, a crowbar across his body. He doesn't move until the door is open. Then he comes straight in and strikes.
 9. Black at the moment of the blow. A body falls, something is dragged, a van door shuts, it drives off. The mortuary loads meanwhile.
 
-About 75 seconds, and as long as the player takes to walk to the door. Holding E for a second and a half skips it. It isn't saved: leaving means starting it again.
+About 78 seconds, and as long as the player takes to walk to the door. Holding E for a second and a half skips it. It isn't saved: leaving means starting it again.
 
 **Changing it**
 
@@ -167,7 +167,7 @@ About 75 seconds, and as long as the player takes to walk to the door. Holding E
 |---|---|
 | The reports, their pictures and captions | Reports on `House_TV` ([Television](scripts.md#television)). The pictures come from `make_broadcast.py` |
 | When things happen | The coroutines in [Prelude](scripts.md#prelude), in the order they happen |
-| How long nobody is there | Nobody on `Scene 0 - The Knock` |
+| How long he stands there before he comes in | Stares on `Scene 0 - The Knock` |
 | Start in the graveyard again | New Game Scene on the main menu: `Graveyard` |
 
 ## Scene 1: Waking up
@@ -298,13 +298,13 @@ The words are in `Torn Page - The Five Offerings` in `Assets/Story/Books`.
 
 ## Scene 3: The necklace
 
-From knowing about the necklace until it lies in its chalice.
+From knowing about the necklace until it lies in its vessel.
 
 **Story** (decided 2026-12-30)
 
 - The player finds the necklace on Lenora Vane's grave. Her letter hints at where it belongs, and never says it outright.
 - They take it to the church. Its door is shut. They open it, and nothing happens. A step or two inside, the ghost drops onto their face from above, and is gone.
-- Five chalices stand on the altar. They place the necklace in one of them.
+- Five vessels stand on the altar. They place the necklace in one of them.
 - In the church they then find the clue to the next item, which begins [scene 4](#scene-4-the-broken-mirror).
 
 **How it plays**
@@ -316,7 +316,7 @@ From knowing about the necklace until it lies in its chalice.
 5. The church door is locked until this scene, so that nobody uses up the scare too early. From now on it is only shut.
 6. The door swings open on an empty church: candles, pews, the altar at the far end. Nothing happens.
 7. A step or two inside: [the ghost from above](interaction.md#ceilingscare). Three and a half seconds, then the wind stays away for a while.
-8. At the altar, E lays the necklace in whichever chalice the player likes. It runs down into the cup and the light goes out for a moment. See [Offering](scripts.md#offering-and-chalice).
+8. At the altar, E lays the necklace in whichever vessel the player likes. It runs down into the bowl and the light goes out for a moment. See [Offering](scripts.md#offering-and-vessel).
 9. When the light comes back there is a page on the altar: [scene 4](#scene-4-the-broken-mirror).
 
 **The guard room's page:** "There. Now you can see, and now you can read. / This graveyard is cursed. It does not let go of what it has been given, and it has been given
@@ -326,7 +326,7 @@ If she has left a letter, don't trouble yourself with it. She was always a liar.
 
 **Lenora's letter:** "To whoever takes this. / He gave me the necklace in October. He had lovely manners and no shadow. I should have said so sooner. / Five of us did it. My part
 was only to wear his present, and walk ahead of him into the wood. He followed me, smiling. I did not look back. I heard the others do the rest. / Afterwards we knelt where the candles are,
-and drank to our silence, each from a cup of our own. Nobody has washed them since. Nobody would touch them. / Mine has stood dry all this time. He wants it filled again, and not with wine.
+and drank to our silence, each from a vessel of our own. Nobody has washed them since. Nobody would touch them. / Mine has stood dry all this time. He wants it filled again, and not with wine.
 If you have come for what I wore, somebody has told you to. Ask yourself who. / Lenora Vane, 1874"
 
 The words are in `Torn Page - The Five Offerings` and `Letter - Lenora Vane` in `Assets/Story/Books`.
@@ -341,14 +341,14 @@ The words are in `Torn Page - The Five Offerings` and `Letter - Lenora Vane` in 
 
 ## Scene 4: The broken mirror
 
-From finding the mirror until it lies in its chalice.
+From finding the mirror until it lies in its vessel.
 
 **Story** (decided 2026-12-30)
 
 - The hint to the mirror's place is in the church, once the necklace is laid.
 - The second item is a broken mirror. It lies in the last tomb, the only one that can be entered. The other tombs are locked.
 - The inside of the tomb is dark and frightening. Picking the mirror up sets off another jumpscare.
-- The player takes it to the church and lays it in a chalice.
+- The player takes it to the church and lays it in a vessel.
 
 **How it plays**
 
@@ -360,7 +360,7 @@ From finding the mirror until it lies in its chalice.
 6. The mirror lies on the half that is left, with a letter beside it. The letter can be read first.
 7. E takes the mirror, and [the dead man sits up](interaction.md#situpscare). Seven seconds.
 8. "Read the letter on the lid", if they haven't, then "Take the mirror to the church". They have to read it with him lying there, his mouth open now. It goes into the Handbook, like Lenora's.
-9. At the altar, E stands the mirror in any of the four empty chalices.
+9. At the altar, E leans the mirror in any of the four empty vessels.
 10. No objective after that: scene 5 isn't decided.
 
 **The page on the altar:** "One. / Next, a looking-glass. It is broken. Bring it anyway. / A doctor took it to his grave, so that nobody would ask him how it broke. He has the last tomb, behind this church, where
@@ -436,8 +436,6 @@ somebody to drive him out of the gate.
 
 It can't be skipped (decided on 2026-12-29). The pause menu works throughout.
 
-**He is in the car before we know it.** On the second try the lights stay out longer, the car sinks a little on its springs, and a seat creaks. Everybody is watching the gate.
-
 ### The words
 
 | Where | Words |
@@ -496,7 +494,7 @@ Everything stays in first person, through the player's eyes, except the shots of
 | 2 | The church opens | 8 | About 8 s | Built, see [ChurchOpens](scripts.md#churchopens) |
 | 3 | Digging | 8 | As long as the player takes | Built. Not a cutscene any more: every stroke is a press of E, see [DigSite](scripts.md#digsite-and-graveearth) |
 | 4 | The release | 8 | 45.5 s | Built, see [Release](scripts.md#release) |
-| 5 | The escape | 9 | 32 s, and as long as the player waits to press E | Built, see [Escape](scripts.md#escape) |
+| 5 | The escape | 9 | 25 s, and as long as the player waits to press E | Built, see [Escape](scripts.md#escape) |
 | 6 | The door opens | 2 | 7 s | Built, see [OpensByItself](scripts.md#opensbyitself) |
 | 7 | The drive | 9 | 26 s | Built, see [Drive](scripts.md#drive) |
 | 8 | The credits | 9 | 2 minutes | Built, see [Ending](scripts.md#ending) |
@@ -528,8 +526,7 @@ Everything stays in first person, through the player's eyes, except the shots of
 | 8-11.5 | He pulls the door open, drops into the seat and shuts it | The door, and everything outside goes dull |
 | 11.5-15 | His hands tear the cover from under the wheel and pull out two wires. Through the windscreen: the open gate in the headlights | Plastic tearing |
 | Waits for E | First try: a spark. The headlights die for a second. They come back, and the gateway is empty | The starter groans and gives up |
-| Waits for E | Second try: longer, and dark for longer. The car sinks a little. The gateway is still empty | The starter, then a seat creaking behind him |
-| Waits for E | Third try: headlights full on | It catches |
+| Waits for E | Second try: headlights full on | It catches |
 | 6 more | Backwards, fast, over the kerb between the parked cars. He spins the wheel. Cut in the middle of the turn | Engine, the jolt, tyres |
 
 **7. The drive.** `Ending.unity`. He drives on the left, from the right-hand seat.

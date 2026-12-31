@@ -165,7 +165,11 @@ public static class Story
             if (!File.Exists(SavePath))
                 return null;
             var saved = JsonUtility.FromJson<Record>(File.ReadAllText(SavePath));
-            return saved != null && saved.done != null && Enum.IsDefined(typeof(Chapter), saved.chapter) ? saved : null;
+            if (saved == null || saved.done == null || !Enum.IsDefined(typeof(Chapter), saved.chapter))
+                return null;
+            // Games saved before 2026-12-31 call the five vessels chalices.
+            saved.done = saved.done.ConvertAll(what => what.Replace("Chalice_", "Vessel_"));
+            return saved;
         }
         catch (Exception problem) when (problem is IOException || problem is UnauthorizedAccessException || problem is ArgumentException)
         {

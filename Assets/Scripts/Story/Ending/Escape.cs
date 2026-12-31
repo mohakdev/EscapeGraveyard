@@ -3,7 +3,7 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>The way out, from chapter 8 on. The main gate breaks open, the player runs to the car that stands outside it, hotwires it,
-/// and backs away into the fog until the next scene takes over in the dark. All of it is a cutscene except the three presses of E in
+/// and backs away into the fog until the next scene takes over in the dark. All of it is a cutscene except the two presses of E in
 /// Hotwire. Nothing is saved from here on. Goes on an empty object.</summary>
 public class Escape : MonoBehaviour
 {

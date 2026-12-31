@@ -66,14 +66,20 @@ public class NextScene : MonoBehaviour
         Scene old = SceneManager.GetActiveScene();
         foreach (GameObject thing in old.GetRootGameObjects())
             thing.SetActive(false);
-        // Someone has to listen between the two scenes, or the sound that goes on would drop out.
+        // Someone has to listen between the two scenes, or the sound that goes on would drop out. And something has to draw, or the
+        // editor writes "No cameras rendering" over the black.
         var ears = gameObject.AddComponent<AudioListener>();
+        var eyes = gameObject.AddComponent<Camera>();
+        eyes.clearFlags = CameraClearFlags.SolidColor;
+        eyes.backgroundColor = Color.black;
+        eyes.cullingMask = 0;
         SceneManager.SetActiveScene(next);
         yield return SceneManager.UnloadSceneAsync(old);
         // The player's controls let go of the pointer when they went.
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
         ears.enabled = false;
+        eyes.enabled = false;
         foreach (GameObject thing in asleep)
             thing.SetActive(true);
         yield return null;

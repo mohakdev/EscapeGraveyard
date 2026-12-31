@@ -522,8 +522,14 @@ def Latch_Open():                       # the latch at 0, then the door comes op
 @clip
 def Crowbar_Swing(): s = load('L_swing'); o = new(.45); m = int(.44*SR); put(o, noise0(4141, .44, 180, 1500)*np.exp(-((np.arange(m)/SR-.21)/.075)**2), 0, 1); put(o, noise0(4142, .44, 1200, 5000)*np.exp(-((np.arange(m)/SR-.235)/.045)**2), 0, .35); put(o, tone(hit(s, 0, .4, .2, .8), 100, 6000), .12, .45); return o, .8
 @clip
-def Blow():                             # the world stops here: at 0.004 s
-    o = new(1.3); put(o, hit(load('L_deeppunch'), 0, .06, .2, .72), .004, 1); put(o, thump(.8, 120, 34, 6), .004, 1.1); put(o, tone(hit(load('L_bodyslam'), .08, .13, .3, .8), 40, 2200), .006, .8); put(o, tone(hit(load('L_ironthick'), 0, .02, .16, .6), 200, 3500), .004, .28); put(o, tone(hit(load('L_wood_sawdust'), 1.75, 1.78, .05, .7), 300, 5000), .004, .5); return shape(np.tanh(peak(o)*2.6), (0, 1), (.8, .8), (1.298, 0)), .97
+def Blow():                             # a crowbar across the head, and the world stops: steel, bone and flesh at 0.004 s; the iron rings on in his skull
+    o = new(1.3); c = load('L_crowbar')
+    put(o, tone(hit(load('L_ironthick'), 0, .02, .30, .55), 350, 9000), .004, 1.1); put(o, tone(hit(c, .2, .35, .22, .9), 300, 9000), .004, .7)       # the bar
+    put(o, tone(hit(load('L_branch'), 0, .06, .11, .72), 350, 5500), .010, .75); put(o, tone(hit(load('L_wood_sawdust'), 1.75, 1.78, .05, .7), 300, 5000), .006, .4)       # what gives way
+    put(o, tone(hit(load('L_punchgrit'), 0, .06, .30, .9), 110, 7000), .004, .7); put(o, tone(peak(cut(load('L_shovelgore'), .42, .80, .004, .25)), 180, 5000), .03, .30)       # flesh
+    put(o, thump(.30, 135, 55, 18), .004, .22)
+    put(o, shape(tone(peak(cut(load('L_metalbody'), .43, 1.70, .01, .3)), 700, 6000), (0, 0), (.05, 1), (.5, .5), (1.27, 0)), .02, .34)
+    return shape(np.tanh(peak(o)*2.0), (0, 1), (.8, .8), (1.298, 0)), .97
 @clip
 def Body_Fall():                        # knees at 0.03 s, the rest of him at 0.34 s, an arm at 0.62 s
     o = new(1.4); s = load('L_bodyslam')

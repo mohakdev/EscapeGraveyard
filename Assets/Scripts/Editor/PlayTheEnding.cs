@@ -14,8 +14,8 @@ public static class PlayTheEnding
     // Remembers the choice while Unity goes into Play mode, which can clear everything else.
     const string Choice = "PlayTheEnding";
 
-    // Just inside the main gate, facing it.
-    static readonly Vector3 start = new Vector3(0f, 0.1f, 20f);
+    // Just inside the main gate, facing it, and inside the box that starts the escape (from z = 20.5). Outside it the devil comes instead.
+    static readonly Vector3 start = new Vector3(0f, 0.1f, 21f);
 
     /// <summary>What the player has done by the end of scene 2, as far as it shows.</summary>
     internal static readonly string[] BeforeTheNecklace =
@@ -28,14 +28,14 @@ public static class PlayTheEnding
     /// <summary>What they have done by the end of scene 3.</summary>
     internal static readonly string[] BeforeTheMirror = BeforeTheNecklace.Concat(new[]
     {
-        "Taken: Necklace", "Taken: Lenora's Letter", "Read: Lenora's Letter", "Scared: Ghost From Above", "Laid: Necklace in Chalice_3", "Filled: Chalice_3", "Placed: Necklace",
+        "Taken: Necklace", "Taken: Lenora's Letter", "Read: Lenora's Letter", "Scared: Ghost From Above", "Laid: Necklace in Vessel_3", "Filled: Vessel_3", "Placed: Necklace",
     }).ToArray();
 
     /// <summary>What they have done before the hidden room in the church opens.</summary>
     internal static readonly string[] BeforeTheRoom = BeforeTheMirror.Concat(new[]
     {
         "Taken: Page - The Looking-Glass", "Taken: Broken Mirror", "Scared: Doctor Marsh", "Taken: Doctor Marsh's Letter", "Read: Doctor Marsh's Letter",
-        "Laid: Broken Mirror in Chalice_2", "Filled: Chalice_2", "Placed: Broken Mirror",
+        "Laid: Broken Mirror in Vessel_2", "Filled: Vessel_2", "Placed: Broken Mirror",
     }).ToArray();
 
     /// <summary>What they have done from then until the devil is free.</summary>

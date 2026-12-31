@@ -11,7 +11,7 @@ next time it is generated.
 | `ending_models.py`, `ending_stranger.py`, `ending_road.py`, `ending_credits.py` | The models for the ending: the car and its wreck, the stranger, the road and props, the driver and the new grave. Loaded by `make_models.py`, not run by themselves |
 | `scene0_house.py` | The house at the start: the building, everything in it, the remote control and the man at the door. Loaded by `make_models.py`, not run by itself |
 | `flush.py` | Keeps surfaces from flickering: see [below](#surfaces-that-flicker). Loaded by `make_models.py`, not run by itself |
-| `scene3_things.py` | The five chalices, and Lenora's necklace in the hand and in a cup. Loaded by `make_models.py`, not run by itself |
+| `scene3_things.py` | The five vessels, and Lenora's necklace in the hand and in a vessel. Loaded by `make_models.py`, not run by itself |
 | `scene4_things.py` | The last tomb, the doctor who lies in it, and his broken mirror. Loaded the same way |
 | `make_broadcast.py` | The late news: sculpts and photographs the newsreader with five faces, Clara Vane, a house and a van, and sets the captions, the ticker and the two shadows. Run it like the textures. `ONLY=` takes `reader`, `clara`, `house`, `van`, `captions` and `shapes` |
 | `make_posters.py` | Writes the five missing posters. It sculpts and photographs the faces, then prints them badly. Run it like the textures. `ONLY=Poster_2` writes just that one. `PEOPLE` lists the names, dates and faces |
@@ -122,8 +122,8 @@ What builds what:
 | `guardroom` | Guard room, with its two coats (`coat`) and pillow (`pillow`, blown up with the cloth simulation) as separate objects |
 | `keepsakes` | Everything named `Keepsake_...` |
 | `church_props` | Church furniture: pews, altar, hanging cross |
-| `chalices` | `Chalices`: `Chalice_1` to `_5`, 0.285 m high, each pivoting under its foot. Foot, stem and bands differ; the bowl is the same on all, so that the necklace fits any of them |
-| `necklace_offered` | `Lenora_Necklace_Hanging`, pivot between the fingers, and `Lenora_Necklace_In_Chalice`, which shares a chalice's pivot, with the drop hanging out over the rim at the front. The links are finer than on the grave, as they are seen from close by |
+| `vessels` | `Vessels`: `Vessel_1` to `_5`, wide bowls on low feet, 0.285 m across and 0.14 m high, each pivoting under its foot. Rim, bands and foot differ; the bowl itself (`BOWL_OUT`, `BOWL_IN`) is the same on all, so that what is laid in one fits any of them. Keep whatever sticks out under the rim within 6 mm, or the necklace runs through it |
+| `necklace_offered` | `Lenora_Necklace_Hanging`, pivot between the fingers, and `Lenora_Necklace_In_Vessel`, which shares a vessel's pivot, with the drop hanging out over the rim at the front. The links are finer than on the grave, as they are seen from close by |
 | `last_tomb` | `Last_Tomb`, the `Mausoleum` a size larger, hollow and furnished, and `Last_Tomb_Gate`: both leaves, each pivoting at its hinge, the hanging chain, and the same chain in a heap. All share the tomb's pivot |
 | `marsh` | `Marsh`: the doctor from the hips up under his sheet, upright, pivot at the hips, with the shape key `Mouth` (the sheet sucked into his open mouth), and `Marsh_Legs`, the rest of him, which shares the tomb's pivot. Also paints `Shroud_BaseColor` and `Shroud_Normal`, the stained sheet, into OUTDIR: copy both to `Textures` |
 | `broken_mirror` | `Broken_Mirror`, a hand mirror with two pieces gone. Pivot at the top of the frame. `Mirror_Mist` is a sheet just in front of the glass, for the breath on it |

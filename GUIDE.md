@@ -56,7 +56,7 @@ Nothing runs the story from the top. The game keeps a **chapter number** and a *
 the player does something                the story remembers it          other objects react
 -------------------------                ----------------------          -------------------
 takes the necklace        ---------->    "Taken: Necklace"      ----->   the objective changes
-lays it in a chalice      ---------->    "Placed: Necklace"     ----->   a page appears on the altar
+lays it in a vessel      ---------->    "Placed: Necklace"     ----->   a page appears on the altar
 takes that page           ---------->    "Taken: Page - ..."    ----->   the last tomb unlocks
 ```
 
@@ -70,7 +70,7 @@ You type these into **After** boxes. They must match exactly, capitals and space
 |---|---|
 | `Taken: <object name>` | A `PickUp`, `KeyItem` or `TornPage` is taken |
 | `Unlocked: <object name>` | A locked door or drawer is opened with its key, or a padlock or the pin map is solved |
-| `Placed: <item>` | An item is laid in a chalice. `<item>` is Item on its `Offering` |
+| `Placed: <item>` | An item is laid in a vessel. `<item>` is Item on its `Offering` |
 | `Scared: <object name>` | A jumpscare has happened |
 | `Said: <clip name>` | A spoken line has been heard |
 | `Been in: ...` | The player walks into a `BeenHere` box. You choose the words |
@@ -85,7 +85,7 @@ You type these into **After** boxes. They must match exactly, capitals and space
 | `DoorInStory` | Keeps a door locked until then |
 | `BeenHere` | Notices that the player has entered a box |
 | `PickUp`, `KeyItem`, `TornPage`, `Readable` | Something to take, a key, a page for the Handbook, something to read where it lies |
-| `Offering`, `Chalice` | Laying an item in a chalice on the altar |
+| `Offering`, `Vessel` | Laying an item in a vessel on the altar |
 | `Dialogue`, on `Story` | The player's spoken lines |
 | **On Interact**, on everything usable | An event box: "when the player uses this, also do that" |
 
@@ -175,7 +175,7 @@ Click the object, change it in the Inspector, save. Hover over a setting for its
 
 - Each happens once per game. **Fright** or **Strain** is usually how hard it hits; every setting is in [interaction.md](docs/interaction.md) or [scripts.md](docs/scripts.md).
 - Their times are mixed into their sound. Change one and the other has to change too.
-- **How hard the hunt is:** `Scene 8 .../The Hunt` > **Speed**. The player walks at 4 and sprints at 7.
+- **How hard the hunt is:** `Scene 8 .../The Hunt` > **Speed**. The player walks at 3 and sprints at 6 there. His settings are matched to that sprint: if you change it, [change them with it](docs/scripts.md#hunt).
 
 ---
 
@@ -183,11 +183,11 @@ Click the object, change it in the Inspector, save. Hover over a setting for its
 
 Build it **inside `Graveyard.unity`**. Then saving, the Handbook, objectives and doors simply work. Scene 5 is next, so this is the recipe for it.
 
-The example is a scene shaped like 3 and 4: a page asks for an item, the player finds it with a letter beside it, and lays it in a chalice. "Dagger" is only an example, not a decision.
+The example is a scene shaped like 3 and 4: a page asks for an item, the player finds it with a letter beside it, and lays it in a vessel. "Dagger" is only an example, not a decision.
 
 ```
 Placed: Broken Mirror --> page appears --> Taken: Page - The Dagger --> item can be found
-      --> Taken: Dagger --> Read: The Dagger's Letter --> laid in a chalice --> Placed: Dagger --> scene 6
+      --> Taken: Dagger --> Read: The Dagger's Letter --> laid in a vessel --> Placed: Dagger --> scene 6
 ```
 
 **Step 0. Write it down first** in [docs/story.md](docs/story.md): what the player does, what they learn, and which one scare it has.
@@ -223,11 +223,11 @@ Placed: Broken Mirror --> page appears --> Taken: Page - The Dagger --> item can
 
 **Order matters:** the game goes through the list from the bottom and uses the first step that fits.
 
-**Step 6. The chalice.** On `Scene 3 - The Church/Five Chalices` there is one `Offering` for each item.
-1. Under `Scene 3 - The Church`, make two objects like `Mirror In The Hand` and `Mirror In The Chalice` with your model. Both switched off. The first pivots where the fingers hold it, the second where a chalice's foot is.
+**Step 6. The vessel.** On `Scene 3 - The Church/Five Vessels` there is one `Offering` for each item.
+1. Under `Scene 3 - The Church`, make two objects like `Mirror In The Hand` and `Mirror In The Vessel` with your model. Both switched off. The first pivots where the fingers hold it, the second where a vessel's foot is. In both, the model is the first child: pose it in the second one as it should lie in the bowl.
 2. Right-click the mirror's `Offering` > Copy Component, then Paste Component As New.
 3. On the new one set **Item** to `Dagger` (exactly the item's name), Prompt, **Hanging** and **Laid** (your two objects), **Hangs** (its length in metres) and Sound. Leave **Stiff** on for anything that isn't a chain.
-4. On all five `Chalice_1` to `Chalice_5`, add the new `Offering` to **Offerings**.
+4. On all five `Vessel_1` to `Vessel_5`, add the new `Offering` to **Offerings**.
 
 **Step 7. Locks, scares, sound.** Use the recipes below.
 
@@ -251,7 +251,7 @@ Placed: Broken Mirror --> page appears --> Taken: Page - The Dagger --> item can
 
 ### Join it to scene 8
 
-Scene 8 starts when the story remembers `Offered: All Five` and the player is inside the church. Nothing says those words yet. Once the last item can be laid in its chalice, this does it without code:
+Scene 8 starts when the story remembers `Offered: All Five` and the player is inside the church. Nothing says those words yet. Once the last item can be laid in its vessel, this does it without code:
 
 1. Make an empty object `The Last Offering`. Add `AppearsInStory`: From `FiveItems`, After `Placed: <last item>`.
 2. Give it a child, an empty object scaled to fill the inside of the church. Add `BeenHere`: What `Offered: All Five`, From `FiveItems`, Player `Player`.
@@ -382,7 +382,7 @@ All in `Assets/Scripts`. Each file starts with a summary of what it does.
 | Something never appears | The words in After don't match exactly, or `AppearsInStory` sits on the object it hides, or the chapter in From hasn't started |
 | The objective doesn't change | A later step in the list fits as well, or the words don't match. Compare them with `save.json` |
 | No hint when pointing at something | No collider, something solid in front of it, or it is out of reach (2.6 m; 1.5 m for doors and switches) |
-| The item can't be laid in a chalice | Item on the `Offering` isn't the item's exact name, or the chalice doesn't list that `Offering` |
+| The item can't be laid in a vessel | Item on the `Offering` isn't the item's exact name, or the vessel doesn't list that `Offering` |
 | A scare doesn't happen | It happens once per game. Start again, or check its chapter and area: select it to see the box |
 | A door won't stay unlocked | `DoorInStory` decides, not the Locked box |
 | A page gives an error when taken | There is no Handbook in that Unity scene |

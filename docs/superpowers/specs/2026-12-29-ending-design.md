@@ -36,7 +36,7 @@ First person throughout.
 | 1 | 4 | The player comes up to the main gate. The lock breaks by itself, and both leaves swing open | Chain, long iron creak. Then no wind and no crickets |
 | 2* | 5 | He runs. A car stands right outside, facing the gate, its headlights dying. One look back: the lamps in the graveyard are going out one by one, coming this way | Feet, panting |
 | 3 | 4 | He pulls the door open, drops into the seat and shuts it | The door, and everything outside goes dull |
-| 4* | player | His hands tear the cover from under the wheel and pull out two wires. "Press E to hotwire the car", three times. Through the windscreen: the open gate in the headlights, 13 m away, the church behind it | See below |
+| 4* | player | His hands tear the cover from under the wheel and pull out two wires. "Press E to hotwire the car", twice. Through the windscreen: the open gate in the headlights, 13 m away, the church behind it | See below |
 | 5 | 5 | Backwards, fast, jolting over the low kerb between the rows of cars. The gate shrinks in the headlights until the fog takes it. He spins the wheel. Cut in the middle of the turn | Engine, tyres, the jolt |
 
 **Shot 4, press by press.** The view goes down to the wires for each try and up to the gate after it.
@@ -44,8 +44,7 @@ First person throughout.
 | E | What happens |
 |---|---|
 | First | A spark. The starter groans and gives up. The headlights die for a second. They come back: the gateway is empty |
-| Second | Longer, and dark for longer. In the dark the car sinks a little on its springs, and a seat creaks behind us. The lights come back: the gateway is still empty |
-| Third | It catches. Headlights full on |
+| Second | It catches. Headlights full on |
 
 Between tries it waits for the player, however long they take. Nothing can go wrong. The hint after a failure is "Press E to try again".
 
@@ -111,7 +110,6 @@ Not asked for, and each can go without breaking the rest.
 | Shot | Addition | Why |
 |---|---|---|
 | 2 | The car with the dying headlights already stands in the car park. From chapter 8 on it is right outside the gate, facing it | It is the only car there with a battery that works, it is a light to run towards, and somebody has put it there for us |
-| 4 | The car sinks and a seat creaks on the second try | That is him getting in. Everybody is watching the gate |
 | 11 | Footprints from the back door | He walked away from it |
 | 12 | FOUND across the last missing poster | It has hung there with a question mark and today's date since the first scene. This answers it |
 | 13 | The slab | The names need a picture behind them. It ends where the game began |

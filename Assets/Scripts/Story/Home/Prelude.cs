@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 /// <summary>Scene 0, before the graveyard: a man watches the late news at home, somebody knocks, and he opens the door. Runs the whole scene
@@ -79,9 +80,9 @@ public class Prelude : MonoBehaviour
     [SerializeField] float near = 1.8f;
     [Tooltip("Where he stands while the door swings open, on the floor.")]
     [SerializeField] Transform doorstep;
-    [SerializeField] Transform gap;
-    [Tooltip("Seconds from the door's first movement until the man comes.")]
-    [SerializeField] float nobody = 0.55f;
+    [Tooltip("Seconds from the door's first movement until the man, who stands right in front of it, comes in. The door has to be nearly open by then.")]
+    [FormerlySerializedAs("nobody")]
+    [SerializeField] float stares = 0.85f;
     [SerializeField] Attacker attacker;
 
     [Header("Sounds")]
@@ -265,13 +266,13 @@ public class Prelude : MonoBehaviour
         dread.volume = 0f;
         fear.Fear = 0.5f;
         yield return new WaitForSeconds(0.55f);
+        // No answer, and the shadow in the glass doesn't move any more. He is still there.
+        doorGlass.Stand(0.5f);
         yield return Say(4);
-        yield return new WaitForSeconds(0.5f);
-        yield return doorGlass.Pass(0.5f, -0.9f, 0.5f);
-        yield return new WaitForSeconds(0.9f);
+        yield return new WaitForSeconds(1.9f);
         door.enabled = true;
 
-        // Whoever waits hears it again: three polite knocks, and nobody in the glass.
+        // Whoever waits hears it again: three polite knocks.
         float again = Time.time + 9f;
         while (!opening)
         {
@@ -298,12 +299,13 @@ public class Prelude : MonoBehaviour
         yield return new WaitForSeconds(0.55f);
         yield return Pound(3, 0.62f);
         yield return Say(3);
-        answered = true;
         float pause = 0.8f;
         for (int i = 0; ; i++)
         {
             yield return new WaitForSeconds(pause);
             yield return Pound(i % 2 == 0 ? 4 : 3, Mathf.Min(0.66f + i * 0.05f, 0.9f));
+            // Only after the hardest blows of all does it stop, however near the door he already is.
+            answered = true;
             pause = Mathf.Max(pause * 0.78f, 0.2f);
         }
     }
@@ -340,16 +342,23 @@ public class Prelude : MonoBehaviour
         player.InputBlocked = true;
         player.GetComponent<CharacterController>().enabled = false;
         StartCoroutine(Fade(objective, 0f, 0.3f));
-        // Both move at once: he steps back out of the way of the door, and looks at the gap.
+        // Both move at once: he steps back out of the way of the door, and looks up at whoever is there.
         StartCoroutine(StepBack());
         while (!door.IsMoving)
             yield return null;
         StartCoroutine(Swell(rainOutside, 0.5f));
+        StartCoroutine(LeaveTheGlass());
         hallLamp.Fail();
         AudioSource.PlayClipAtPoint(lampFails, hallLamp.transform.position, 0.8f);
-        yield return new WaitForSeconds(nobody);
-
+        // He is standing there, quite still, as the door uncovers him.
         attacker.gameObject.SetActive(true);
+        for (float t = 0f; t < stares; t += Time.deltaTime)
+        {
+            attacker.Show(0f, view.transform.position);
+            player.TurnTowards(attacker.Face, 170f * Time.deltaTime);
+            yield return null;
+        }
+
         fear.Gasp();
         fear.Jolt(0.3f);
         bool swung = false;
@@ -367,14 +376,23 @@ public class Prelude : MonoBehaviour
         yield return Dark();
     }
 
+    // The door swings away from him, and takes the glass out of his shadow.
+    IEnumerator LeaveTheGlass()
+    {
+        for (float t = 0f; t < 1f; t += Time.deltaTime / 0.35f)
+        {
+            doorGlass.Stand(0.5f - 0.45f * t * t, 1f - t * t);
+            yield return null;
+        }
+        doorGlass.Stand(0.5f, 0f);
+    }
+
     IEnumerator StepBack()
     {
         Vector3 from = player.transform.position;
         for (float t = 0f; t < 1f && !leaving; t += Time.deltaTime / 0.7f)
         {
             player.transform.position = Vector3.Lerp(from, doorstep.position, Mathf.SmoothStep(0f, 1f, t));
-            if (!attacker.gameObject.activeSelf)
-                player.TurnTowards(gap.position, 170f * Time.deltaTime);
             yield return null;
         }
     }

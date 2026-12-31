@@ -1,34 +1,55 @@
-# The things of Scene 3: five chalices for the altar in the church, and Lenora's necklace as it hangs from a hand and as it lies in a chalice.
+# The things of Scene 3: five vessels for the altar in the church, and Lenora's necklace as it hangs from a hand and as it lies in a vessel.
 # Loaded by make_models.py, not run by itself. Real metres.
-CUP_R, CUP_H = .083, .285                       # the rim, the same on all five, so that the necklace fits whichever the player takes
-def chalices():                                 # one set, made by five hands: only foot, stem and knop differ. Each pivots under its foot, and they stand in a row, .42 apart
-    N = 24; R = random.Random(1874); P = []
-    bowl = [(.016, .150), (.034, .158), (.058, .176), (.073, .205), (.079, .240), (CUP_R, CUP_H-.004), (CUP_R+.0015, CUP_H), (CUP_R-.0035, CUP_H), (.0745, .240), (.068, .207), (.053, .182), (.030, .166), (.001, .162)]
-    feet = ([(.001, 0), (.064, 0), (.066, .006), (.060, .012), (.040, .022), (.020, .040)],
-            [(.001, 0), (.068, 0), (.068, .010), (.055, .012), (.053, .022), (.034, .026), (.018, .044)],
-            [(.001, 0), (.062, 0), (.065, .005), (.058, .016), (.030, .034), (.021, .048)],
-            [(.001, 0), (.066, 0), (.066, .008), (.062, .010), (.062, .016), (.028, .026), (.016, .046)],
-            [(.001, 0), (.060, 0), (.064, .008), (.050, .020), (.046, .022), (.024, .038), (.017, .050)])
-    knops = ([(.012, .070), (.026, .080), (.030, .090), (.026, .100), (.012, .110)],                    # a ball
-             [(.011, .066), (.022, .072), (.022, .078), (.012, .084), (.012, .096), (.022, .102), (.022, .108), (.011, .114)],       # two rings
-             [(.013, .064), (.031, .088), (.031, .092), (.013, .116)],                                  # a sharp disc
-             [(.010, .060), (.020, .074), (.017, .088), (.024, .104), (.012, .118)],                    # a pear
-             [(.012, .072), (.024, .078), (.027, .092), (.024, .106), (.012, .112)])
+BOWL_R, BOWL_H = .1425, .140                    # the rim, the same on all five, so that what is laid in one fits whichever the player takes
+BOWL_OUT = [(.056, .030), (.088, .0375), (.112, .055), (.1275, .080), (.1360, .108), (.1400, .131), (BOWL_R, BOWL_H-.004), (BOWL_R-.0005, BOWL_H)]
+BOWL_IN = [(.1365, BOWL_H), (.1335, .134), (.1290, .108), (.1190, .080), (.1040, .058), (.0800, .0425), (.0450, .0365), (.001, .0350)]
+def between(P, x, i=0):                         # P: (radius, height) pairs. The height at a radius, or with i=1 the radius at a height
+    P = sorted(P, key=lambda p: p[i]); x = min(max(x, P[0][i]), P[-1][i])
+    for a, b in zip(P, P[1:]):
+        if x <= b[i]: return a[1-i]+(b[1-i]-a[1-i])*(x-a[i])/max(b[i]-a[i], 1e-9)
+def vessels():                                  # wide, low bowls. One set, made by five hands: rim, bands and foot differ. Each pivots under its foot, and they stand in a row, .42 apart
+    N = 48; R = random.Random(1874); P = []
+    feet = ([(.001, 0), (.078, 0), (.080, .006), (.074, .011), (.058, .018), (.050, .024)],            # flared, with studs
+            [(.001, 0), (.082, 0), (.082, .008), (.070, .009), (.070, .017), (.056, .018), (.052, .025)],               # two steps
+            [(.001, 0), (.084, 0), (.084, .005), (.066, .012), (.052, .023)],                          # scalloped
+            [(.001, 0), (.073, 0), (.080, .006), (.080, .012), (.072, .018), (.054, .020), (.050, .025)],               # a thick roll
+            [(.001, 0), (.076, 0), (.078, .010), (.060, .014), (.060, .020), (.050, .024)])            # a collar
     for i in range(5):
-        m = M(); dent = R.uniform(0, 6.28); prof = feet[i]+[(.013, .056)]+knops[i]+[(.011, .128), (.013, .142)]+bowl
-        def ring(r, z):                         # beaten by hand: never quite round
-            return [(r*(1+.016*cos(2*a-dent)+.010*sin(5*a+dent))*cos(a), r*(1+.016*cos(2*a-dent)+.010*sin(5*a+dent))*sin(a), z) for a in [2*pi*k/N for k in range(N)]]
-        m.rings([ring(r, z) for r, z in prof], 'Gold')
-        for z, r in (((.232, .0785),), ((.222, .077), (.250, .0805)), ((.240, .0792),), ((.214, .0752), (.224, .0772)), ((.246, .080),))[i]:      # raised bands round the bowl
-            q = [ring(r+u, z+h) for u, h in ((-.003, -.004), (.0022, -.002), (.0022, .002), (-.003, .004))]       # an open hoop: rings() would close it with a lid
+        m = M(); dent = R.uniform(0, 6.28); ang = [2*pi*k/N for k in range(N)]
+        def off(a): return 1+.010*cos(2*a-dent)+.006*sin(5*a+dent)       # beaten by hand: never quite round
+        def ring(r, z, foot=False):
+            q = []
+            for k, a in enumerate(ang):
+                r_, z_ = r*off(a), z
+                if foot and i == 2 and r > .06: r_ *= 1-.05*abs(sin(4*a))**6
+                if z > BOWL_H-.007 and i == 3 and k % 6 == 0: z_ -= .0035                              # nicks in the rim
+                if z > BOWL_H-.007 and i == 4: z_ -= .0016*(1-cos(3*a+dent))                           # a rim that has been dropped
+                q.append((r_*cos(a), r_*sin(a), z_))
+            return q
+        m.rings([ring(r, z, True) for r, z in feet[i]]+[ring(r, z) for r, z in BOWL_OUT+BOWL_IN], 'Gold')
+        for z, w in (((.124, .0065),), ((.070, .0035), (.082, .0035)), ((.096, .0045),), ((.062, .0035), (.118, .0045)), ((.090, .0080),))[i]:       # bands of iron round the outside
+            q = [ring(between(BOWL_OUT, z+h, 1)+u, z+h) for u, h in ((-.003, -w), (.0024, -w*.6), (.0024, w*.6), (-.003, w))]     # an open hoop: rings() would close it with a lid
             m.add([p for c in q for p in c], [[j*N+k, j*N+(k+1) % N, ((j+1) % 4)*N+(k+1) % N, ((j+1) % 4)*N+k] for j in range(4) for k in range(N)], 'Iron')
-        if i in (0, 3):                         # studs on the foot
-            for k in range(6): a = 2*pi*k/6+.3; m.lathe([(.0055, .009), (.0045, .0165), (.0008, .0195)], 7, 'Iron', (.050*cos(a), .050*sin(a)))
-        m.rings([[(r*cos(2*pi*k/N)+.002, r*sin(2*pi*k/N), z) for k in range(N)] for r, z in ((.046, .1735), (.040, .1765), (.001, .1768))], 'PetalDead')      # what was drunk from it last has dried in the bottom
-        O = obj(m.mesh(f'Chalice_{i+1}'), loc=(-.84+.42*i, 0, 0))
+        if i == 0:
+            for k in range(8): a = 2*pi*k/8+.3; m.lathe([(.0065, .012), (.0055, .0205), (.0008, .0235)], 7, 'Iron', (.066*cos(a), .066*sin(a)))
+        if i == 1:                              # a row of beads under the rim
+            for k in range(36): a = 2*pi*k/36; r = between(BOWL_OUT, .122, 1)*off(a); m.lathe([(.0008, .1175), (.0036, .1195), (.0042, .1220), (.0036, .1245), (.0008, .1265)], 6, 'Gold', (r*cos(a), r*sin(a)))
+        if i == 2:                              # two wires twisted round each other under the rim
+            for side in (0, pi):
+                n, k = 144, 5; vs = []
+                for j in range(n):
+                    a = 2*pi*j/n; t = side+18*a; r = between(BOWL_OUT, .126, 1)*off(a)+.0012+.0018*cos(t); z = .126+.0018*sin(t); vs += [((r+.0020*cos(e))*cos(a), (r+.0020*cos(e))*sin(a), z+.0020*sin(e)) for e in [2*pi*g/k for g in range(k)]]
+                m.add(vs, [[j*k+e, j*k+(e+1) % k, ((j+1) % n)*k+(e+1) % k, ((j+1) % n)*k+e] for j in range(n) for e in range(k)], 'Iron')
+        if i == 4:                              # rivets through the broad band
+            for k in range(10): a = 2*pi*k/10+.2; r = (between(BOWL_OUT, .090, 1)+.0022)*off(a); m.lathe([(.0008, .0855), (.0040, .0875), (.0048, .0900), (.0040, .0925), (.0008, .0945)], 6, 'Iron', (r*cos(a), r*sin(a)))
+        # what was in it last has dried in the bottom, with an uneven edge
+        w1, w2 = R.uniform(0, 6.28), R.uniform(0, 6.28); edge = [.069+.006*sin(3*a+w1)+.004*sin(7*a+w2) for a in ang]      # stays on the flat of the bottom: further up its texture would turn
+        rim_ = lambda lift: [(e*off(a)*cos(a), e*off(a)*sin(a), between(BOWL_IN, e)+lift) for a, e in zip(ang, edge)]
+        m.rings([ring(.001, .0362), ring(.0450, .0377), rim_(.0005), rim_(-.0015), ring(.0450, .0345), ring(.001, .0335)], 'PetalDead')
+        O = obj(m.mesh(f'Vessel_{i+1}'), loc=(-.84+.42*i, 0, 0))
         for p in O.data.polygons: p.use_smooth = O.data.materials[p.material_index].name == 'Gold'
         O.data.set_sharp_from_angle(angle=radians(38)); P.append(O)
-    export('Chalices', P)
+    export('Vessels', P)
 
 def links(m, C, size, closed=False):            # a chain along a path, the links lying flat and standing up in turn. The same shape as in lenora()
     L_ = [0]
@@ -50,15 +71,15 @@ def necklace_offered():
     m = M(); n = 90; C = []                     # Necklace_Hanging: pivot between the fingers that hold it
     for i in range(n): t = 2*pi*i/n; k = (1-cos(t))/2; C.append(V((.034*sin(t)*(1-.35*k)+.004*sin(3*t), .003*sin(2*t), -.235*k**.8)))
     links(m, C, S, True); drop(m, Matrix.Translation((0, 0, -.243)), 2.1); a = obj(m.mesh('Necklace_Hanging')); soft(a); export('Lenora_Necklace_Hanging', [a])
-    m = M(); C = []                             # Necklace_In_Chalice: shares the chalice's pivot. Heaped in the bowl, with the drop hanging out over the rim at the front (-Y)
+    m = M(); C = []                             # Necklace_In_Vessel: shares the vessel's pivot. Heaped in the bowl, with the drop hanging out over the rim at the front (-Y)
     pts = []
-    for i in range(70):                         # the heap
-        t = i/69; a = -2.4+t*15.5; r = .050-.022*t+.006*sin(5*a); pts.append((r*cos(a), r*sin(a), .1845+.030*t+.004*sin(3*a)))
-    q = CUP_R; front = lambda da, r, z: (r*sin(da), -r*cos(da), z)
-    pts += [front(.30, .045, .240), front(.24, .068, .278), front(.20, q-.001, CUP_H+.0085), front(.17, q+.0085, CUP_H-.004), front(.12, .0885, .262), front(.05, .0865, .240), front(0, .0855, .228),
-            front(-.05, .0865, .240), front(-.12, .0885, .262), front(-.17, q+.0085, CUP_H-.004), front(-.20, q-.001, CUP_H+.0085), front(-.24, .068, .276), front(-.32, .048, .236), front(-.7, .046, .212)]
+    for i in range(80):                         # the heap
+        t = i/79; a = -2.4+t*15.5; r = .064-.034*t+.008*sin(5*a); pts.append((r*cos(a), r*sin(a), between(BOWL_IN, r)+.0095+.020*t+.003*sin(3*a)))
+    q = BOWL_R; front = lambda da, r, z: (r*sin(da), -r*cos(da), z)
+    up = [(.30, .070, .056), (.24, .098, .066), (.20, .1140, .088), (.17, .1235, .112), (.15, .1300, .134), (.14, q-.003, BOWL_H+.0085), (.125, q+.0095, BOWL_H-.004), (.09, q+.0100, .117), (.045, q+.0080, .099)]
+    pts += [front(*p) for p in up]+[front(0, q+.0070, .090)]+[front(-d, r, z) for d, r, z in up[::-1]]+[front(-.8, .050, .062)]
     P = [V(p) for p in pts]
     for i in range(len(P)-1): C += [P[i].lerp(P[i+1], k/3) for k in range(3)]
     for _ in range(2): C = [C[0]]+[(C[i-1]+C[i]*2+C[i+1])/4 for i in range(1, len(C)-1)]+[C[-1]]
-    links(m, C, S*.86); drop(m, Matrix.Translation((0, -.0935, .226))@Matrix.Rotation(radians(-14), 4, 'X'), 1.9)
-    a = obj(m.mesh('Necklace_In_Chalice')); soft(a); export('Lenora_Necklace_In_Chalice', [a])
+    links(m, C, S*.86); drop(m, Matrix.Translation((0, -(q+.0070), .088)), 1.9)
+    a = obj(m.mesh('Necklace_In_Vessel')); soft(a); export('Lenora_Necklace_In_Vessel', [a])

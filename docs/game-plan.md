@@ -3,7 +3,7 @@
 What has to be built to play the [story](story.md) from start to finish, and in what order. Details marked "suggested" in the story
 aren't agreed yet, so check there before building one.
 
-**The beginning and the end are built, the middle isn't.** Scenes 0 to 4 can be played through, until the broken mirror stands in its chalice. Scenes 8 and 9 can be played from the church opening to the credits.
+**The beginning and the end are built, the middle isn't.** Scenes 0 to 4 can be played through, until the broken mirror stands in its vessel. Scenes 8 and 9 can be played from the church opening to the credits.
 Scenes 5 to 7 are [still to be decided](story.md#scenes-5-to-7-to-be-decided), so nothing joins the two halves yet. For now the only way into scenes 8 and 9
 is the editor's [Unholy Grave menu](scripts.md#the-unholy-grave-menu).
 
@@ -19,8 +19,8 @@ The story is built in order, one scene at a time (decided 2026-12-30). Each step
 | **Scene 0** (built 2026-12-30) | [The house before the graveyard](story.md#scene-0-the-knock) | New game leads from the sofa to the slab |
 | **Scene 1** (built) | [Waking up in the mortuary](story.md#scene-1-waking-up). Hints to the keys are still to come | The player gets out of the front doors |
 | **Scene 2** (done 2026-12-28) | [The locked gate, the torn page, the guard room](story.md#scene-2-the-guard-room) with its [padlock puzzle](interaction.md#codelock-and-knocking), and the torch as its reward | From the slab to knowing about the necklace, without help |
-| **Scene 3** (done 2026-12-30) | [The necklace](story.md#scene-3-the-necklace): finding it, the ghost in the church, five chalices | The necklace lies in a chalice, and the player knows where to go next |
-| **Scene 4** (built 2026-12-30) | [The broken mirror](story.md#scene-4-the-broken-mirror): the page on the altar, the last tomb, the doctor, the second chalice. The words are suggestions | The mirror stands in a chalice |
+| **Scene 3** (done 2026-12-30) | [The necklace](story.md#scene-3-the-necklace): finding it, the ghost in the church, five vessels | The necklace lies in a vessel, and the player knows where to go next |
+| **Scene 4** (built 2026-12-30) | [The broken mirror](story.md#scene-4-the-broken-mirror): the page on the altar, the last tomb, the doctor, the second vessel. The words are suggestions | The mirror stands in a vessel |
 | **Scenes 5 to 7** (next) | To be decided, one at a time | Scene 8 starts without the editor's menu |
 | **Scene 8** (built 2026-12-29, ahead of its turn) | [The hidden room, the grave, the skull, the release and the hunt](story.md#scene-8-the-devils-skull). The note's real words are still to come | From the church opening to the main gate |
 | **Scene 9** (built 2026-12-29, ahead of its turn) | [The escape, the drive and the credits](story.md#scene-9-the-escape-and-the-drive) | From the gate to the main menu, with one way in |
@@ -50,7 +50,7 @@ the lamps and the lit windows are enough outside, and the light switches glow. T
 | Lamps dying in a row | `FlickerLight` |
 | Crows going up at once | `Crow` |
 | Church figures | The kneeling hooded figures in the crypt, exported on their own |
-| Laying the next item in a chalice | Another [`Offering`](scripts.md#offering-and-chalice) on `Five Chalices`, added to Offerings on all five |
+| Laying the next item in a vessel | Another [`Offering`](scripts.md#offering-and-vessel) on `Five Vessels`, added to Offerings on all five |
 | Things that turn up later, or go away | `AppearsInStory`, with Objects or Until, from a chapter or After something |
 | Another number lock | `Padlock` model with `CodeLock` |
 | Doll, if it becomes an item | `Keepsake_PorcelainDoll` |

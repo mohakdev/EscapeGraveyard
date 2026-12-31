@@ -34,7 +34,7 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 | Scene 2 - The Page By The Gate | The torn page on the pillar beside the main gate, there from chapter 3 on |
 | Scene 2 - The Door Opens | The [cutscene](scripts.md#opensbyitself) at the guard room's door |
 | Scene 3 - Lenora Vane | The necklace and the letter on her grave, there from chapter 5 on |
-| Scene 3 - The Church | The [ghost from above](interaction.md#ceilingscare), and the [five chalices](scripts.md#offering-and-chalice) on the altar |
+| Scene 3 - The Church | The [ghost from above](interaction.md#ceilingscare), and the [five vessels](scripts.md#offering-and-vessel) on the altar |
 | Scene 4 - The Page On The Altar | The torn page that asks for the mirror, there once the necklace is laid |
 | Last Tomb | [The tomb that can be entered](#the-last-tomb), with everything in it |
 | Scene 8 - The Devil's Skull | Everything from the church opening to the [hunt](scripts.md#the-devils-skull-its-scripts) |
@@ -64,7 +64,7 @@ so the yard still looks foggy through a doorway or window. Ground mist stays out
 | `Altar Glow`, `Stair Candles`, `Crypt Candles`, `Idol Glow` | Lights |
 | `Marks` | Blood, writing and scratches; see [Marks](#marks) |
 
-**The altar:** `Five Chalices` stand along its front edge, 0.42 m apart, the three in the middle on the cloth. The Pulpit Bible and the skull lie behind them. The front door is shut when the game starts.
+**The altar:** `Five Vessels` stand along its front edge, 0.42 m apart, the three in the middle on the cloth. They are 0.285 m wide, so there is no room in front of them. The Pulpit Bible, the skull and the page of scene 4 lie behind them; a page further forward can't be aimed at over the bowls. The front door is shut when the game starts.
 
 **Getting in:** the panel is in the back wall, behind the altar. "HE IS BELOW" is painted beside it and a blood smear
 runs under it. Look at it and press E.
@@ -409,10 +409,12 @@ towards +X, and the front door is at (4.93, 0, -2.15).
 | House/Sounds | One source for each place a sound comes from. `In His Ears` is what he hears in the black |
 | House/Places | Where the player sits, stands up and is attacked, and where the man waits and strikes |
 | House/The Man At The Door | [Attacker](scripts.md#attacker). Off until the door is open |
-| Player, Interaction UI, Pause Menu | As in the graveyard, without a torch, a Handbook or a [StoryKeeper](scripts.md#storykeeper), so nothing is saved |
+| Player, Interaction UI, Pause Menu | As in the graveyard, without a torch, a Handbook or a [StoryKeeper](scripts.md#storykeeper), so nothing is saved. They walk at 2 and sprint at 3, slower than in the graveyard [on purpose](scripts.md#firstpersoncontroller) |
 | Fog | The graveyard's, with a box that keeps it out of the house |
 
 - There is no sky, only a dark colour: the moonlit sky was too bright behind the man.
+- The hall's ceiling is at 2.5 m, lower than the rooms `Lamp_Pendant` was made for. Its bulb hangs at 2.29, so that the shade is just under the ceiling and nobody walks into it, and the cable goes on above the ceiling, unseen. `Hall Lamp`, the light, stays 0.08 below the bulb: move both together.
+- `Porch Lamp`, the light, is weak (1) and almost without colour: warm light on his coat made the man at the door look bare-chested.
 - The curtain and the door's glass are lit by their [shader](shaders.md#graveyardbacklit), not by lamps, so the shadows on them are pictures.
 
 ## The ending scene

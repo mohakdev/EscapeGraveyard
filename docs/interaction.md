@@ -388,7 +388,7 @@ The font is IM Fell English, free to use under the licence beside it in `Assets/
 | Mortuary | Front doors (with the key), 15 morgue hatches with trays, 9 filing drawers, 6 desk drawers, 3 drawers and 3 doors at reception, 4 doors under the sink. 5 light switches: office, chapel, autopsy, coffin store, crematorium |
 | Guard room | Front door, 3 desk drawers, bedside cabinet, 2 lockers: one with a [number lock](#codelock-and-knocking) |
 | Burial store | 2 cupboards, 1 chest |
-| Church | Front door (locked until chapter 5, see [DoorInStory](scripts.md#doorinstory)), 1 cupboard, 1 chest, the secret panel. Five [chalices](scripts.md#offering-and-chalice), with the necklace and the mirror |
+| Church | Front door (locked until chapter 5, see [DoorInStory](scripts.md#doorinstory)), 1 cupboard, 1 chest, the secret panel. Five [vessels](scripts.md#offering-and-vessel), with the necklace and the mirror |
 | Tombs | Seven locked doors that can be tried: `Tomb Door` under each `Mausoleum`, a `KeyDoor` with no key. The [last tomb](scene.md#the-last-tomb)'s two gate leaves, locked until the page on the altar has been read |
 
 `Hatch_5_3` and the bottom right desk drawer (`Drawer_Desk_R1`) are locked, ready for the story. Nothing unlocks them yet.

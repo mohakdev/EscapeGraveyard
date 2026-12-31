@@ -23,7 +23,7 @@ All scripts are in `Assets/Scripts`. "Default" is the value in code; the value s
 | [AppearsInStory](#appearsinstory) | `Scene 2 - The Page By The Gate`, `Scene 3 - Lenora Vane`, `Scene 4 - The Page On The Altar`, `The Chain` in the last tomb, `Scene 9 - The Escape` | Keeps things out of the world until a chapter starts or something has happened, or takes them away then |
 | [OpensByItself](#opensbyitself) | `Scene 2 - The Door Opens` | The cutscene in which the guard room's door creaks open |
 | [DoorInStory](#doorinstory) | `Church_Door`, the last tomb's gate | Locked until the story needs it, open by itself later |
-| [Offering, Chalice](#offering-and-chalice) | `Five Chalices` | Laying the necklace and the mirror in chalices |
+| [Offering, Vessel](#offering-and-vessel) | `Five Vessels` | Laying the necklace and the mirror in vessels |
 | [ObjectiveLine](#objectiveline) | `Interaction UI/Objective` | Shows what to do next |
 | [Dialogue](#dialogue) | `Story` | The player's spoken lines |
 | [Prelude](#prelude) | `Scene 0 - The Knock` in `Scene0` | The evening before the graveyard, from the first black to the blow |
@@ -106,14 +106,16 @@ OptionsMenu ----> GameSettings ----> FirstPersonController (sensitivity), AudioL
 
 | Setting | Default | In scene | Meaning |
 |---|---|---|---|
-| Walk Speed | 4 | | Metres per second |
-| Sprint Speed | 7 | | Metres per second |
+| Walk Speed | 4 | 3 in `Graveyard`, 2 in `Scene0` | Metres per second |
+| Sprint Speed | 7 | 6 in `Graveyard`, 3 in `Scene0` | Metres per second |
 | Jump Height | 1.2 | 1 | Metres |
 | Gravity | -20 | | Stronger than real gravity, for a snappier jump |
 | Camera Transform | | Player Camera | Tilted for looking up and down; the body turns left and right |
 | Mouse Sensitivity | 0.1 | 0.5 | Degrees per pixel of mouse movement, multiplied by the player's [sensitivity option](#gamesettings) |
 | Max Look Angle | 85 | | Limit up and down, in degrees |
 
+- **The speeds differ between the two scenes on purpose.** Each scene has its own `Player`, so set them there, and don't copy one scene's speeds to the other.
+  In `Graveyard` the [hunt](#hunt) and [Running Speed](#playerfear) depend on them.
 - Mouse movement is already per frame, so it is not multiplied by `deltaTime`.
 - While grounded, a small downward speed holds the player to slopes so `isGrounded` stays reliable.
 - The pointer locks when the script is enabled. If switching windows frees it, a click takes it back. The player can walk
@@ -234,17 +236,17 @@ From the chapter in Opens (8) it stands open by itself: the player is running fo
 
 Also on both leaves of the [last tomb](scene.md#the-last-tomb)'s gate. After keeps them locked until the page on the altar has been read, and Opens is 9, a chapter that never starts.
 
-## Offering and Chalice
+## Offering and Vessel
 
-`Story/Offering.cs`, on `Scene 3 - The Church/Five Chalices`, and `Story/Chalice.cs` on each of the five. There is one Offering for each thing: the necklace, and the broken mirror. With one of them in their pocket, the player can point at any empty chalice and lay it in there. It makes no difference which.
-They step up to it, their hand comes up with the chain hanging from it, and lets it run down into the cup. The altar's lamp goes out for a moment. Remembers `Placed: Necklace`, `Filled: Chalice_2` or whichever it was, and `Laid: Necklace in Chalice_2`. Games saved before there was a mirror don't have the last one; then the first full chalice holds the necklace.
+`Story/Offering.cs`, on `Scene 3 - The Church/Five Vessels`, and `Story/Vessel.cs` on each of the five. There is one Offering for each thing: the necklace, and the broken mirror. With one of them in their pocket, the player can point at any empty vessel and lay it in there. It makes no difference which.
+They step up to it, their hand comes up with the chain hanging from it, and lets it run down into the bowl. The altar's lamp goes out for a moment. Remembers `Placed: Necklace`, `Filled: Vessel_2` or whichever it was, and `Laid: Necklace in Vessel_2`. Games saved before there was a mirror don't have the last one; then the first full vessel holds the necklace. Until 2026-12-31 they were five chalices: `Story` turns `Chalice_` into `Vessel_` as it reads a save, so older games keep what was laid.
 
 | Offering setting | Meaning |
 |---|---|
 | Item | The `PickUp`'s name |
-| Hanging, Hangs, Laid | The necklace as it hangs from the hand, its length in metres, and as it lies in a chalice. Both are off in the scene |
-| Stiff | Off for the chain, which gathers at the bottom. On for the mirror, which goes down as it is and stands in the cup |
-| Look Beside | Where the player looks meanwhile, from the chalice's rim: metres to the left, and up. Looking straight at it, their own arm covers it |
+| Hanging, Hangs, Laid | The necklace as it hangs from the hand, its length in metres, and as it lies in a vessel. Both are off in the scene |
+| Stiff | Off for the chain, which gathers at the bottom. On for the mirror, which goes down as it is and is leaned against the rim. The first child of Hanging and of Laid must then be the thing itself: the hand tips it from the one pose into the other, so that nothing jumps |
+| Look Beside | Where the player looks meanwhile, from the vessel's rim: metres to the left, and up. Looking straight at it, their own arm covers it |
 | Reach Time, Hesitate, Lower Time | Seconds. `Necklace_Laid` and `Mirror_Laid` are mixed to Lower Time |
 | Lamps, Dark For | What goes out as it is let go, and for how long |
 
@@ -307,8 +309,8 @@ In `Story/Home`. What happens is in [story.md](story.md#scene-0-the-knock), wher
 | Seat, Stand, Doorstep | `Places` | Where his eyes are on the sofa, where he stands afterwards, and where he steps back to while the door swings |
 | Seat Range | 180 | Degrees he can look to each side while he sits. 180 is all the way round; less feels as if the mouse were stuck |
 | Watching | 44 | Field of view while he looks at the television. It goes back when he looks away |
-| Near | 1.8 | Metres from Doorstep at which the knocking stops. Not before he has called out that he is coming |
-| Nobody | 0.55 | Seconds from the door's first movement until the man comes |
+| Near | 1.8 | Metres from Doorstep at which the knocking stops. Not before he has called out that he is coming and the hardest blows, `Pound_2`, have answered him |
+| Stares | 0.85 | Seconds from the door's first movement until the man, who stands right in front of it, comes in. Any less and the door is still in his way |
 | Background, Stops At Knock | | Sounds that are always there, and which of them the first knock silences |
 | Hall Lamp, Lamp Fails | | Goes out as the door opens, so that the man has the light behind him |
 
@@ -341,7 +343,8 @@ It lets go of the door between knocks, so that the door can open.
 
 ### Attacker
 
-`Attacker.cs`, on `The Man At The Door`. `Show(time, eyes)` puts him where he is that many seconds after his first movement: from Waiting to Striking within Lunge (0.36), and the arm comes down at Hit At (0.56).
+`Attacker.cs`, on `The Man At The Door`. `Show(time, eyes)` puts him where he is that many seconds after his first movement: from Waiting to Striking within Lunge (0.4), and the arm comes down at Hit At (0.62). At 0 he stands and waits, the crowbar across his body (Ready 135, Hand Down 50).
+He is as wide as the door, so the line from Waiting (6, -2.17) to Striking (4.38, -2.06), Tuck (28, his elbow kept in) and Lift (0.4, he lifts the crowbar only once he is through) belong together: with these he touches neither the frame nor the door, open or closed. Any nearer than x 5.95 and the crowbar comes through the closed door.
 He ducks by Duck on the way in, his free hand comes up by Grab, and his body pitches forward by Lean (4) with the blow. Come Over (80) and Across (30) bring the crowbar through the middle of the player's view on the last frame.
 Keep Lean small: any closer and his face leaves the shadow of the hood.
 
@@ -442,7 +445,7 @@ edges go dark red and warped, then the player gasps, pants and slowly calms down
 
 | Setting | Default | Meaning |
 |---|---|---|
-| Running Speed | 5 | Faster than this tires the player. Walking is 4, sprinting 7 |
+| Running Speed | 5 | Faster than this tires the player. In `Graveyard` they walk at 3 and sprint at 6. In `Scene0` they sprint at 3, so running never tires them there |
 | Tire Time, Recover Time | 6, 9 | Seconds of running until fully out of breath, and to recover |
 | Calm Time | 16 | Seconds for a full scare to wear off |
 | Heavy Breath, Panting, Heartbeat, Gasp | | Sound clips, the first three loop |
@@ -797,14 +800,18 @@ Somebody who runs the right way just gets there. Anybody else is caught, and see
 | Gone By Then | Solid things that won't be there any more, such as the earth in the grave |
 | Waits At, Wait Range, Wait Time, Wait Distance | Where he may stand first, and what makes him come |
 | Patience, Enters At | If the player stays in the church he comes in after them |
-| Speed | Metres a second over the metres between them. The player walks at 4 and sprints at 7. **This is the difficulty.** 5.4 close behind them, 6.4 at 10 m, 8 from 18 m: a sprint gets away from him, a short stop is forgiven, a walk is not |
-| Impatience | After this many seconds (40) he gets faster, by this much every second (0.04), so nobody can lead him round a tomb for ever |
+| Speed | Metres a second over the metres between them. The player walks at 3 and sprints at 6 in `Graveyard`. **This is the difficulty.** 4.6 close behind them, 5.4 at 10 m, 6.4 from 18 m: a sprint gets away from him, a short stop is forgiven, a walk is not |
+| Impatience | After this many seconds (46.7) he gets faster, by this much every second (0.0294), so nobody can lead him round a tomb for ever |
 | Unseen For, Leap, Leap Nearest, Leap From | While nobody looks, he may be further on than he should be: by 3 m at most, only from 15 m away or more, and never nearer than 12 m. It counts as speed too, so change it together with Speed |
 | Reading Distance | He waits at this distance while the player reads |
 | Catch Distance, Catch Height | How near he has to be |
 | Lamp, Torch, Crow Distance | What he does to lamps, the torch and crows as he goes by |
 
 He passes through doors, and takes no notice of the invisible walls round the graveyard. His hand comes over the player's eyes before his hood could be looked into.
+
+**His settings are matched to the player's sprint.** They were tuned for a sprint of 7. When it became 6, everything was scaled so that the hunt stayed as hard:
+the values and slopes of Speed times 6/7, Impatience's rate times 6/7 twice, and every time (Wait Time, Patience, Impatience's seconds, Unseen For) times 7/6. Distances stay as they are.
+If the [sprint](#firstpersoncontroller) in `Graveyard` changes again, do the same with new / old. These values are in the scene; the defaults in `Hunt.cs` are still the ones for 7.
 
 ### DeathScreen
 
@@ -856,7 +863,8 @@ moment it appears. The player loses control and doesn't get it back.
   swing past a place where they turn round. The player's body stays under them until they are in the car.
 - At the end of the first part `SitDown` puts the player in the seat: torch off, arms down, door shut, the outside dulled.
 - **`NextScene.Prepare(scene)`** loads the next scene beside this one, switched off, while the player hotwires. `Cut(sound)` goes black, swaps the two, and lets one sound
-  carry on across the cut: the engine.
+  carry on across the cut: the engine. Between the two scenes it has a black camera and a listener of its own, so that the editor never shows "No cameras rendering" and the
+  sound doesn't drop out.
 
 ### Hotwire
 
@@ -865,14 +873,13 @@ moment it appears. The player loses control and doesn't get it back.
 | Tries | Prompt | Turning | Turns | Dark | Gets In |
 |---|---|---|---|---|---|
 | 1 | Press E to hotwire the car | 1.5 | 3 | 0.6 | |
-| 2 | Press E to try again | 2.8 | 5 | 2.2 | 1.05 |
-| 3 | Press E to try again | 0.7 | 2 | | |
+| 2 | Press E to try again | 0.7 | 2 | | |
 
 - **Turning** is the seconds until the starter gives up, or until the engine catches on the last try. **Turns** is how often the lights dip in that time: match the sound in Starter.
-  **Dark** is how long the lights stay out, and **Gets In** when, in that dark, the car sinks and the seat creaks.
+  **Dark** is how long the lights stay out, and **Gets In** when, in that dark, the car sinks and the seat creaks. It is empty, so neither happens.
 - Other settings: To Touch (0.32 seconds from the press until the wires meet), Field Of View (62 at the gate, 42 at the wires), Spark Strength (0.035), and where the wires and hands go.
   The spark is a light, a few particles and a flash with the material `Spark_Flash`.
-- **To change the wait before "Press E to try again"**, change Dark on the try **before** it: 0.6 for the first wait, 2.2 for the second. Leave Turning alone, as it is matched to the starter's sound. Gets In (1.05) must
+- **To change the wait before "Press E to try again"**, change Dark on the first try (0.6). Leave Turning alone, as it is matched to the starter's sound. Gets In, if used, must
   stay well inside Dark. The last 1.1 seconds of the wait are the lamps flickering back, set in `Attempt` in the code.
 - `View`, `Power`, `Shudder` and `Sunk` tell `Escape` where the driver looks, and what the lights and the springs do.
 
@@ -1023,7 +1030,8 @@ The **Unholy Grave** menu at the top of the Unity editor plays a late part of th
 | Play the ending from the gate, the drive, the credits | Chapter 8 on | `Scripts/Editor/PlayTheEnding.cs` |
 | Work out the devil's ways | Nothing. It works out where he can go, for the [Hunt](#hunt) | `Scripts/Story/Skull/Editor/HuntWays.cs` |
 
-From the gate, the player stands inside it in chapter 8 with the torch and everything they would have done by then.
+From the gate, the player stands inside it in chapter 8 with the torch and everything they would have done by then. The start spot has to be inside
+the [escape](#escape)'s Area: then it begins by itself. Outside it the player has to walk, and the devil comes for them if they don't.
 
 `TimedSceneEditor.cs`, in the same folder, is the slider of [TimedScene](#timedscene). Neither goes into a build.
 

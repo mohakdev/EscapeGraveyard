@@ -1,33 +1,33 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>The player lays something they carry in one of the chalices on the altar, whichever empty one they like. Goes on the chalices' parent,
+/// <summary>The player lays something they carry in one of the vessels on the altar, whichever empty one they like. Goes on the vessels' parent,
 /// once for each thing.</summary>
 public class Offering : MonoBehaviour
 {
     [Tooltip("The name of the PickUp they have to have.")]
     [SerializeField] string item = "Necklace";
     [SerializeField] string prompt = "Press E to lay the necklace in it";
-    [SerializeField] Chalice[] chalices = {};
+    [SerializeField] Vessel[] vessels = {};
 
     [Header("What they lay in it")]
     [Tooltip("How it hangs from the hand. Pivot between the fingers. Off in the scene.")]
     [SerializeField] Transform hanging;
     [Tooltip("How far it hangs down, in metres.")]
     [SerializeField] float hangs = 0.27f;
-    [Tooltip("On for something stiff, which goes down into the cup as it is. Off for a chain, which gathers at the bottom.")]
+    [Tooltip("On for something stiff, which goes down into the bowl as it is and is leaned against the rim: the first child of Hanging and of Laid is then the thing itself. Off for a chain, which gathers at the bottom.")]
     [SerializeField] bool stiff;
-    [Tooltip("How it lies in a chalice. Shares the chalice's pivot, and its front (z) is turned to the player. Off in the scene.")]
+    [Tooltip("How it lies in a vessel. Shares the vessel's pivot, and its front (z) is turned to the player. Off in the scene.")]
     [SerializeField] Transform laid;
 
-    [Tooltip("Where they look meanwhile: how far to the left of the chalice's rim and above it, in metres. Keeps their arm out of the way.")]
+    [Tooltip("Where they look meanwhile: how far to the left of the vessel's rim and above it, in metres. Keeps their arm out of the way.")]
     [SerializeField] Vector2 lookBeside = new Vector2(0.03f, 0.24f);
 
     [Header("Timing, in seconds")]
     [SerializeField] float reachTime = 0.9f;
-    [Tooltip("How long it hangs over the chalice before they let it down.")]
+    [Tooltip("How long it hangs over the vessel before they let it down.")]
     [SerializeField] float hesitate = 0.45f;
-    [Tooltip("How long it goes down for. The chain runs into the cup for as long as this in its sound.")]
+    [Tooltip("How long it goes down for. The chain runs into the bowl for as long as this in its sound.")]
     [SerializeField] float lowerTime = 0.8f;
 
     [Header("Light and sound")]
@@ -37,7 +37,7 @@ public class Offering : MonoBehaviour
     [SerializeField] AudioClip sound;
     [SerializeField, Range(0f, 1f)] float volume = 0.8f;
 
-    // The player steps up to the altar until their eyes are this far from the chalice, measured along the floor.
+    // The player steps up to the altar until their eyes are this far from the vessel, measured along the floor.
     const float StandDistance = 0.62f;
     // How deep the bowl is, in metres.
     const float Bowl = 0.10f;
@@ -50,8 +50,8 @@ public class Offering : MonoBehaviour
 
     string PlacedId => "Placed: " + item;
 
-    // Which chalice has it, for a saved game.
-    string LaidId(Chalice chalice) => "Laid: " + item + " in " + chalice.name;
+    // Which vessel has it, for a saved game.
+    string LaidId(Vessel vessel) => "Laid: " + item + " in " + vessel.name;
 
     public string Prompt => prompt;
 
@@ -64,25 +64,25 @@ public class Offering : MonoBehaviour
         laid.gameObject.SetActive(false);
         if (!Story.Has(PlacedId))
             return;
-        // Games saved while there was only the necklace know which chalice is full, but not of what.
-        Chalice holder = System.Array.Find(chalices, chalice => Story.Has(LaidId(chalice))) ?? System.Array.Find(chalices, chalice => Story.Has(chalice.FilledId));
+        // Games saved while there was only the necklace know which vessel is full, but not of what.
+        Vessel holder = System.Array.Find(vessels, vessel => Story.Has(LaidId(vessel))) ?? System.Array.Find(vessels, vessel => Story.Has(vessel.FilledId));
         if (holder != null)
             Show(holder, transform.forward);
     }
 
-    /// <summary>The player lets it down into this chalice. They can't move meanwhile.</summary>
-    public void Lay(Chalice chalice)
+    /// <summary>The player lets it down into this vessel. They can't move meanwhile.</summary>
+    public void Lay(Vessel vessel)
     {
         if (CanLay)
-            StartCoroutine(LayIt(chalice));
+            StartCoroutine(LayIt(vessel));
     }
 
-    IEnumerator LayIt(Chalice chalice)
+    IEnumerator LayIt(Vessel vessel)
     {
         ReachingHand hand = ReachingHand.Current;
         if (hand == null)
         {
-            Finish(chalice, transform.forward);
+            Finish(vessel, transform.forward);
             yield break;
         }
         laying = true;
@@ -91,7 +91,7 @@ public class Offering : MonoBehaviour
         player.InputBlocked = true;
 
         Transform eyes = hand.transform;
-        Vector3 rim = chalice.Rim, towards = Flat(rim - eyes.position).normalized;
+        Vector3 rim = vessel.Rim, towards = Flat(rim - eyes.position).normalized;
         // The hand points across, so that the arm stays to the left of what hangs from it.
         Quaternion wrist = Quaternion.LookRotation(Vector3.Cross(Vector3.up, towards) * 0.95f + towards * 0.35f + Vector3.down * 0.3f);
         Vector3 high = rim + Vector3.up * (hangs + 0.01f), low = rim + Vector3.up * (stiff ? hangs - Bowl : 0.05f);
@@ -122,20 +122,25 @@ public class Offering : MonoBehaviour
         }
         if (sound != null)
             AudioSource.PlayClipAtPoint(sound, rim, volume);
+        Pose leaning = stiff ? Leaning(vessel, -towards) : default;
         for (float t = 0f; t < lowerTime; t += Time.deltaTime, time += Time.deltaTime)
         {
             float k = Mathf.SmoothStep(0f, 1f, t / lowerTime);
             at = Vector3.Lerp(high, low, k);
+            if (stiff)
+                at = Vector3.Lerp(at, leaning.position, Lean(k));
             player.TurnTowards(watch, 110f * Time.deltaTime);
             yield return null;
             // What has reached the bottom lies there: only the rest still hangs.
             float room = at.y - (rim.y - Bowl);
             Hang(time, stiff ? 1f : Mathf.Clamp(room / hangs, 0.1f, 1f), 2.5f * (1f - k));
+            if (stiff)
+                hanging.rotation = Quaternion.Slerp(hanging.rotation, leaning.rotation, Lean(k));
             if (!stiff && k > 0.72f && !laid.gameObject.activeSelf)
-                Show(chalice, -towards);
+                Show(vessel, -towards);
         }
         hanging.gameObject.SetActive(false);
-        Finish(chalice, -towards);
+        Finish(vessel, -towards);
         hand.Release();
         SetLamps(false);
         yield return new WaitForSeconds(darkFor);
@@ -146,18 +151,29 @@ public class Offering : MonoBehaviour
         laying = false;
     }
 
-    void Finish(Chalice chalice, Vector3 front)
+    // The hand starts to tip something stiff when it is most of the way down.
+    static float Lean(float lowered) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, lowered));
+
+    // Where Hanging has to be for the thing in it to be exactly where it will lie, so that nothing jumps as it is let go.
+    Pose Leaning(Vessel vessel, Vector3 front)
     {
-        Show(chalice, front);
-        Story.Set(LaidId(chalice));
-        Story.Set(chalice.FilledId);
+        Transform held = hanging.GetChild(0), lies = laid.GetChild(0);
+        Quaternion turn = Quaternion.LookRotation(Flat(front)), rotation = turn * lies.localRotation * Quaternion.Inverse(held.localRotation);
+        return new Pose(vessel.transform.position + turn * lies.localPosition - rotation * held.localPosition, rotation);
+    }
+
+    void Finish(Vessel vessel, Vector3 front)
+    {
+        Show(vessel, front);
+        Story.Set(LaidId(vessel));
+        Story.Set(vessel.FilledId);
         Story.Set(PlacedId);
     }
 
-    void Show(Chalice chalice, Vector3 front)
+    void Show(Vessel vessel, Vector3 front)
     {
         laid.gameObject.SetActive(true);
-        laid.SetPositionAndRotation(chalice.transform.position, Quaternion.LookRotation(Flat(front)));
+        laid.SetPositionAndRotation(vessel.transform.position, Quaternion.LookRotation(Flat(front)));
     }
 
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);

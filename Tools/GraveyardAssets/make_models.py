@@ -1,5 +1,5 @@
 """Graveyard model set -> FBX. Run: Blender -b -P make_models.py -- OUTDIR   (OUTDIR/Textures must exist)
-ONLY=getaway_car,stranger builds just those functions. The ending's models are in ending_models.py, ending_stranger.py and ending_road.py, those of the devil's skull in scene8_rooms.py and scene8_figures.py, the house of Scene 0 in scene0_house.py, the chalices of Scene 3 in scene3_things.py, the last tomb of Scene 4 in scene4_things.py.
+ONLY=getaway_car,stranger builds just those functions. The ending's models are in ending_models.py, ending_stranger.py and ending_road.py, those of the devil's skull in scene8_rooms.py and scene8_figures.py, the house of Scene 0 in scene0_house.py, the vessels of Scene 3 in scene3_things.py, the last tomb of Scene 4 in scene4_things.py.
 Blender: Z up, fronts face -Y (becomes +Z / forward in Unity). 1 unit = 1 m."""
 import bpy, bmesh, sys, os, math, random
 from math import sin, cos, pi, radians
@@ -1040,7 +1040,7 @@ def church_props():                             # stands on the nave floor; same
     # altar on two steps, player can walk round the back of it
     m.box(-2.0, 2.0, 5.9, 7.7, FL-.02, FL+.16, 'Stone'); m.box(-1.0, 1.0, 6.75, 7.4, FL+.16, FL+.98, 'ChurchBrick'); m.box(-1.25, 1.25, 6.6, 7.55, FL+.98, FL+1.12, 'Stone')
     z = FL+1.12; m.box(-.55, .55, 6.57, 7.58, z, z+.012, 'Cloth'); m.box(-.55, .55, 6.565, 6.585, z-.5, z+.012, 'Cloth')
-    skull(m, 0, 7.18, z+.012, 1.25)       # at the back: the chalices stand along the front
+    skull(m, 0, 7.18, z+.012, 1.25)       # at the back: the vessels stand along the front
     for x in (-1.0, -.8, .82, 1.03): candles(m, x, 7.1, z, 3, .1, R)
     for sx in (-1, 1):                          # standing candelabra
         for y in (6.3, 4.9):
@@ -1868,7 +1868,7 @@ def ghost():                                    # 2.45 m, starved, arms down to 
     for t in fm.materials: me.materials.append(t)
     bm.to_mesh(me); bm.free(); parts += [obj(me, loc=(0, -.145, 2.05)), obj(low.mesh('Ghost_Hair'), loc=(0, -.145, 2.05))]; export('Ghost', parts)
 
-for f in ('ending_models.py', 'ending_credits.py', 'ending_stranger.py', 'ending_road.py', 'scene8_rooms.py', 'scene8_figures.py', 'scene0_house.py', 'scene3_things.py', 'scene4_things.py'):     # the car, the stranger, the road and what lies about in the credits; the rooms and the figures of the devil's skull; the house of Scene 0; the chalices of Scene 3
+for f in ('ending_models.py', 'ending_credits.py', 'ending_stranger.py', 'ending_road.py', 'scene8_rooms.py', 'scene8_figures.py', 'scene0_house.py', 'scene3_things.py', 'scene4_things.py'):     # the car, the stranger, the road and what lies about in the credits; the rooms and the figures of the devil's skull; the house of Scene 0; the vessels of Scene 3
     f = os.path.join(HERE, f)
     if os.path.exists(f): exec(compile(open(f, encoding='utf-8').read(), f, 'exec'))
 
@@ -1888,5 +1888,5 @@ else:
     getaway_car(); getaway_wreck(); driver(); new_grave(); stranger(); road(); ending_props()
     devil(); devil_skull(); shovel()
     house(); house_things(); house_remote(); intruder()
-    chalices(); necklace_offered()
+    vessels(); necklace_offered()
     last_tomb(); marsh(); broken_mirror()

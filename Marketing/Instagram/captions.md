@@ -119,3 +119,19 @@ Files: `08-story-announcement.png`
 ```
 Would you go in?
 ```
+
+## 9. The knock
+
+Reel, 9:16, 59 seconds with sound. For the cover, pick the frame at about 0:50, where he stands in the doorway.
+
+Files: `09-reel-the-knock.mp4`, or the short cut, `09-reel-the-knock-short.mp4`: 26 seconds, cover at about 0:19. Post one of them.
+
+```
+It's late, it's raining, and somebody is knocking.
+
+This is how Unholy Grave begins.
+
+Would you have opened the door?
+
+#horrorgame #indiehorror #indiegame #gamedev #madewithunity
+```
