@@ -212,7 +212,6 @@ public class Prelude : MonoBehaviour
         fear.Fear = 0.45f;
         StartCoroutine(Stutter(0.2f));
         yield return new WaitForSeconds(length + 0.1f);
-        yield return Say(2);
     }
 
     // Nobody listens to it any more.
@@ -240,6 +239,7 @@ public class Prelude : MonoBehaviour
             hands.Lowered = 1f - Mathf.SmoothStep(0f, 1f, (t - 0.55f) / 0.45f);
             yield return null;
         }
+        yield return Say(2);
         body.position = stand.position;
         hands.Lowered = 0f;
         player.GetComponent<CharacterController>().enabled = true;
@@ -268,8 +268,6 @@ public class Prelude : MonoBehaviour
         yield return new WaitForSeconds(0.55f);
         // No answer, and the shadow in the glass doesn't move any more. He is still there.
         doorGlass.Stand(0.5f);
-        yield return Say(4);
-        yield return new WaitForSeconds(1.9f);
         door.enabled = true;
 
         // Whoever waits hears it again: three polite knocks.
@@ -303,7 +301,7 @@ public class Prelude : MonoBehaviour
         for (int i = 0; ; i++)
         {
             yield return new WaitForSeconds(pause);
-            yield return Pound(i % 2 == 0 ? 4 : 3, Mathf.Min(0.66f + i * 0.05f, 0.9f));
+            yield return Pound(3, Mathf.Min(0.66f + i * 0.05f, 0.9f));
             // Only after the hardest blows of all does it stop, however near the door he already is.
             answered = true;
             pause = Mathf.Max(pause * 0.78f, 0.2f);

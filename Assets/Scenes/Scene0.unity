@@ -1148,7 +1148,7 @@ MonoBehaviour:
   legs: {fileID: 2035499587}
   remote: {fileID: 1244280230}
   remotePose: {fileID: 1741448010}
-  watching: 44
+  watching: 68
   black: {fileID: 410933249}
   hint: {fileID: 1116530195}
   objective: {fileID: 1403079523}
@@ -1186,7 +1186,7 @@ MonoBehaviour:
   door: {fileID: 1136114928}
   near: 1.8
   doorstep: {fileID: 1587375896}
-  stares: 0.85
+  stares: 0.4
   attacker: {fileID: 133601746}
   inside: {fileID: 284570320}
   click: {fileID: 8300000, guid: 6ebb1fafb2e9c4a51a53c14bdc495554, type: 3}
@@ -6510,13 +6510,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dialogue
   lines:
-  - clip: {fileID: 8300000, guid: ac11f0c36051d4f0ab7cab6ebe4d71fe, type: 3}
+  - clip: {fileID: 8300000, guid: 1f85715c16d2447229f8459826d29eeb, type: 3}
     delay: 0
-  - clip: {fileID: 8300000, guid: 7ae7afd88630841149532406d2fbaf48, type: 3}
+  - clip: {fileID: 8300000, guid: 3532f8c4b074748bca0b764869297fd6, type: 3}
     delay: 0
-  - clip: {fileID: 8300000, guid: 01ae4f44250514a9aa0d5019365c053e, type: 3}
-    delay: 0
-  - clip: {fileID: 8300000, guid: 4ab583e358556415e92d0a7a24b41640, type: 3}
+  - clip: {fileID: 8300000, guid: d345ba4410ca8449e831ae28c52df83e, type: 3}
     delay: 0
   voice: {fileID: 1065104313}
   pause: 0.25
@@ -7162,7 +7160,6 @@ MonoBehaviour:
   - {fileID: 8300000, guid: f66291a0f7aac48afa9fe60fc0e292db, type: 3}
   - {fileID: 8300000, guid: b7ba571c0774641d599294643edeb648, type: 3}
   - {fileID: 8300000, guid: d1bbe303925f8446797c6cdcb10f282a, type: 3}
-  - {fileID: 8300000, guid: 02b9091e8d4b34b9f8060e8664b16079, type: 3}
   force:
   - 0.05
   - 0.12
