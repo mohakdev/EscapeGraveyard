@@ -43,6 +43,7 @@ Mixed from real recordings by Tools/GraveyardAssets/mix_sounds.py. The name in b
                      "Barn Owl #1" (b_1400)
     Necklace_Laid    "Medium chain #2" (b_0361)
     Tomb_Scare       "Man Breathing" (b_2195)
+    Desk_Bell        "Counter bell #4" (b_2532)
   Sonniss GDC Game Audio Bundles, covered by the Sonniss GDC bundle licence.
     Grave_Hit        344 Audio, "Geophonic Design Vol. 2", Cinematic Hit 2 (L_boom), by way of Shade_Snuff,
                      and the recordings of Shade_Crack
@@ -346,6 +347,7 @@ Mixed from real recordings by Tools/GraveyardAssets/mix_sounds.py. The name in b
     Paper_Land       cidchili, "journal drop on floor.wav", https://freesound.org/s/51739 (F_journal)
                      Ferguido, "Slapping_Paper_Down_On_table_with_reverb.wav", https://freesound.org/s/272496 (F_slap)
     Rain_Soft        roisin.gleeson, "RAINShower_RGleeson_Atmos no rain build into light shower that shortly dwindles to running water through gutters bedroom window open_STE004", https://freesound.org/s/844678 (F_drizzle)
+    Desk_Bell        Nox_Sound, "IR_Church_Small_5m_Stereo.wav", https://freesound.org/s/585739 (F_church)
     Quake_Loop       Nox_Sound, "IR_Church_Small_5m_Stereo.wav", https://freesound.org/s/585739 (F_church)
     Church_Open      Nox_Sound, "IR_Church_Small_5m_Stereo.wav", https://freesound.org/s/585739 (F_church)
                      TILIADESIGN, "Footsteps - Exterior - running and stop, dirty, stony path", https://freesound.org/s/591533 (F_dirtrun)

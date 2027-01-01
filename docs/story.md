@@ -132,7 +132,7 @@ themselves. The clues are fair, too: every other note in the graveyard argues wi
 necklace: "Necklace. This is insane." Scene 8: "What did I do?"
 Scene 9 has no lines at all.
 
-**The hour (suggested).** The mortuary's clock is stopped at 2.
+**The hour (suggested).** The mortuary's clock is stopped at 2. The one in the caretaker's room under the church stands at 3:40.
 
 | Scene | 1 | 2 | 3 to 7 | 8 |
 |---|---|---|---|---|
@@ -302,7 +302,7 @@ From knowing about the necklace until it lies in its vessel.
 
 **Story** (decided 2026-12-30)
 
-- The player finds the necklace on Lenora Vane's grave. As they take it, the ghost of scene 2 is right behind them. They turn round, and she is there. Then she is gone, and Lenora's letter is in the air and settles on the ground (2027-01-02).
+- The player finds the necklace on Lenora Vane's grave. As they take it, the ghost of scene 2 is right behind them. They turn round, and she is there, and reaches for them. Then she is gone, and Lenora's letter is in the air and settles on the ground (2027-01-02).
 - The letter hints at where the necklace belongs, and never says it outright.
 - They take it to the church. Its door is shut. They open it, and nothing happens, then or inside. The ghost from above waits for [their second visit](#scene-4-the-broken-mirror) (2027-01-02; until then it was here).
 - Five vessels stand on the altar. They place the necklace in one of them.
@@ -313,7 +313,7 @@ From knowing about the necklace until it lies in its vessel.
 1. It follows straight on from the guard room's page. Objective: "Find the necklace".
 2. Inside the main gate is a small fenced plot with a gate of its own. Beside the tall stone in the middle is Lenora Vane's grave, under a stone cross.
 3. The necklace lies on it like any other keepsake. It isn't there before that page has been read.
-4. E takes the necklace. The night goes silent, and somebody breathes, close behind them. They turn: [she is face to face with them](interaction.md#behindscare), dead still, for half a second. The torch dies. When it comes back, the letter is falling where she was. Objectives: "Read the letter", then "Take the necklace where it belongs". Closing the letter puts it in the Handbook, on paper of its own, so the hint can be read again in the church. It lies there beside the page that calls her a liar.
+4. E takes the necklace. The night goes silent, and somebody breathes, close behind them. They turn: [she is there](interaction.md#behindscare), dead still. Then she comes for them in jerks with one hand out, and the torch dies as it closes on their eyes. When it comes back, the letter is falling where she was. Objectives: "Read the letter", then "Take the necklace where it belongs". Closing the letter puts it in the Handbook, on paper of its own, so the hint can be read again in the church. It lies there beside the page that calls her a liar.
 5. The church door is locked until this scene, so that nobody is in there too early. From now on it is only shut.
 6. The door swings open on an empty church: candles, pews, the altar at the far end. Nothing happens.
 7. Nothing happens inside either. They learn that the church is safe.
@@ -363,7 +363,7 @@ From finding the mirror until it lies in its vessel.
 7. E takes the mirror. Nothing happens, and he goes on lying there.
 8. "Read the letter on the lid", if they haven't, then "Take the mirror to the church". They have to read it with him lying there. It goes into the Handbook, like Lenora's.
 9. A step or two inside the church, which was safe the last time: [the ghost from above](interaction.md#ceilingscare). Three and a half seconds, then the wind stays away for a while.
-10. At the altar, E leans the mirror in any of the four empty vessels.
+10. They carry it in their left hand, by the handle. At the altar, E lays it in any of the four empty vessels.
 11. No objective after that: scene 5 isn't decided.
 
 **The page on the altar:** "One. / Next, a looking-glass. It is broken. Bring it anyway. / A doctor took it to his grave, so that nobody would ask him how it broke. He has the last tomb, behind this church, where

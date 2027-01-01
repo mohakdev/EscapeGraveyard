@@ -1,6 +1,6 @@
 # The ghost behind you, and the church scare moved
 
-Approved 2027-01-02.
+Approved 2027-01-02. Changed later that day, see the end: she no longer only stands there.
 
 **Why.** Taking the necklace should cost something, and Lenora's letter should feel as if it came from her. The church should be safe the first time, so that the second time isn't.
 
@@ -36,3 +36,12 @@ Approved 2027-01-02.
 4. The Unholy Grave menu's lists, and the mirror's start at the church door.
 5. Play it: turning both ways, walking off first, with the torch off, a reload before and after, and both visits to the church.
 6. Docs and `GUIDE.md`.
+
+**Changed on 2027-01-02: she reaches for them**
+
+Seen in the game with the new model, she was too still. Asked for: she should at least try to reach the player before she disappears, without becoming a copy of the church.
+
+- She starts further off (1.25 m, not 0.5), or there would be no room to come nearer and the arm would be out of view.
+- The first 0.4 seconds are as before, dead still. Then three jerks, each with a crack, and one hand coming up; then a snatch. 1.26 seconds in all.
+- What keeps it apart from the church: her mouth is shut, her face stops at 73 cm, and it ends with a hand and not with a face.
+- The letter starts to fall from where her hand was. Everything after that is unchanged.

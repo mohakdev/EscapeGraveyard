@@ -22,6 +22,9 @@ public class HeldThing : MonoBehaviour
     [Tooltip("Where the arm comes from, in metres from the eyes.")]
     [SerializeField] Vector3 shoulder = new Vector3(-0.34f, -0.5f, -0.05f);
 
+    [Tooltip("Optional. What hangs from the fingers and swings by itself, such as a chain: a child of Content, with its pivot where it is held. It always hangs straight down, whichever way the player looks.")]
+    [SerializeField] Transform dangling;
+
     [Tooltip("Optional. A small light on it, a child of Content. Like the one on the hands it is only on while the torch is.")]
     [SerializeField] Light spill;
     [SerializeField] Light torch;
@@ -62,6 +65,9 @@ public class HeldThing : MonoBehaviour
     Vector3 restPosition;
     Quaternion restRotation, trailing;
     float raised, stride, effort, fall, crowded;
+    Vector2 swing, swingSpeed; // how far what dangles is from straight down, in degrees: forward and sideways
+    Vector3 going;
+    float heading;
     bool returning; // the ordinary hand is on its way back
 
     /// <summary>For scripts: true takes it out of view for as long as it is set. The player still has it.</summary>
@@ -79,7 +85,11 @@ public class HeldThing : MonoBehaviour
         Show(false);
     }
 
-    void OnEnable() => trailing = transform.parent.rotation;
+    void OnEnable()
+    {
+        trailing = transform.parent.rotation;
+        heading = transform.parent.eulerAngles.y;
+    }
 
     void Start()
     {
@@ -173,6 +183,25 @@ public class HeldThing : MonoBehaviour
         content.transform.localPosition = position;
         content.transform.localRotation = turn * restRotation * Quaternion.Euler(drawnBackAngles * near);
         AimSleeve();
+        if (dangling != null)
+            Dangle(eyes, velocity, Mathf.Sin(phase) * effort);
+    }
+
+    // A pendulum that is pushed by every start, stop and turn, and a little by each step.
+    void Dangle(Transform eyes, Vector3 velocity, float step)
+    {
+        float time = Mathf.Clamp(Time.deltaTime, 0.001f, 0.033f);
+        float turned = Mathf.DeltaAngle(heading, eyes.eulerAngles.y);
+        heading = eyes.eulerAngles.y;
+        // A quick turn carries the hand sideways, half a metre from the eyes.
+        Vector3 now = Quaternion.Euler(0f, -heading, 0f) * velocity + Vector3.right * (turned * Mathf.Deg2Rad / time * 0.5f);
+        Vector3 push = (now - going) / time;
+        going = now;
+        var towards = new Vector2(Mathf.Clamp(push.z * 2.5f, -28f, 28f), Mathf.Clamp(-push.x * 2.5f, -28f, 28f) + step * 4f);
+        const float Quick = 7.5f, Calm = 0.16f;
+        swingSpeed += ((towards - swing) * (Quick * Quick) - swingSpeed * (2f * Calm * Quick)) * time;
+        swing += swingSpeed * time;
+        dangling.rotation = Quaternion.Euler(0f, heading, 0f) * Quaternion.Euler(swing.x, 0f, swing.y);
     }
 
     /// <summary>Turns the arm from the hand to the shoulder. Also for setting up the pose in the editor.</summary>

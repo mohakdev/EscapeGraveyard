@@ -9,6 +9,7 @@ PlayerInteractor (camera) --looks for--> Interactable
                                            |-- Readable    books and notes --> BookReader (the reading screen)
                                            |-- SecretDoor  the church panel
                                            |-- LightSwitch a switch on the wall --> FlickerLight
+                                           |-- DeskBell    the bell at reception --> ReachingHand
                                            |-- PickUp      something to take and carry
                                            |     |-- Handbook, TornPage  the book the player carries, its pages, and letters kept in it
                                            |     '-- KeyItem  a key --> KeyDoor or a locked Openable, turned in a Keyhole
@@ -212,6 +213,18 @@ z pointing out of it. The lever always shows whether the first lamp is on, whate
 
 `IsOn` tells story scripts whether the light is on.
 
+## DeskBell
+
+The bell on the mortuary's reception desk (`Mortuary/Reception Bell`). The player's hand comes down on the button, and it rings. They can ring it as often as
+they like. Nothing comes of it: it is only a detail. To make something answer, use its On Interact, which runs as the hand sets off.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Button, Button Height, Travel | `Desk_Bell_Button`, 0.016, 0.007 | The moving part, from its pivot to its top, and how far it goes down. Metres |
+| Palm Behind | 0.1 | How far the palm stays back from the button, so that the fingers press it. Metres |
+| Reach Time | 0.3 | Seconds until the hand touches it |
+| Sound, Volume | `Desk_Bell`, 0.8 | Starts when the button is all the way down |
+
 ## ScreenMessage
 
 On `Interaction UI/Message`. `ScreenMessage.Show("...")` fades a line in below the hint, holds it for Show Time (3 seconds) and fades it out. It waits
@@ -296,12 +309,12 @@ On `Guardroom/Under The Cot`, on the floor at the middle of the cot's edge, z po
 
 ## BehindScare
 
-`Interaction/BehindScare.cs`, on `Scene 3 - Lenora Vane/Behind You`. Once per game, from the moment the necklace is taken. She stands still on purpose: the scream and the leap are [the church's](#ceilingscare).
+`Interaction/BehindScare.cs`, on `Scene 3 - Lenora Vane/Behind You`. Once per game, from the moment the necklace is taken. She reaches for them, and only her hand gets there: her mouth stays shut and her face keeps its distance, because the scream and the face in theirs are [the church's](#ceilingscare).
 
 1. The necklace is taken. The wind and the crickets stop dead, and after Breath At somebody breathes out, close behind the player. There is no objective.
 2. She isn't really there yet. The script only adds up how far they have turned, so wherever they walk she is still behind them, and nobody can see her appear.
-3. Once that is Turn Angle, she is put just outside the edge of their view on the side they are turning to, and their view is carried on to her. One sharp sound, the torch is out, and she is lit only by Glow.
-4. After Stare Time the sound is cut off and she is gone. It is dark, and Lenora's letter is in the air where her face was.
+3. Once that is Turn Angle, she is put just outside the edge of their view on the side they are turning to, and their view is carried on to her. One sharp sound, the torch is out, and she is lit only by Glow. She is dead still, and for a moment that seems to be all.
+4. Then something in her gives, three times, with a crack: her head snaps over to the other side, she is nearer, and one hand comes up. At Grab At she snatches, and her fingers close over their view. That is Stare Time: the sound is cut off and she is gone. It is dark, and Lenora's letter is in the air where her hand was.
 5. The torch flickers back, also if it was off: nobody would find a letter in the dark. They stare at the letter as it starts to fall, and can move again when it is about halfway down. The objective becomes "Read the letter".
 6. It sways down and lies still on level ground in front of them, always within reach. Only then can it be taken. The wind comes back some seconds later.
 
@@ -310,10 +323,12 @@ On `Guardroom/Under The Cot`, on the floor at the middle of the cot's edge, z po
 | Chapter, After | Five Items, `Taken: Necklace` | From when on she is behind them |
 | Turn Angle | 105 | Degrees they have to turn from the way they faced then. Below about 90 a glance to the side is enough |
 | Breath At | 1.1 | Seconds |
-| Stare Time | 0.55 | Seconds they see her. `Grave_Hit` is cut off at this time, so change both together |
+| Jerks, Grab At, Stare Time | (0.42, 0.68, 0.9), 1.08, 1.26 | Seconds: when her joints give, when she snatches, and when it goes dark. `Grave_Hit` is made to these times, so change both together |
 | Dark Time, Shock Time | 0.5, 1.3 | Seconds of dark, and from the light coming back until they can move |
-| Head Tilt | (4, 0, 13) | Degrees |
-| Distance, Above | 0.5 to 0.8, 0.05 | Metres from their eyes to her face, and how far above their eyes it is. She is much taller than they are, so her feet are in the ground, out of their sight |
+| Reaching, Hanging | `Ghost_Arm_R`, `Ghost_Arm_L` | The arm she reaches out, and the one that only twitches |
+| Head Tilt | (4, 0, 13) | Degrees, while she is still. Each jerk throws it over to the other side |
+| Palm | 60 | Degrees she turns the hand over as it comes up: 0 as if to shake theirs, 90 with the palm down |
+| Distance, Nearest, Above | 0.8 to 1.25, 0.73, 0.05 | Metres from their eyes to her face: while she is still (1.25, or less where there is no room), and at the end. Much nearer, and her hand goes through the view instead of over it. Above is how far above their eyes her face is. She is much taller than they are, so her feet are in the ground, out of their sight |
 | Snap Speed | 750 | Degrees per second their view is carried on to her |
 | Letter | `Lenora's Letter` | Hidden until she has gone. **Where it lies in the scene, on the grave, is where it is after a saved game is loaded**: where it fell isn't saved |
 | Fall Speed, Sway, Tip, Sway Time | 0.8, 0.16, 38, 1.15 | How the paper falls. Lower Fall Speed makes it float |
@@ -322,6 +337,7 @@ On `Guardroom/Under The Cot`, on the floor at the middle of the cot's edge, z po
 | Breath, Hit, Paper | `Grave_Breath`, `Grave_Hit`, `Page_Turn` | |
 
 - If a headstone or a wall leaves no room for her, or there is no level ground for the letter, it waits until the player has turned or walked a little further.
+- `Pose(t, eye, way, away)` puts her where she is at one moment, for trying things out. It also moves Glow and keeps her face as bright however near she is, so Glow's Intensity is only the brightness from 37 cm.
 - It is remembered by this object's name, `Scared: Behind You`, which the [objective](scripts.md#storykeeper) waits for too. A save that already has the letter skips it.
 
 ## CeilingScare
@@ -392,7 +408,7 @@ The font is IM Fell English, free to use under the licence beside it in `Assets/
 | Place | What |
 |---|---|
 | Outdoors | Inner gate, two leaves. The main gate is locked: `Fences/Main Gate Lock`, a `KeyDoor` with no key |
-| Mortuary | Front doors (with the key), 15 morgue hatches with trays, 9 filing drawers, 6 desk drawers, 3 drawers and 3 doors at reception, 4 doors under the sink. 5 light switches: office, chapel, autopsy, coffin store, crematorium |
+| Mortuary | Front doors (with the key), 15 morgue hatches with trays, 9 filing drawers, 6 desk drawers, 3 drawers and 3 doors at reception, 4 doors under the sink. 5 light switches: office, chapel, autopsy, coffin store, crematorium. The [bell](#deskbell) at reception |
 | Guard room | Front door, 3 desk drawers, bedside cabinet, 2 lockers: one with a [number lock](#codelock-and-knocking) |
 | Burial store | 2 cupboards, 1 chest |
 | Church | Front door (locked until chapter 5, see [DoorInStory](scripts.md#doorinstory)), 1 cupboard, 1 chest, the secret panel. Five [vessels](scripts.md#offering-and-vessel), with the necklace and the mirror |
@@ -402,7 +418,7 @@ The font is IM Fell English, free to use under the licence beside it in `Assets/
 
 | Key | Where it is | What it opens |
 |---|---|---|
-| `Desk Key` (small) | `Drawer_Files_32`: office, filing cabinet nearest the door, middle drawer | `Drawer_Reception_1` |
+| `Desk Key` (small, golden: the iron one couldn't be made out on the brown folders) | `Drawer_Files_32`: office, filing cabinet nearest the door, middle drawer | `Drawer_Reception_1` |
 | `Mortuary Key` | `Drawer_Reception_1`: reception desk, top left drawer from the staff side | Front doors |
 
 | To read | Where |

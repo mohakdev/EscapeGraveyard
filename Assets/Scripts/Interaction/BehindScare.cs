@@ -2,7 +2,8 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>The player has taken something from a grave, and its owner stands right behind them. She waits there, unseen, until they turn round:
-/// then she is face to face with them, dead still. The torch dies, and when it comes back there is only her letter, falling. Happens once.</summary>
+/// then she is there, dead still, and then she isn't: she comes for them in jerks, one hand out, and the torch dies as it closes on their eyes.
+/// When it comes back there is only her letter, falling. Happens once.</summary>
 public class BehindScare : MonoBehaviour
 {
     [Header("When")]
@@ -16,8 +17,12 @@ public class BehindScare : MonoBehaviour
     [Header("Timing, in seconds")]
     [Tooltip("From then until she breathes.")]
     [SerializeField] float breathAt = 1.1f;
-    [Tooltip("How long they see her. The sound is cut off as it ends. Too long, and she can be studied.")]
-    [SerializeField] float stareTime = 0.55f;
+    [Tooltip("She is dead still until the first of these. At each one something in her gives, and she is nearer.")]
+    [SerializeField] float[] jerks = { 0.42f, 0.68f, 0.9f };
+    [Tooltip("When she snatches at them.")]
+    [SerializeField] float grabAt = 1.08f;
+    [Tooltip("How long they see her: until her hand is on their eyes. The sound is cut off as it ends. Too long, and she can be studied.")]
+    [SerializeField] float stareTime = 1.26f;
     [Tooltip("How long it is dark afterwards.")]
     [SerializeField] float darkTime = 0.5f;
     [Tooltip("From the light coming back until they can move. Until then they stare at the letter.")]
@@ -27,15 +32,22 @@ public class BehindScare : MonoBehaviour
     [Tooltip("The whole Ghost model. Hidden until it is needed.")]
     [SerializeField] Transform ghost;
     [SerializeField] Transform head;
-    [Tooltip("How her head hangs, in degrees.")]
+    [SerializeField] Transform hair;
+    [Tooltip("The arm she reaches out, and the one that only twitches.")]
+    [SerializeField] Transform reaching, hanging;
+    [Tooltip("How her head hangs while she is still, in degrees. Each jerk throws it over to the other side.")]
     [SerializeField] Vector3 headTilt = new Vector3(4f, 0f, 13f);
-    [Tooltip("From their eyes to her face, in metres: as near as this, and no further than the second if something is in the way.")]
-    [SerializeField] Vector2 distance = new Vector2(0.5f, 0.8f);
+    [Tooltip("From their eyes to her face, in metres, while she is still: the second, or nearer if something is in the way, but no nearer than the first.")]
+    [SerializeField] Vector2 distance = new Vector2(0.8f, 1.25f);
+    [Tooltip("How near her face comes, in metres. Only her hand gets to them: a face in theirs is the church's.")]
+    [SerializeField] float nearest = 0.73f;
+    [Tooltip("How far she turns the hand over as it comes up, in degrees: 0 as if to shake theirs, 90 with the palm down.")]
+    [SerializeField] float palm = 60f;
     [Tooltip("How far above their eyes her face is, in metres. She is tall, so her feet are in the ground, where they can't see them.")]
     [SerializeField] float above = 0.05f;
     [Tooltip("How fast their view is carried on to her, in degrees per second.")]
     [SerializeField] float snapSpeed = 750f;
-    [Tooltip("Small cold light between them, on only while she is there.")]
+    [Tooltip("Small cold light between them, on only while she is there. Its intensity is for a face 37 cm away from it, and is raised when she is further off.")]
     [SerializeField] Light glow;
 
     [Header("The letter")]
@@ -67,11 +79,15 @@ public class BehindScare : MonoBehaviour
     [SerializeField] AudioClip paper;
     [SerializeField, Range(0f, 1f)] float paperVolume = 0.35f;
 
-    // The middle of her face, measured from the neck.
+    // The middle of her face, measured from the neck, and the tip of her longest finger and the middle of her palm, from her right shoulder.
     static readonly Vector3 Face = new Vector3(0f, 0.124f, 0.13f);
+    static readonly Vector3 Finger = new Vector3(0.109f, -0.957f, 0.068f);
+    static readonly Vector3 Palm = new Vector3(0.145f, -0.79f, 0.045f);
     // The room her body needs, and half of what the letter does, in metres.
     const float BodyRadius = 0.24f;
     static readonly Vector2 Paper = new Vector2(0.09f, 0.12f);
+    // From their eyes to the letter as it starts to fall: where her hand was.
+    const float LetterAway = 0.5f;
 
     static readonly Collider[] inTheWay = new Collider[16];
 
@@ -79,7 +95,7 @@ public class BehindScare : MonoBehaviour
     Transform eyes;
     Camera view;
     Light beam;
-    float hush, waited, turned, heading, side = 1f;
+    float light, hush, waited, turned, heading, side = 1f;
     bool waiting, breathed, started, holding, hushing, shading, torchWasOn;
 
     string DoneId => "Scared: " + name;
@@ -92,6 +108,7 @@ public class BehindScare : MonoBehaviour
         beam = torch.GetComponent<Light>();
         ghost.gameObject.SetActive(false);
         glow.enabled = false;
+        light = glow.intensity;
         // Nobody may miss the letter: it is also there if the story has moved on without her.
         letter.gameObject.SetActive(Story.Has(DoneId) || letter.Taken || Story.Chapter > chapter);
     }
@@ -136,7 +153,7 @@ public class BehindScare : MonoBehaviour
     {
         float edge = Mathf.Atan(Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) * view.aspect) * Mathf.Rad2Deg + 20f;
         Vector3 ahead = Flat(player.transform.forward).normalized;
-        for (float away = distance.x; away <= distance.y + 0.01f; away += 0.1f)
+        for (float away = distance.y; away >= distance.x - 0.01f; away -= 0.1f)
         {
             for (float angle = edge; angle <= 150f; angle += 7f)
             {
@@ -199,12 +216,9 @@ public class BehindScare : MonoBehaviour
         torchWasOn = beam.enabled;
         Vector3 way = Flat(face - eyes.position).normalized;
 
-        // Face to face with them, and the rest of her wherever that puts it.
-        ghost.rotation = Quaternion.LookRotation(-way);
-        head.localRotation = Quaternion.Euler(headTilt);
-        ghost.position += face - head.TransformPoint(Face);
+        Vector3 eye = eyes.position;
+        float away = Flat(face - eye).magnitude;
         ghost.gameObject.SetActive(true);
-        glow.transform.position = eyes.position + way * 0.2f + Vector3.down * 0.17f;
         glow.enabled = true;
         // So close, the torch would only make her a white blur.
         beam.enabled = false;
@@ -214,7 +228,8 @@ public class BehindScare : MonoBehaviour
             AudioSource.PlayClipAtPoint(hit, eyes.position, hitVolume);
         for (float t = 0f; t < stareTime; t += Time.deltaTime)
         {
-            player.TurnTowards(face, snapSpeed * Time.deltaTime);
+            Pose(t, eye, way, away);
+            player.TurnTowards(eye + way * away + Vector3.up * above, snapSpeed * Time.deltaTime);
             hands.Lowered = Mathf.MoveTowards(hands.Lowered, 1f, Time.deltaTime * 14f); // they flinch
             yield return null;
         }
@@ -223,10 +238,11 @@ public class BehindScare : MonoBehaviour
         ghost.gameObject.SetActive(false);
         glow.enabled = false;
         Transform sheet = letter.transform;
+        face = eye + way * LetterAway + Vector3.up * above;
         Quaternion lying = Quaternion.FromToRotation(Vector3.up, normal) * Quaternion.LookRotation(-way) * Quaternion.Euler(0f, -12f, 0f);
         // Upright, with the writing towards them.
-        Quaternion hanging = Quaternion.LookRotation(Vector3.down, -way);
-        sheet.SetPositionAndRotation(face, hanging);
+        Quaternion upright = Quaternion.LookRotation(Vector3.down, -way);
+        sheet.SetPositionAndRotation(face, upright);
         letter.gameObject.SetActive(true);
         SetLetterSolid(false);
         shading = true;
@@ -234,7 +250,7 @@ public class BehindScare : MonoBehaviour
         for (float t = 0f; t < darkTime; t += Time.deltaTime)
             yield return null;
 
-        StartCoroutine(Fall(sheet, face, landing, hanging, lying, Vector3.Cross(Vector3.up, way)));
+        StartCoroutine(Fall(sheet, face, landing, upright, lying, Vector3.Cross(Vector3.up, way)));
         fear.Gasp();
         for (float t = 0f; t < shockTime; t += Time.deltaTime)
         {
@@ -259,8 +275,59 @@ public class BehindScare : MonoBehaviour
         EndHush();
     }
 
+    /// <summary>Where she is at one moment, for somebody with their eyes there.</summary>
+    /// <param name="t">Seconds since they turned round to her.</param>
+    /// <param name="way">From them to her, level.</param>
+    /// <param name="away">From their eyes to her face while she is still, in metres.</param>
+    public void Pose(float t, Vector3 eye, Vector3 way, float away)
+    {
+        if (light == 0f)
+            light = glow.intensity; // tried out in the editor
+        // Nothing, then all at once, and a little too far each time: joints that no longer bend, but give.
+        float gone = 0f, tilt = headTilt.z, shiver = 0f;
+        for (int i = 0; i < jerks.Length; i++)
+        {
+            float since = t - jerks[i];
+            if (since < 0f)
+                break;
+            float give = 1f - Mathf.Exp(-since * 20f) * Mathf.Cos(since * 27f);
+            gone += give / jerks.Length;
+            tilt = Mathf.LerpUnclamped(tilt, headTilt.z * (i % 2 == 0 ? -1.9f : 1.5f), give);
+            shiver = Mathf.Exp(-since * 9f);
+        }
+        float grab = Mathf.Clamp01((t - grabAt) / (stareTime - grabAt));
+        grab *= grab;
+        tilt = Mathf.Lerp(tilt, 0f, grab);
+
+        float near = Mathf.LerpUnclamped(away, Mathf.Min(away, nearest), gone * 0.45f + grab * 0.55f);
+        ghost.rotation = Quaternion.LookRotation(-way) * Quaternion.Euler(gone * 9f + grab * 7f, 0f, shiver * Mathf.Sin(t * 90f) * 0.8f);
+        // Her face stays on them however far she leans.
+        head.localRotation = Quaternion.Euler(headTilt.x - gone * 7f - grab * 6f, 0f, tilt + shiver * Mathf.Sin(t * 110f) * 2.5f);
+        // Her hair is a moment behind her.
+        hair.localRotation = Quaternion.Euler(shiver * 5f - gone * 5f, 0f, shiver * Mathf.Sin(t * 30f) * 4f);
+        Vector3 face = eye + way * near + Vector3.up * above;
+        ghost.position += face - head.TransformPoint(Face);
+
+        // One hand comes up for them, and then it is on their eyes.
+        // She faces them, so her right is their left.
+        Vector3 right = Vector3.Cross(Vector3.up, way);
+        float outward = -Mathf.Sign(reaching.localPosition.x);
+        Vector3 target = eye + way * Mathf.Lerp(0.3f, 0.1f, grab) + Vector3.up * Mathf.Lerp(-0.07f, 0f, grab) + right * (Mathf.Lerp(0.1f, 0f, grab) * outward);
+        Vector3 rest = Vector3.Scale(Vector3.Lerp(Finger, Palm, grab), new Vector3(Mathf.Sign(reaching.localPosition.x), 1f, 1f));
+        Vector3 aim = ghost.InverseTransformDirection(target - reaching.position);
+        Quaternion stretched = Quaternion.LookRotation(aim, Quaternion.AngleAxis(palm * Mathf.Sign(rest.x), aim) * Vector3.up)
+            * Quaternion.Inverse(Quaternion.LookRotation(rest, Vector3.forward));
+        float lift = Mathf.Pow(Mathf.Max(0f, gone), 0.7f) * 0.97f;
+        reaching.localRotation = Quaternion.SlerpUnclamped(Quaternion.identity, stretched, Mathf.Lerp(lift, 1f, grab));
+        hanging.localRotation = Quaternion.Euler(-gone * 24f - grab * 30f, 0f, Mathf.Sign(hanging.localPosition.x) * gone * 9f);
+
+        // From below and from the side, so that it is on the hand as well as on her face, which stays as bright however near she is.
+        glow.transform.position = eye + way * (near * 0.42f) + Vector3.down * 0.25f - right * (0.3f * outward);
+        glow.intensity = light * (glow.transform.position - face).sqrMagnitude / 0.14f;
+    }
+
     // It gathers speed until the air carries it, swings from side to side, and lies still.
-    IEnumerator Fall(Transform sheet, Vector3 from, Vector3 to, Quaternion hanging, Quaternion lying, Vector3 across)
+    IEnumerator Fall(Transform sheet, Vector3 from, Vector3 to, Quaternion upright, Quaternion lying, Vector3 across)
     {
         float height = from.y - to.y, gravity = -Physics.gravity.y;
         int swings = 0;
@@ -272,7 +339,7 @@ public class BehindScare : MonoBehaviour
             float loose = Mathf.Clamp01(done * 5f) * Mathf.SmoothStep(0f, 1f, (1f - done) / 0.35f);
             Vector3 spot = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, done)) + across * (Mathf.Sin(phase) * sway * loose);
             spot.y = Mathf.Max(from.y - fallen, to.y);
-            Quaternion flat = Quaternion.Slerp(hanging, lying, Mathf.SmoothStep(0f, 1f, done / 0.4f));
+            Quaternion flat = Quaternion.Slerp(upright, lying, Mathf.SmoothStep(0f, 1f, done / 0.4f));
             sheet.SetPositionAndRotation(spot, Quaternion.AngleAxis(Mathf.Cos(phase) * tip * loose, Vector3.Cross(across, Vector3.up)) * flat);
             Flashlight.Aside = shade * (1f - Mathf.SmoothStep(0f, 1f, done / 0.8f));
             if (phase >= (swings + 0.5f) * Mathf.PI)

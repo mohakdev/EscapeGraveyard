@@ -59,12 +59,12 @@ so the yard still looks foggy through a doorway or window. Ground mist stays out
 | Object | What it is |
 |---|---|
 | `Church` | Building, front door and `Church_SecretDoor` |
-| `Church_Props` | Pews, altar, candles, skulls, upside-down cross |
+| `Church_Props` | Pews, altar, candles, upside-down cross. No skulls since 2027-01-02, and none under the open grave either: the only one the player is to look for is the devil's |
 | `Church_Crypt` | Stair house behind the church, stairs, and the hidden room |
 | `Altar Glow`, `Stair Candles`, `Crypt Candles`, `Idol Glow` | Lights |
 | `Marks` | Blood, writing and scratches; see [Marks](#marks) |
 
-**The altar:** `Five Vessels` stand along its front edge, 0.42 m apart, the three in the middle on the cloth. They are 0.285 m wide, so there is no room in front of them. The Pulpit Bible, the skull and the page of scene 4 lie behind them; a page further forward can't be aimed at over the bowls. The front door is shut when the game starts.
+**The altar:** `Five Vessels` stand along its front edge, 0.42 m apart, the three in the middle on the cloth. They are 0.285 m wide, so there is no room in front of them. The Pulpit Bible and the page of scene 4 lie behind them; a page further forward can't be aimed at over the bowls. The front door is shut when the game starts.
 
 **Getting in:** the panel is in the back wall, behind the altar. "HE IS BELOW" is painted beside it and a blood smear
 runs under it. Look at it and press E.
@@ -75,6 +75,8 @@ hooded figures round a ring of candles, walls of skulls, a hanging cage, an alta
 - To move the church, move the top-level `Church` object, which carries the crypt, lights and marks. Move these by the same
   amount: `Nave_Candlelight` and `Doorway_Glow` in `Lighting`, `Ground/Ground_ChurchCrypt`, and `Perch_1` to `Perch_3`.
   Move in steps of 10 m, or the ground tile with the stair hole won't line up with the others.
+- The steps are old and worn: uneven stones with broken edges. The player doesn't walk on them but on `Way Over The Steps`, an invisible ramp over their edges, so nothing may stick out above it.
+- The clock in the caretaker's room stands at 3:40. In the model both hands point straight up; they are turned in the scene.
 - The stairs go through a hole in `Ground_ChurchCrypt`, one 20 x 10 m tile that replaces two normal ones. It must move
   with the church too.
 - One crypt aisle is blocked by the cage. The other is the way round, so keep it clear.
@@ -143,6 +145,7 @@ The new ground is laid out in 8 m lanes. Pavement sits on a 2 m grid.
 - **Look-alike junctions:** four share the same obelisk, lantern and dead tree, always on the same sides.
 - Trees inside the walls are `Pine_Tall`, whose branches start above head height. Don't use `Pine_A` or `Pine_B` there:
   their branches reach the ground and cover the paths.
+- The fence has to be closed all the way round: a panel every 4 m. Until 2027-01-02 the one at (26, 0, -46), behind a tomb in the back corner, stood outside instead, and the player could walk out.
 - Walls and tombs use box colliders 3 m or taller, so nobody can jump over the low parts of a ruined wall.
 - After moving anything, check that a player 0.7 m wide can still get into and out of every lane.
 
@@ -222,7 +225,7 @@ Z = -21.4.
 
 | Room | Built into the model | Separate scene objects |
 |---|---|---|
-| Entrance hall | Desk, bench, clock (stopped at 2 o'clock), notice board, books, rug | `Mortuary Lamp`, `Reception Desk Lamp`, `Missing Posters` |
+| Entrance hall | Desk, bench, clock (stopped at 2 o'clock), notice board, books, rug | `Mortuary Lamp`, `Reception Desk Lamp`, `Reception Bell` (it [rings](interaction.md#deskbell)), `Missing Posters` |
 | Office | Desk, chair, bookshelf, filing cabinets (all drawers open) | `Office Lamp` |
 | Viewing chapel | Bier, candles, upside-down cross, stained glass | 1 coffin, `Chapel Lamp` and its fitting, `Chapel Candlelight` (out), the [rat](interaction.md#ratscare) and its hole |
 | Autopsy | Drain table, counter with a sunken sink, jars, instrument tray | 1 body, `Post-Mortem Notes`, `Autopsy Lamp` |

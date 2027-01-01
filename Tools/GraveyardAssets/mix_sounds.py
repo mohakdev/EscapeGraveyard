@@ -566,18 +566,22 @@ def Necklace_Laid():
     for t, g in ((.10, .3), (.22, .22), (.31, .34), (.43, .2), (.52, .3), (.66, .25), (.80, 1)): put(o, ring(1240, 1.9, g), t, .16); put(o, pitch(hit, 1.25), t, .10*g)
     return band(o, 200, 11000), .6
 # ---- scene 3, Lenora's grave. Both are made only from sounds the game already has, so they need no recordings. Grave_Breath: somebody breathes out, once, slowly, close behind the player.
-# Grave_Hit: they turn round and she is there (0 s); it is cut off dead as the torch dies at 0.55 s, and only the ears ring. That is BehindScare's Stare Time. No voice in it: the scream is the church's
+# Grave_Hit: they turn round and she is there (0 s). Nothing moves; then her joints give at .42, .68 and .90, she snatches at 1.10, and it is cut off dead as her hand is on their eyes at 1.26, and only the ears ring.
+# Those are BehindScare's Jerks, Grab At and Stare Time. No voice in it: the scream is the church's
 @clip
 def Grave_Breath():
     b = made('Tomb_Scare'); x = pitch(cut(b, 1.15, 2.40, .18, .40), .80); o = new(1.7); put(o, peak(tone(x, 110, 4200)), .05, 1); put(o, noise0(1871, 1.3, 700, 3800)*line(1.3, (0, 0), (.35, .7), (.7, 1), (1.3, 0)), .1, .16); return o, .55
 @clip
 def Grave_Hit():
-    o = new(2.6); E = .55; n = int(E*SR); s = np.arange(n)/SR
-    put(o, cut(made('Shade_Snuff'), .69, .69+E, .0005, .004), 0, 1.0); put(o, thump(E, 92, 40, 5), 0, .7); put(o, hit(made('Shade_Crack'), .44, .56, .25, 1.15), 0, .8)
+    o = new(3.3); E = 1.26; n = int(E*SR); s = np.arange(n)/SR; crack = made('Shade_Crack')
+    put(o, cut(made('Shade_Snuff'), .69, .69+.9, .0005, .3), 0, 1.0); put(o, thump(.55, 92, 40, 5), 0, .7); put(o, hit(crack, .44, .56, .25, 1.15), 0, .8)
     v = np.zeros(n)
     for f, g in ((1244.5, 1), (1318.5, .95), (1396.9, .9), (1864.7, .6), (1975.5, .6), (2637, .3)):      # strings, a half-tone apart, bowed as hard as they go
         w = 2*np.pi*f*s+.35*np.sin(2*np.pi*6.3*s+f); v += g*sum(np.sin(k*w)/k for k in range(1, 7))
-    v *= 1+.35*noise0(1872, E, 30, 220); v = peak(v)*np.minimum(s/.003, 1)*(.72+.28*np.exp(-s*9)); put(o, tone(v, 500, 9000), 0, .62)
+    v *= 1+.35*noise0(1872, E, 30, 220); v = peak(v)*np.interp(s, (0, .003, .18, .40, .90, 1.10, E), (0, 1, .7, .14, .24, .50, 1.7)); put(o, tone(v, 500, 9000), 0, .62)
+    for t, k, g in ((.42, .80, .30), (.455, 1.5, .18), (.68, .92, .34), (.70, 1.7, .16), (.735, 1.25, .16), (.90, .72, .42), (.93, 1.4, .22)): put(o, hit(crack, .44, .56, .10, k), t, g)      # bones, dry and close
+    for t in (.42, .68, .90): put(o, thump(.16, 70, 42, 18), t, .30)
+    q = noise0(1873, E-1.02, 250, 3200); put(o, q*np.linspace(0, 1, len(q))**1.5, 1.02, 1.5)               # cloth, coming
     o = np.tanh(peak(o)*2.2); o[n-int(.003*SR):n] *= np.linspace(1, 0, int(.003*SR)); o[n:] = 0
     q = np.arange(int(1.9*SR))/SR; put(o, (np.sin(2*np.pi*3950*q)+.5*np.sin(2*np.pi*4015*q))*np.minimum(q/.02, 1)*np.exp(-q*2.2), E, .025); return o, .97
 # ---- scene 4, the last tomb. Tomb_Scare was the sound of the doctor sitting up, a scare taken out on 2027-01-02. The game no longer plays it, but Grave_Breath is cut from it, so keep it. the mirror comes off the stone (0 s), somebody breathes on it (1.15 to 2.7), the torch dies (2.75), cloth and bones move in the dark, it comes back (3.6),
@@ -605,6 +609,10 @@ def Mirror_Laid():                      # silver slides into a gold cup, and its
     o = new(2.8); put(o, noise0(443, .75, 1500, 8000)*line(.75, (0, 0), (.15, .5), (.6, 1), (.75, .2)), .05, .03)
     for t, f, g in ((.22, 2900, .3), (.41, 3350, .25), (.63, 3000, .35), (.80, 1180, 1), (.803, 3240, .6), (.93, 3240, .22), (1.0, 1190, .15)): put(o, pane(f, 2.4 if f < 2000 else 9, g, 1.9), t, .17)
     put(o, peak(cut(load('L_spade'), 0, .3, .001, .2)), .80, .10); return band(o, 200, 12000), .55
+@clip
+def Desk_Bell():                        # one press of the bell on the reception desk. It strikes at 0.01 s, as the button is down, and rings out. Dull with age, in an empty hall
+    o = new(4.5); x = load('b_2532'); i = np.argmax(np.abs(x) > .3)/SR; put(o, tone(cut(x, i-.002, i+4.4, .001, .5), 300, 7500), .008)
+    return fade(np.tanh(peak(room(peak(o), .22, 1.7, 250, 4200))*2.2), (0, 1), (2.5, 1), (4.498, 0)), .8
 def ending():
     for n, f in CLIPS.items():
         if not ONLY or n in ONLY.split(','): save(n, *f())

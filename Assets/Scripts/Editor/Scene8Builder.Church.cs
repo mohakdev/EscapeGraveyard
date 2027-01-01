@@ -149,6 +149,9 @@ public static partial class Scene8Builder
         Solid(study);
         foreach (Transform part in study.transform.Cast<Transform>().Where(p => p.name.StartsWith("Study_Book_") || p.name.StartsWith("Study_Clock_Hand") || p.name == "Study_Lamp_Glass" || p.name == "Study_Lamp"))
             Object.DestroyImmediate(part.GetComponent<Collider>());
+        // The clock stands at 3:40. Both hands point straight up in the model.
+        Part(study, "Study_Clock_Hand_H").localRotation *= Quaternion.Euler(0f, 0f, 110f);
+        Part(study, "Study_Clock_Hand_M").localRotation *= Quaternion.Euler(0f, 0f, 240f);
         Transform drawer = Part(study, "Drawer_Study_1"), lampModel = Part(study, "Study_Lamp"), glass = Part(study, "Study_Lamp_Glass");
         Light deskLight = Lamp("Desk Lamp", room, new Vector3(-6.05f, -3.12f, -76.155f), Oil, 9f, 11f, true, 0.1f);
         Set(deskLight.GetComponent<FlickerLight>(), new { glowRenderer = glass.GetComponent<Renderer>() });

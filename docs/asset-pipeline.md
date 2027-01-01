@@ -16,7 +16,7 @@ next time it is generated.
 | `make_broadcast.py` | The late news: sculpts and photographs the newsreader with five faces, Clara Vane, a house and a van, and sets the captions, the ticker and the two shadows. Run it like the textures. `ONLY=` takes `reader`, `clara`, `house`, `van`, `captions` and `shapes` |
 | `make_posters.py` | Writes the five missing posters. It sculpts and photographs the faces, then prints them badly. Run it like the textures. `ONLY=Poster_2` writes just that one. `PEOPLE` lists the names, dates and faces |
 | `make_sounds.py` | Writes every generated sound: `Stone_Grind`, `Cult_Drone`, `Wind_Bed`, `Wind_Gust`, `Cricket_A` to `_C`, `Drawer_Wood`, `Drawer_Metal`, `Tray_Roll`, `Door_Creak`, `Page_Turn`, `Locked_Rattle`, `Wake_Ringing`, `Cloth_Rustle`, `Iron_Door`, `Iron_Shut`, `Gate_Open`, `Gate_Shut`, `Door_Open`, `Door_Shut`, `Switch_Click`, `Lamp_Fail`, `Padlock_Tick`, `Padlock_Open`, `Padlock_Drop`, `Floor_Knock`. Run it like the textures, with `Assets/Audio` as the output folder. `ONLY=Wind_Bed,Cricket_A` writes just those |
-| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup`, `Key_Turn`, `Shade_Snuff`, `Shade_Crack`, `Rat_Shriek`, `Rat_Run`, `Rat_Dash`, `Rat_Scratch`, `Coffin_Scratch`, `Page_Tuck`, `Door_Invite` `Cot_Grab`, `Grave_Breath`, `Grave_Hit`, `Church_Scare`, `Necklace_Laid`, `Tomb_Scare` and `Mirror_Laid`, every sound of the ending, from `Chain_Snap` to `Wreck_Steam`, and every sound of the house, from `Rain_House` to `Sofa_Rise`. `ONLY=` works as above. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them. `Grave_Breath` and `Grave_Hit` need none: they are made from sounds already in the project. `Tomb_Scare` is no longer played, but `Grave_Breath` is cut from it, so keep the file |
+| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup`, `Key_Turn`, `Shade_Snuff`, `Shade_Crack`, `Rat_Shriek`, `Rat_Run`, `Rat_Dash`, `Rat_Scratch`, `Coffin_Scratch`, `Page_Tuck`, `Door_Invite` `Cot_Grab`, `Grave_Breath`, `Grave_Hit`, `Church_Scare`, `Necklace_Laid`, `Tomb_Scare`, `Mirror_Laid` and `Desk_Bell`, every sound of the ending, from `Chain_Snap` to `Wreck_Steam`, and every sound of the house, from `Rain_House` to `Sofa_Rise`. `ONLY=` works as above. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them. `Grave_Breath` and `Grave_Hit` need none: they are made from sounds already in the project. `Tomb_Scare` is no longer played, but `Grave_Breath` is cut from it, so keep the file |
 | `make_hymn.py` | Plays "Abide with Me" from its notes with recorded instruments: `Hymn_Credits` (69 beats a minute, so a bar is exactly 240/69 s, with the car's indicator ticking along) and `Hymn_Radio` (one verse through a car speaker). The cuts in the credits are placed on its bars, so its tempo must not change. Needs recordings that are not in the project, like `mix_sounds.py` |
 | `make_prints.py` | Writes the ending's printed things: the front page, the toe tag, the dials, the FOUND stamp, footprints and tyre marks. `PHOTO=/path.png` prints another photograph on the front page. Run it like the textures |
 | `render_previews.py` | Renders preview pictures of some of the models |
@@ -86,7 +86,7 @@ Shared helpers:
 | `basin` | A sink sunk into a worktop. Give the `shell` below it `top=False` |
 | `wrap`, `join` | Wraps a texture round a rounded shape and shades it smooth; merges objects |
 | `shell`, `drawer`, `cdoor`, `morgue` | Furniture that opens: hollow body, drawer, door, morgue cabinet. `take()` collects the moving parts for `export` |
-| `skull`, `candle`, `candles`, `chain`, `invcross`, `acolyte` | Horror props shared by the church, crypt and mortuary (no skulls there) |
+| `skull`, `candle`, `candles`, `chain`, `invcross`, `acolyte` | Horror props shared by the church, crypt and mortuary. `skull` is only used in the hall behind the false wall and in the last tomb |
 
 What builds what:
 
@@ -117,6 +117,7 @@ What builds what:
 | `key` | `Key_Mortuary`, used for both keys |
 | `waking_body` | `Waking_Body`: jacket, its hem and two legs (`player_leg`, as in `cot_hand`, but in the denim worn at home), for the player on the slab. Pivots at the hips. Keep Read/Write on: Unity gives the legs their knees |
 | `lights` | `Light_Switch` (plate and lever), `Lamp_Pendant` (shade and bulb) and `Desk_Lamp` (lamp and bulb). Pivots on the wall, in the middle of the bulb and under the foot |
+| `desk_bell` | `Desk_Bell` and `Desk_Bell_Button`, the bell on the reception desk. Pivots under the foot, and where the button comes out of the dome |
 | `lock_plate` | `Lock_Plate`, a small lock for a drawer. Pivot in the middle of the hole |
 | `padlock` | `Padlock`: body, shackle, staple and four number wheels. Pivot in the middle of the wheels |
 | `guardroom` | Guard room, with its two coats (`coat`) and pillow (`pillow`, blown up with the cloth simulation) as separate objects |
@@ -127,7 +128,7 @@ What builds what:
 | `last_tomb` | `Last_Tomb`, the `Mausoleum` a size larger, hollow and furnished, and `Last_Tomb_Gate`: both leaves, each pivoting at its hinge, the hanging chain, and the same chain in a heap. All share the tomb's pivot |
 | `marsh` | `Marsh`: the doctor from the hips up under his sheet, upright, pivot at the hips, with the shape key `Mouth` (the sheet sucked into his open mouth; at 0 in the scene, and nothing moves it any more), and `Marsh_Legs`, the rest of him, which shares the tomb's pivot. Also paints `Shroud_BaseColor` and `Shroud_Normal`, the stained sheet, into OUTDIR: copy both to `Textures` |
 | `broken_mirror` | `Broken_Mirror`, a hand mirror with two pieces gone. Pivot at the top of the frame. `Mirror_Mist` is a sheet just in front of the glass, for the breath on it. Not used since the scare in the tomb was taken out |
-| `crypt` | Stair house, stairs and crypt, plus the ground tile with the stair hole |
+| `crypt` | Stair house, stairs and crypt, plus the ground tile with the stair hole. Each step is made by `rough_step`, out of three or four hewn stones. It only ever takes stone away from a new step's edge, because of the [ramp](scene.md#church-and-crypt) over them. Both ceilings over the stairs are `ChurchBrick`, like the walls: the upper one hangs 3 cm under the slates, or their clean underside would show |
 | `skull_stake` | Goat skull on a pole |
 | `ruins` | `Wall_Ruined_A`, `_B` (4 m, for lanes), `_C` (4 m) and `_Short` (2 m, both stand alone), and `Mausoleum` |
 | `ruin_walls` | `Wall_Rubble` and `Wall_Brick`, each also as `_Short` (2 m) and `_Alone` (crumbling at one or both ends). Same length and thickness as the `Wall_Ruined_` ones, so they can swap places |

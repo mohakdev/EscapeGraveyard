@@ -660,7 +660,7 @@ def mortuary():                                 # the dead house, 9.6 x 29 m: ga
     m.box(-.85, .85, -8.2, -4.1, FL, FL+.015, 'Cloth')
     m.box(1.92, 2.75, -7.0, -4.6, 1.2, 1.27, 'Wood'); xf = face(2.62, -5.8, pi/2); shell(m, xf, -1.1, 1.1, 0, .62, FL, 1.2, 'Wood', (-.367, .367), (.95,))
     for i in range(3): a = -1.09+i*.733; drawer(xf, f'Reception_{i+1}', a, a+.715, .965, 1.175, 0, .5, fill=loose); cdoor(xf, f'Reception_{i+1}', a, a+.715, FL+.03, .94, 0, i != 1)
-    m.xf = Matrix(); m.lathe([(.07, 1.27), (.06, 1.31), (.015, 1.34), (.01, 1.36)], 8, 'Chrome', (2.2, -5.1))
+    m.xf = Matrix()                             # the bell on the desk is desk_bell(), at (2.2, -5.1, 1.27)
     for i in range(4): B(4.02, 4.3, -6.9+i*.56, -6.42+i*.56, .9, 1.0, 'Wood'); m.xf = Matrix.Translation((3.2, -4.68, 0))@Matrix.Rotation(-pi/2, 4, 'Z'); shelf_of_books(m, .02+i*.56, (.44, .30, .46, .36)[i]+i*.56, .87, 1.0, .27, random.Random(70+i)); m.xf = Matrix()
     def bench(x0, x1, y0, y1, back):            # back: which side carries the backrest
         m.box(x0, x1, y0, y1, FL+.42, FL+.48, 'Wood', x1-x0 < y1-y0)
@@ -1040,7 +1040,6 @@ def church_props():                             # stands on the nave floor; same
     # altar on two steps, player can walk round the back of it
     m.box(-2.0, 2.0, 5.9, 7.7, FL-.02, FL+.16, 'Stone'); m.box(-1.0, 1.0, 6.75, 7.4, FL+.16, FL+.98, 'ChurchBrick'); m.box(-1.25, 1.25, 6.6, 7.55, FL+.98, FL+1.12, 'Stone')
     z = FL+1.12; m.box(-.55, .55, 6.57, 7.58, z, z+.012, 'Cloth'); m.box(-.55, .55, 6.565, 6.585, z-.5, z+.012, 'Cloth')
-    skull(m, 0, 7.18, z+.012, 1.25)       # at the back: the vessels stand along the front
     for x in (-1.0, -.8, .82, 1.03): candles(m, x, 7.1, z, 3, .1, R)
     for sx in (-1, 1):                          # standing candelabra
         for y in (6.3, 4.9):
@@ -1049,21 +1048,40 @@ def church_props():                             # stands on the nave floor; same
     # great cross hung upside down over the altar from the roof truss
     top = 5.0*CH[2]; invcross(m, 0, 6.48, 2.8, 3.7, .3)
     for sx in (-1, 1): chain(m, sx*.07, 6.48, 6.45, top+.1)
-    for sx, y in ((-1, 7.9), (1, 8.3), (-1, -3.7), (1, -3.6)):      # skulls heaped in the corners
-        for i in range(12): a = R.uniform(0, 1.57); q = R.uniform(0, .55); skull(m, sx*(4.16-q*cos(a)), y+(.3 if y > 0 else 0)+q*sin(a)*(-1 if y > 0 else 1), FL+max(0, .3-q*.62)*R.uniform(.3, 1), R.uniform(.85, 1.1), R.uniform(0, 6.28), R.uniform(-.4, .4))
+    for sx, y in ((-1, 7.9), (1, 8.3), (-1, -3.7), (1, -3.6)):      # candles in the corners. No skulls anywhere in here: the only one the player is to look for is the devil's
+        [R.random() for _ in range(72)]         # what the skulls that used to lie here drew, so that everything after them stays as it is
         candles(m, sx*3.4, y, FL, 4, .16, R)
     for y in (-2.6, -1.2, .1, 1.4, 2.7, 4.0):
         for sx in (-1, 1): candles(m, sx*.98, y, FL, R.randint(1, 3), .07, R)
     export('Church_Props', [obj(m.mesh('Church_Props'))])
+def rough_step(m, i, y1, z1, tread, rise):      # one old step of hewn stones, going down towards +Y: y1, z1 is where its front edge would be if it were new.
+    # Nothing sticks out above or in front of that line, as the player walks on the ramp that Unity lays over the edges ("Way Over The Steps")
+    R = random.Random(900+i); m.box(-1.0, 1.0, y1-tread-.06, y1-.055, -5, z1-.050, 'Dirt')      # packed earth, seen in the joints
+    k = 3 if i % 2 else 4; cuts = [-1.0]+[-1+2*(j+R.uniform(-.2, .2))/k for j in range(1, k)]+[1.0]; bites = [(R.uniform(-.95, .95), R.uniform(.05, .13), R.uniform(.018, .042)) for _ in range(5)]
+    for a, b in zip(cuts, cuts[1:]):
+        sink, lean, back, roll = R.uniform(.0, .014), R.uniform(-.012, .012), R.uniform(.0, .020), R.uniform(-.010, .010); g = .007; N = max(4, int((b-a)/.042)); rs = []
+        for j in range(N+1):
+            x = a+g+(b-a-2*g)*j/N; e = 1 if j in (0, N) else .35 if j in (1, N-1) else 0              # e: the ends of a stone are rounded off
+            worn = math.exp(-((x-.06)/.36)**2); bite = max([d*max(0, 1-((x-c)/w)**2) for c, w, d in bites]); h = (x-(a+b)/2)/(b-a)
+            def P(dy, dz, hard):                # dy: from the front edge inwards, dz: down from the top. hard: how much is broken off here
+                q = V((x*6.5, (y1-dy)*6.5, (z1-dz)*6.5+i*3.1)); f = noise.noise(q)*.6+noise.noise(q*3.1)*.4
+                y = y1-dy-back-hard*(.020*worn+bite)-.011*(f+.6)*(dy < .2)-.010*e; z = z1-dz-sink-roll*(h+.5)-abs(lean)*(dy/tread if lean > 0 else 1-dy/tread)-.017*worn*(1-.45*min(1, dy/tread))-hard*bite*.7-.010*(noise.noise(q*1.7+V((7, 3, 1)))+.6)-.010*e
+                return (x, min(y, y1), min(z, z1) if dz < .05 else z)
+            rs.append([P(tread+.05, rise+.05, 0), P(tread+.05, 0, 0), P(tread*.78, 0, 0), P(tread*.55, 0, 0), P(tread*.34, 0, 0), P(tread*.16, 0, .25), P(.018, .002, .8), P(.0, .020, 1), P(.0, .060, .7), P(.004, .110, .35), P(.0, .160, .15), P(.004, rise+.05, .05)])
+        m.rings(rs, 'Stone')
+    for _ in range(R.choice((1, 2, 2, 3, 4))):  # what has come off lies at the sides, where nobody treads
+        r = R.uniform(.010, .030); x = R.choice((-1, 1))*R.uniform(.62, .95); y = y1-R.uniform(.07, tread-.05); t = R.uniform(0, 6.3)
+        m.rings([[(x+r*w*R.uniform(.75, 1.2)*cos(t+2*pi*q/6), y+r*w*R.uniform(.6, 1.0)*sin(t+2*pi*q/6), z1-.040+r*h) for q in range(6)] for w, h in ((.8, 0), (1.15, .9), (.9, 1.5), (.35, 1.9))], 'Stone')
 def crypt():                                    # behind and below the church; same origin as the church, real metres. The room's furniture, its false end wall and the hall behind that are in scene8_rooms.py
     m = M(); BR, PL = 'ChurchBrick', 'PlasterCream'; FL, D = .3*CH[2], -4.4; CE = -1.0; R = random.Random(13)
     y0, ys, n = 9.58, 10.3, 22; rise, tread = (FL-D)/n, .27; ye = ys+n*tread                    # stair head, first step, foot of the stairs
     # ---- stair house and tunnel
     for sx in (-1, 1): m.prism([(y0, -5), (ye+.2, -5), (ye+.2, -.35), (14.6, -.35), (14.6, 1.95), (y0, 2.87)], *sorted((sx*1.0, sx*1.4)), 'X', BR); m.box(*sorted((sx*1.38, sx*1.5)), y0, 14.7, -.3, .3, 'Stone')
-    m.box(-1.4, 1.4, 14.2, 14.6, -.2, 1.98, BR); m.box(-1.5, 1.5, 14.58, 14.7, -.2, .3, 'Stone'); m.box(-1.02, 1.02, 14.2, 14.9, -.2, -.03, 'Stone'); m.box(-1.02, 1.02, 14.9, ye+.2, -.62, -.32, 'Stone')   # raised lintel: 1.8 m heads must clear it
+    m.box(-1.4, 1.4, 14.2, 14.6, -.2, 1.98, BR); m.box(-1.5, 1.5, 14.58, 14.7, -.2, .3, 'Stone'); m.box(-1.02, 1.02, 14.2, 14.9, -.2, -.03, 'Stone'); m.box(-1.02, 1.02, 14.9, ye+.2, -.62, -.32, BR)   # raised lintel: 1.8 m heads must clear it
     m.prism([(y0, 2.85), (14.8, 1.9), (14.8, 2.08), (y0, 3.05)], -1.6, 1.6, 'X', 'RoofSlate')
-    m.box(-1.0, 1.0, y0, ys, -5, FL, 'FloorSlabs')
-    for i in range(n): m.box(-1.0, 1.0, ys+i*tread, ys+(i+1)*tread if i < n-1 else ye+.2, -5, FL-(i+1)*rise, 'FloorSlabs')
+    roof = lambda y: 2.85-(y-y0)*.95/(14.8-y0); m.prism([(y0, roof(y0)-.03), (14.3, roof(14.3)-.03), (14.3, roof(14.3)+.06), (y0, roof(y0)+.06)], -1.05, 1.05, 'X', BR)      # the ceiling: the same old brick as the walls, hung just under the slates, whose clean underside would show otherwise
+    m.box(-1.0, 1.0, y0, ys-.24, -5, FL, 'FloorSlabs'); m.box(-1.0, 1.0, ys+(n-1)*tread, ye+.2, -5, D, 'FloorSlabs')
+    for i in range(-1, n-1): rough_step(m, i, ys+(i+1)*tread, FL-(i+1)*rise, tread, rise)
     for i in (4, 10, 16): z = FL-i*rise+1.15; y = ys+i*tread; sx = 1 if i % 4 else -1; m.box(*sorted((sx*1.0, sx*.86)), y-.12, y+.12, z, z+.05, 'Stone'); candles(m, sx*.93, y, z+.05, 2, .04, R)
     # ---- the caretaker's room, 9 x 6 m, 3.4 m high. Its far end is left open: the false wall stands there, from b to 5 mm past e (level with e they would flicker)
     X, a, b, e = 4.5, ye+.2, ye+6.2, ye+6.495; f = a+.2; door = arcdoor(1.0, D-.2, D+2.0, .75); k0 = len(m.f)
@@ -1085,7 +1103,11 @@ def crypt():                                    # behind and below the church; s
     for i in range(6): t = z-.092+i*.036; m.prism([(x-.004, t+.012), (x-.018, t-.008), (x-.015, t-.011), (x-.001, t+.009)], y-.175, y+.175, 'Y', 'Iron')
     for q in (-.185, .185):
         for t in (-.125, .125): m.box(x-.027, x-.02, y+q-.006, y+q+.006, z+t-.006, z+t+.006, 'Chrome')
-    export('Church_Crypt', [obj(room_plaster(m.mesh('Church_Crypt')))])
+    me = m.mesh('Church_Crypt'); L_ = me.uv_layers.active.data      # the hewn steps are uneven, so their texture is laid straight from above or from in front: by each small face's own slant it would be a patchwork
+    for p in me.polygons:
+        if me.materials[p.material_index].name == 'Stone' and abs(p.center.x) < 1.0 and ys-tread-.1 < p.center.y < ye and p.center.z < FL+.01 and p.center.z < FL-(p.center.y-ys)/tread*rise+.02:
+            for l in p.loop_indices: c = me.vertices[me.loops[l].vertex_index].co; L_[l].uv = (c.x/2, c.y/2) if abs(p.normal.z) > .6 else (c.x/2, c.z/2) if abs(p.normal.x) < .75 else (c.y/2, c.z/2)
+    export('Church_Crypt', [obj(room_plaster(me))])
     m = M()                                     # 20 x 10 m ground, with a hole where the stairs go down; pivot at the church's
     hx, h0, h1, A, B_ = 1.2, 9.4, 14.4, 4.7, 14.7
     for q in ((-10, -hx, A, B_), (hx, 10, A, B_), (-hx, hx, A, h0), (-hx, hx, h1, B_)): m.add([(q[0], q[2], 0), (q[1], q[2], 0), (q[1], q[3], 0), (q[0], q[3], 0)], [[0, 1, 2, 3]], 'Grass')
@@ -1215,7 +1237,7 @@ def basement():                                 # steps go down along +Y; passag
     for z in (.35, 1.1, 1.85): m.box(3.12, 3.18, 9.2, 11.0, D+z, D+z+.05, 'Iron')
     m.box(3.18, 3.24, 9.95, 10.13, D+1.0, D+1.22, 'Iron'); chain(m, 3.24, 10.04, D+.55, D+1.0)
     for y in (9.5, 10.6): chain(m, .95, y, D+.75, D+1.6); m.box(.9, .99, y-.07, y+.07, D+1.58, D+1.7, 'Iron'); m.lathe([(.05, D+.68), (.065, D+.72), (.05, D+.76)], 7, 'Iron', (.96, y))
-    m.lathe([(.12, D), (.16, D+.28), (.145, D+.28), (.11, D+.04)], 9, 'Wood', (2.6, 9.15)); skull(m, 1.15, 11.05, D, 1, .8, .2)
+    m.lathe([(.12, D), (.16, D+.28), (.145, D+.28), (.11, D+.04)], 9, 'Wood', (2.6, 9.15))
     for i in range(6): t = R.uniform(0, 3.1); x, y = 1.35+R.uniform(-.2, .2), 10.95+R.uniform(-.15, .15); m.tube([(x-.16*cos(t), y-.16*sin(t), D+.03), (x+.16*cos(t), y+.16*sin(t), D+.035)], [.018, .018], 5, 'Bone')
     # ---- shelves for what the victims carried (the things themselves are scene objects)
     for z in (.45, 1.02, 1.56): m.box(4.78, 5.4, 10.2, 11.4, D+z-.045, D+z, 'Wood', True)
@@ -1224,20 +1246,17 @@ def basement():                                 # steps go down along +Y; passag
     pins = []
     for i in range(11): x, z = 3.75+R.uniform(0, 3.0), D+R.uniform(.95, 1.75); a, b = R.uniform(.07, .11), R.uniform(.09, .14); m.xf = Matrix.Translation((x, 12.985, z))@Matrix.Rotation(R.uniform(-.25, .25), 4, 'Y'); m.box(-a, a, -.004, .012, -b, b, 'Paper'); m.xf = Matrix(); pins.append((x, 12.972, z+b*.7))
     for a, b in zip(pins, pins[1:]+pins[:1]): m.tube([a, ((a[0]+b[0])/2, 12.97, (a[2]+b[2])/2-.03), b], [.005]*3, 3, 'ToyRed')
-    # ---- ritual room
+    # ---- ritual room. The only skull in it is the devil's, which is a scene object
     cx, cy = (X0+X1)/2, 17.3
     for i in range(7): t = 2*pi*i/7-pi/2; candles(m, cx+1.18*cos(t), cy+1.18*sin(t), D, 3, .06, R)
-    for i in range(7):
-        t = 2*pi*(i+.5)/7-pi/2
-        if i % 2: skull(m, cx+1.2*cos(t), cy+1.2*sin(t), D, 1.05, t-pi/2)
     y = Y1-.62; m.box(cx-1.0, cx+1.0, y-.5, y+.5, D, D+.14, 'Stone'); m.box(cx-.75, cx+.75, y-.3, y+.3, D+.14, D+.82, CB); m.box(cx-.92, cx+.92, y-.42, y+.42, D+.82, D+.95, 'Stone'); z = D+.95
     m.box(cx-.4, cx+.4, y-.44, y+.3, z, z+.012, 'Cloth'); m.box(cx-.4, cx+.4, y-.445, y-.42, z-.4, z+.012, 'Cloth'); m.lathe([(.06, z+.01), (.03, z+.05), (.13, z+.11), (.16, z+.19), (.145, z+.19), (.03, z+.12)], 10, 'Iron', (cx, y+.25)); m.box(cx+.33, cx+.365, y-.3, y+.02, z, z+.03, 'Chrome'); m.box(cx+.29, cx+.405, y-.33, y-.3, z, z+.035, 'Wood')      # the middle of the front edge is kept free for the skull on its sack
     m.box(cx-.455, cx-.275, y-.24, y+.02, z, z+.045, 'Paper'); m.box(cx-.47, cx-.26, y-.255, y+.035, z-.002, z+.03, 'Leather')
-    for sx in (-1, 1): skull(m, cx+sx*.68, y-.05, z, 1.1, -sx*.3); candles(m, cx+sx*.7, y+.22, z, 4, .1, R)
+    for sx in (-1, 1): candles(m, cx+sx*.7, y+.22, z, 4, .1, R)
     invcross(m, cx, Y1-.07, D+1.18, 1.25, .11)
     for sx, sy in ((-1, 1), (1, 1), (-1, -1)):  # bone piles in the corners
         bx, by = cx+sx*2.2, (Y1-.4 if sy > 0 else Y0+.4)
-        for i in range(8): skull(m, bx+R.uniform(-.3, .3), by+R.uniform(-.25, .25), D+(0 if i < 5 else .15), R.uniform(.9, 1.1), R.uniform(-3, 3), R.uniform(-.3, .3))
+        [R.random() for _ in range(40)]         # the skulls that used to lie here, as in church_props()
         for i in range(12): t = R.uniform(0, 3.1); x, q = bx+R.uniform(-.35, .35), by+R.uniform(-.28, .28); m.tube([(x-.2*cos(t), q-.2*sin(t), D+R.uniform(.02, .12)), (x+.2*cos(t), q+.2*sin(t), D+R.uniform(.02, .12))], [.02, .017], 5, 'Bone')
         candles(m, bx-sx*.5, by-sy*.35, D, 3, .1, R)
     for i in range(15):                         # charms of bone and twig on strings
@@ -1816,6 +1835,12 @@ def lights():                                   # a wall switch (pivot on the wa
     m.lathe([(.012, .462), (.020, .452), (.022, .430), (.032, .424)], 14, 'Gold', (0, -.36)); m.lathe([(.030, .432), (.052, .422), (.118, .352), (.124, .340), (.118, .340), (.050, .412), (.020, .418)], 20, 'Iron', (0, -.36)); m.box(.045, .058, -.008, .008, .026, .040, 'Gold')
     g = M(); g.lathe([(.012, .415), (.014, .398), (.028, .376), (.030, .362), (.022, .345), (.002, .336)], 14, 'LampGlass', (0, -.36)); export('Desk_Lamp', [obj(m.mesh('Desk_Lamp')), obj(g.mesh('Desk_Lamp_Bulb'))])
 
+def desk_bell():                                # the bell on the reception desk. Pivots: the bell under its foot, the button where it comes out of the dome, so Unity can press it down
+    m = M(); m.lathe([(.054, 0), (.056, .004), (.055, .010), (.046, .014), (.012, .016), (.010, .024)], 24, 'Iron')
+    m.lathe([(.046, .019), (.050, .018), (.0515, .021), (.050, .029), (.045, .040), (.036, .050), (.024, .057), (.012, .060), (.0095, .060)], 24, 'Chrome'); m.lathe([(.0105, .058), (.0105, .064), (.0075, .066), (.006, .066)], 12, 'Iron')
+    b = M(); b.lathe([(.0045, -.010), (.0045, .008), (.0085, .0095), (.0095, .012), (.0085, .0145), (.004, .016)], 12, 'Chrome')
+    export('Desk_Bell', [obj(m.mesh('Desk_Bell')), obj(b.mesh('Desk_Bell_Button'), loc=(0, 0, .066))])
+
 def ghost():                                    # she is in a file of her own, and runs in a place of her own
     f = os.path.join(HERE, 'ghost_woman.py'); own = dict(globals()); exec(compile(open(f, encoding='utf-8').read(), f, 'exec'), own); own['build']()
 
@@ -1835,7 +1860,7 @@ else:
     ruins(); ruin_walls(); broken_paths(); basement(); cell_bars()
     SC = (1.15, 1.15, 1.4); names(); SC = (1, 1, 1)     # same scale as the headstones
     burial_room()
-    vegetation(); ivy(); hands(); reach(); furniture(); readables(); bodies(); spider(); rat(); cot_hand(); waking_body(); lenora(); key(); lock_plate(); padlock(); lights(); ghost()
+    vegetation(); ivy(); hands(); reach(); furniture(); readables(); bodies(); spider(); rat(); cot_hand(); waking_body(); lenora(); key(); lock_plate(); padlock(); lights(); desk_bell(); ghost()
     getaway_car(); getaway_wreck(); driver(); new_grave(); stranger(); road(); ending_props()
     devil(); devil_skull(); shovel()
     house(); house_things(); house_remote(); intruder()

@@ -224,10 +224,11 @@ Placed: Broken Mirror --> page appears --> Taken: Page - The Dagger --> item can
 **Order matters:** the game goes through the list from the bottom and uses the first step that fits.
 
 **Step 6. The vessel.** On `Scene 3 - The Church/Five Vessels` there is one `Offering` for each item.
-1. Under `Scene 3 - The Church`, make two objects like `Mirror In The Hand` and `Mirror In The Vessel` with your model. Both switched off. The first pivots where the fingers hold it, the second where a vessel's foot is. In both, the model is the first child: pose it in the second one as it should lie in the bowl.
+1. Under `Scene 3 - The Church`, make two objects like `Mirror In The Hand` and `Mirror In The Vessel` with your model. Both switched off. The first pivots where the fingers hold it, the second where a vessel's foot is. In both, the model is the first child. In the first one z points out of the fist and y up from the palm. Pose it in the second one as it should lie in the bowl: touching it in two places, with the part the hand holds outside the rim.
 2. Right-click the mirror's `Offering` > Copy Component, then Paste Component As New.
 3. On the new one set **Item** to `Dagger` (exactly the item's name), Prompt, **Hanging** and **Laid** (your two objects), **Hangs** (its length in metres) and Sound. Leave **Stiff** on for anything that isn't a chain.
 4. On all five `Vessel_1` to `Vessel_5`, add the new `Offering` to **Offerings**.
+5. To see it in the player's hand on the way there, copy `Player/Player Camera/Held Mirror`, put your model in place of the mirror, and set **After** to `Taken: Dagger` and **Until** to `Placed: Dagger`.
 
 **Step 7. Locks, scares, sound.** Use the recipes below.
 

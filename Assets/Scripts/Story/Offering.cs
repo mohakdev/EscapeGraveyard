@@ -11,11 +11,11 @@ public class Offering : MonoBehaviour
     [SerializeField] Vessel[] vessels = {};
 
     [Header("What they lay in it")]
-    [Tooltip("How it hangs from the hand. Pivot between the fingers. Off in the scene.")]
+    [Tooltip("How it hangs from the hand. Pivot between the fingers. Something stiff shares the hand's axes: z points out of the fist, y up from the palm. Off in the scene.")]
     [SerializeField] Transform hanging;
     [Tooltip("How far it hangs down, in metres.")]
     [SerializeField] float hangs = 0.27f;
-    [Tooltip("On for something stiff, which goes down into the bowl as it is and is leaned against the rim: the first child of Hanging and of Laid is then the thing itself. Off for a chain, which gathers at the bottom.")]
+    [Tooltip("On for something stiff, which the hand lays in the bowl as it is: the first child of Hanging and of Laid is then the thing itself. Off for a chain, which gathers at the bottom.")]
     [SerializeField] bool stiff;
     [Tooltip("How it lies in a vessel. Shares the vessel's pivot, and its front (z) is turned to the player. Off in the scene.")]
     [SerializeField] Transform laid;
@@ -41,6 +41,9 @@ public class Offering : MonoBehaviour
     const float StandDistance = 0.62f;
     // How deep the bowl is, in metres.
     const float Bowl = 0.10f;
+
+    // Something stiff is held this far above where it will lie, in metres, with its far end raised by so many degrees.
+    const float Above = 0.17f, Raised = 14f;
 
     // How much of the torch's light is kept off the hand in front of it.
     const float Shaded = 0.985f;
@@ -94,16 +97,30 @@ public class Offering : MonoBehaviour
         Vector3 rim = vessel.Rim, towards = Flat(rim - eyes.position).normalized;
         // The hand points across, so that the arm stays to the left of what hangs from it.
         Quaternion wrist = Quaternion.LookRotation(Vector3.Cross(Vector3.up, towards) * 0.95f + towards * 0.35f + Vector3.down * 0.3f);
-        Vector3 high = rim + Vector3.up * (hangs + 0.01f), low = rim + Vector3.up * (stiff ? hangs - Bowl : 0.05f);
+        Vector3 high = rim + Vector3.up * (hangs + 0.01f), low = rim + Vector3.up * 0.05f;
+        Quaternion wristHigh = wrist, wristLow = wrist;
+        if (stiff)
+        {
+            Pose lying = HandWhenLaid(vessel, -towards);
+            low = lying.position;
+            wristLow = lying.rotation;
+            high = low + Vector3.up * Above;
+            wrist = wristHigh = wristLow * Quaternion.Euler(-Raised, 0f, 0f);
+        }
         Vector3 at = high;
         // They look over it and a little to the left. Looking straight at it, their own arm would cover it from below.
         Vector3 watch = rim - Vector3.Cross(Vector3.up, towards) * lookBeside.x + Vector3.up * lookBeside.y;
         Transform holder = hand.Take(ReachingHand.Shape.Key, () => new Pose(at, wrist), reachTime);
         hanging.gameObject.SetActive(true);
 
-        // Swings a little, as a chain does when the hand that holds it isn't steady.
+        // Swings a little, as a chain does when the hand that holds it isn't steady. Something stiff stays as it is held.
         void Hang(float t, float left, float swing)
         {
+            if (stiff)
+            {
+                hanging.SetPositionAndRotation(holder.position, holder.rotation);
+                return;
+            }
             hanging.SetPositionAndRotation(holder.position, Quaternion.LookRotation(towards) * Quaternion.Euler(Mathf.Sin(t * 5.2f) * swing, 0f, Mathf.Sin(t * 4.1f) * swing));
             hanging.localScale = new Vector3(1f, left, 1f);
         }
@@ -122,20 +139,16 @@ public class Offering : MonoBehaviour
         }
         if (sound != null)
             AudioSource.PlayClipAtPoint(sound, rim, volume);
-        Pose leaning = stiff ? Leaning(vessel, -towards) : default;
         for (float t = 0f; t < lowerTime; t += Time.deltaTime, time += Time.deltaTime)
         {
             float k = Mathf.SmoothStep(0f, 1f, t / lowerTime);
             at = Vector3.Lerp(high, low, k);
-            if (stiff)
-                at = Vector3.Lerp(at, leaning.position, Lean(k));
+            wrist = Quaternion.Slerp(wristHigh, wristLow, k);
             player.TurnTowards(watch, 110f * Time.deltaTime);
             yield return null;
             // What has reached the bottom lies there: only the rest still hangs.
             float room = at.y - (rim.y - Bowl);
-            Hang(time, stiff ? 1f : Mathf.Clamp(room / hangs, 0.1f, 1f), 2.5f * (1f - k));
-            if (stiff)
-                hanging.rotation = Quaternion.Slerp(hanging.rotation, leaning.rotation, Lean(k));
+            Hang(time, Mathf.Clamp(room / hangs, 0.1f, 1f), 2.5f * (1f - k));
             if (!stiff && k > 0.72f && !laid.gameObject.activeSelf)
                 Show(vessel, -towards);
         }
@@ -151,11 +164,8 @@ public class Offering : MonoBehaviour
         laying = false;
     }
 
-    // The hand starts to tip something stiff when it is most of the way down.
-    static float Lean(float lowered) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, lowered));
-
-    // Where Hanging has to be for the thing in it to be exactly where it will lie, so that nothing jumps as it is let go.
-    Pose Leaning(Vessel vessel, Vector3 front)
+    // Where the hand has to be for the thing in it to be exactly where it will lie, so that nothing jumps as it is let go.
+    Pose HandWhenLaid(Vessel vessel, Vector3 front)
     {
         Transform held = hanging.GetChild(0), lies = laid.GetChild(0);
         Quaternion turn = Quaternion.LookRotation(Flat(front)), rotation = turn * lies.localRotation * Quaternion.Inverse(held.localRotation);

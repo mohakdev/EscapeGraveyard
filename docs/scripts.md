@@ -34,7 +34,7 @@ All scripts are in `Assets/Scripts`. "Default" is the value in code; the value s
 | [WanderingOff](#wanderingoff) | `Scene 2 - Wandering Off` | A spoken line for a player who doesn't head for the main gate |
 | [ChurchOpens](#churchopens) | `The Church Opens` | The cutscene in which the church shakes and the panel sinks |
 | [PinMap](#pinmap) | `Grave Map` | The puzzle in the caretaker's room |
-| [Shovel, HeldThing](#shovel-and-heldthing) | `Shovel`; `Held Shovel` and `Held Skull` under the camera | Taking the shovel, and what the player carries in their left hand |
+| [Shovel, HeldThing](#shovel-and-heldthing) | `Shovel`; `Held Necklace`, `Held Mirror`, `Held Shovel` and `Held Skull` under the camera | Taking the shovel, and what the player carries in their left hand |
 | [DigSite, GraveEarth](#digsite-and-graveearth) | `Digging`, over the grave | Digging it up, stroke by stroke |
 | [HoodedFigure](#hoodedfigure) | `The Figure In The Cell`, `The Figure That Hunts` | The devil until the car, with nothing in his hood |
 | [CellScare](#cellscare) | The ritual room | He is at the bars as the skull is taken |
@@ -62,11 +62,11 @@ How they connect:
 Flashlight.IsLighting() <---- Crow (caws when lit)
 WindController ---- global shader values ----> WindGrass.shader (bends the blades)
 WindController.Gust, .Openness ----> CricketChorus (quieter in gusts, silent indoors)
-PlayerInteractor ----> Interactable (Openable, HandDoor, Readable, SecretDoor, LightSwitch)
+PlayerInteractor ----> Interactable (Openable, HandDoor, Readable, SecretDoor, LightSwitch, DeskBell)
 LightSwitch ----> RatScare ----> PlayerFear (Fear, Jolt, Gasp), PlayerHands (lowered)
 LightSwitch, WakeUpScene, SpiderScare, RatScare, GrabScare, CeilingScare, Offering, OpensByItself ----> FlickerLight
 KeyDoor, locked Openable ----> Keyhole (turns the key)
-HandDoor, Keyhole, LightSwitch ----> ReachingHand ----> PlayerHands (the everyday left arm makes way)
+HandDoor, Keyhole, LightSwitch, DeskBell ----> ReachingHand ----> PlayerHands (the everyday left arm makes way)
 Openable ----> SpiderScare (jumpscare on first opening) ----> PlayerFear.Scare()
 Readable ----> BookReader ----> FirstPersonController.InputBlocked
 TornPage by the gate ----> OpensByItself ----> Openable.OpenAlong()
@@ -240,14 +240,14 @@ Also on both leaves of the [last tomb](scene.md#the-last-tomb)'s gate. After kee
 
 ## Offering and Vessel
 
-`Story/Offering.cs`, on `Scene 3 - The Church/Five Vessels`, and `Story/Vessel.cs` on each of the five. There is one Offering for each thing: the necklace, and the broken mirror. With one of them in their pocket, the player can point at any empty vessel and lay it in there. It makes no difference which.
+`Story/Offering.cs`, on `Scene 3 - The Church/Five Vessels`, and `Story/Vessel.cs` on each of the five. There is one Offering for each thing: the necklace, and the broken mirror. Carrying one of them, the player can point at any empty vessel and lay it in there. It makes no difference which.
 They step up to it, their hand comes up with the chain hanging from it, and lets it run down into the bowl. The altar's lamp goes out for a moment. Remembers `Placed: Necklace`, `Filled: Vessel_2` or whichever it was, and `Laid: Necklace in Vessel_2`. Games saved before there was a mirror don't have the last one; then the first full vessel holds the necklace. Until 2026-12-31 they were five chalices: `Story` turns `Chalice_` into `Vessel_` as it reads a save, so older games keep what was laid.
 
 | Offering setting | Meaning |
 |---|---|
 | Item | The `PickUp`'s name |
 | Hanging, Hangs, Laid | The necklace as it hangs from the hand, its length in metres, and as it lies in a vessel. Both are off in the scene |
-| Stiff | Off for the chain, which gathers at the bottom. On for the mirror, which goes down as it is and is leaned against the rim. The first child of Hanging and of Laid must then be the thing itself: the hand tips it from the one pose into the other, so that nothing jumps |
+| Stiff | Off for the chain, which gathers at the bottom. On for the mirror, which the hand holds by the handle and lays in the bowl as it is. Hanging then shares the hand's axes (z out of the fist, y up from the palm), and the first child of Hanging and of Laid must be the thing itself: the hand goes where that puts it, so that nothing jumps |
 | Look Beside | Where the player looks meanwhile, from the vessel's rim: metres to the left, and up. Looking straight at it, their own arm covers it |
 | Reach Time, Hesitate, Lower Time | Seconds. `Necklace_Laid` and `Mirror_Laid` are mixed to Lower Time |
 | Lamps, Dark For | What goes out as it is let go, and for how long |
@@ -734,8 +734,9 @@ fifth, red thread makes a star and the drawer slides open. Move chooses a hole, 
 
 `Shovel` is a [PickUp](interaction.md#pickup) that refuses until chapter 7. It leans in the burial store's tool store.
 
-`HeldThing` shows what the player carries in their left hand, from one story word (After) until another (Until): `Held Shovel` and `Held Skull` under the camera. It sways with the step, trails behind quick
+`HeldThing` shows what the player carries in their left hand, from one story word (After) until another (Until): `Held Necklace`, `Held Mirror`, `Held Shovel` and `Held Skull` under the camera. Something new to carry needs one of its own, or it is only in the player's pocket. It sways with the step, trails behind quick
 turns, drops out of sight whenever the hand is needed, and is drawn back from walls. Where Content stands in the scene is how it is carried; after moving it, choose **Aim the sleeve** in the component's menu.
+Dangling is for what hangs from the fingers, such as the necklace's chain: it hangs straight down whichever way the player looks, and swings when they start, stop or turn.
 
 ### DigSite and GraveEarth
 
