@@ -169,8 +169,8 @@ Click the object, change it in the Inspector, save. Hover over a setting for its
 | Rat | `Scene 1 - The Rat` | The chapel's light switch, or waiting in the room |
 | Ghost among the graves | `Scene 2 - Something Moving` | Looking at it |
 | Hand under the cot | `Guardroom/Under The Cot` | Walking up to the Folded Note |
-| Ghost from above | `Scene 3 - The Church/Ghost From Above` | A step or two into the church |
-| The doctor sits up | `Last Tomb/Doctor Marsh` | Taking the mirror |
+| Ghost behind the player | `Scene 3 - Lenora Vane/Behind You` | Turning round after taking the necklace |
+| Ghost from above | `Scene 3 - The Church/Ghost From Above` | A step or two into the church, with the broken mirror |
 | At the bars | `Scene 8 .../At The Grave/The Cell` | Taking the skull |
 
 - Each happens once per game. **Fright** or **Strain** is usually how hard it hits; every setting is in [interaction.md](docs/interaction.md) or [scripts.md](docs/scripts.md).
@@ -244,7 +244,7 @@ Placed: Broken Mirror --> page appears --> Taken: Page - The Dagger --> item can
 | **A spoken line on using something** | On Interact > drag in `Story` > `Dialogue.Say` > the line's number |
 | **Start a chapter** | On Interact > drag in `Story` > `StoryKeeper.StartChapter` > the number |
 | **A small scare without code** | On the On Interact of a `PickUp`, add: a lamp > `FlickerLight.Fail`; `Player Camera` > `PlayerFear.Scare` with 0.3 to 1; a sound > `AudioSource.Play` |
-| **A big staged scare** | Needs a script. Give a programmer `SpiderScare.cs` (leaps out) or `SitUpScare.cs` (set off by taking something) as the pattern |
+| **A big staged scare** | Needs a script. Give a programmer `SpiderScare.cs` (leaps out) or `BehindScare.cs` (set off by taking something) as the pattern |
 | **A new puzzle or cutscene** | Needs a script. `CodeLock.cs` and `PinMap.cs` are puzzles, `OpensByItself.cs` is the shortest cutscene |
 
 **On Interact runs on every use**, also when a door turns out to be locked. On a `PickUp` that is only once, so it is the safest place for a scare.
@@ -353,11 +353,11 @@ All in `Assets/Scripts`. Each file starts with a summary of what it does.
 | Menu entry | Starts at |
 |---|---|
 | Play the necklace from ... | Scene 3: the grave, or the church door |
-| Play the mirror from ... | Scene 4: the page, the last tomb, or the church with the mirror in hand |
+| Play the mirror from ... | Scene 4: the page, the last tomb, or the church door with the mirror in hand |
 | Play the devil's skull from ... | Scene 8, in seven places |
 | Play the ending from ... | The gate, the drive or the credits |
 
-- **For scene 5**, use "Play the mirror from the church" and lay the mirror down. A programmer can add an entry for the new scene by copying `PlayTheMirror.cs`. The lists of what has already happened are at the top of `PlayTheEnding.cs`; new items belong in `BeforeTheRoom` too, or scene 8 will start without them.
+- **For scene 5**, use "Play the mirror from the church door" and lay the mirror down. A programmer can add an entry for the new scene by copying `PlayTheMirror.cs`. The lists of what has already happened are at the top of `PlayTheEnding.cs`; new items belong in `BeforeTheRoom` too, or scene 8 will start without them.
 - **Play on `Graveyard.unity`** starts a new game at scene 1, and its first save **replaces your save**. To skip the waking up, untick Play On Start on `Scene 1 - Waking Up`, and tick it again before you commit.
 - **To test saving**, start from `SampleScene.unity`, play, leave through the pause menu, and choose Continue. Test every new item and scare this way: it must not come back.
 - **The save** is `save.json` in Unity's persistent data folder. It is plain text: open it to see exactly which words the story has remembered, or delete it to start clean.

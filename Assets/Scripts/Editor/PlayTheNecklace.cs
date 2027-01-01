@@ -38,6 +38,6 @@ public static class PlayTheNecklace
         if (choice == Grave)
             Story.Try(Chapter.FiveItems, new Vector3(-3.2f, 0.1f, 11.9f), 0f, PlayTheEnding.BeforeTheNecklace);
         else if (choice == Church)
-            Story.Try(Chapter.FiveItems, new Vector3(-10f, 0.1f, -40.5f), 180f, PlayTheEnding.BeforeTheNecklace.Concat(new[] { "Taken: Necklace", "Taken: Lenora's Letter", "Read: Lenora's Letter" }).ToArray());
+            Story.Try(Chapter.FiveItems, new Vector3(-10f, 0.1f, -40.5f), 180f, PlayTheEnding.BeforeTheNecklace.Concat(new[] { "Taken: Necklace", "Scared: Behind You", "Taken: Lenora's Letter", "Read: Lenora's Letter" }).ToArray());
     }
 }

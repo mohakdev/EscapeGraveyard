@@ -294,52 +294,59 @@ On `Guardroom/Under The Cot`, on the floor at the middle of the cot's edge, z po
 
 `Scare()` starts it from a story script, if the player is beside the bed.
 
+## BehindScare
+
+`Interaction/BehindScare.cs`, on `Scene 3 - Lenora Vane/Behind You`. Once per game, from the moment the necklace is taken. She stands still on purpose: the scream and the leap are [the church's](#ceilingscare).
+
+1. The necklace is taken. The wind and the crickets stop dead, and after Breath At somebody breathes out, close behind the player. There is no objective.
+2. She isn't really there yet. The script only adds up how far they have turned, so wherever they walk she is still behind them, and nobody can see her appear.
+3. Once that is Turn Angle, she is put just outside the edge of their view on the side they are turning to, and their view is carried on to her. One sharp sound, the torch is out, and she is lit only by Glow.
+4. After Stare Time the sound is cut off and she is gone. It is dark, and Lenora's letter is in the air where her face was.
+5. The torch flickers back, also if it was off: nobody would find a letter in the dark. They stare at the letter as it starts to fall, and can move again when it is about halfway down. The objective becomes "Read the letter".
+6. It sways down and lies still on level ground in front of them, always within reach. Only then can it be taken. The wind comes back some seconds later.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| Chapter, After | Five Items, `Taken: Necklace` | From when on she is behind them |
+| Turn Angle | 105 | Degrees they have to turn from the way they faced then. Below about 90 a glance to the side is enough |
+| Breath At | 1.1 | Seconds |
+| Stare Time | 0.55 | Seconds they see her. `Grave_Hit` is cut off at this time, so change both together |
+| Dark Time, Shock Time | 0.5, 1.3 | Seconds of dark, and from the light coming back until they can move |
+| Head Tilt | (4, 0, 13) | Degrees |
+| Distance, Above | 0.5 to 0.8, 0.05 | Metres from their eyes to her face, and how far above their eyes it is. She is much taller than they are, so her feet are in the ground, out of their sight |
+| Snap Speed | 750 | Degrees per second their view is carried on to her |
+| Letter | `Lenora's Letter` | Hidden until she has gone. **Where it lies in the scene, on the grave, is where it is after a saved game is loaded**: where it fell isn't saved |
+| Fall Speed, Sway, Tip, Sway Time | 0.8, 0.16, 38, 1.15 | How the paper falls. Lower Fall Speed makes it float |
+| Shade | 0.985 | How much of the torch is held back while the paper is close. Less, and it is a white blur |
+| Fright, Jolt | 0.9, 0.4 | [Fear](scripts.md#playerfear) it leaves, and how hard the view is thrown. Too hard, and they can't see her |
+| Breath, Hit, Paper | `Grave_Breath`, `Grave_Hit`, `Page_Turn` | |
+
+- If a headstone or a wall leaves no room for her, or there is no level ground for the letter, it waits until the player has turned or walked a little further.
+- It is remembered by this object's name, `Scared: Behind You`, which the [objective](scripts.md#storykeeper) waits for too. A save that already has the letter skips it.
+
 ## CeilingScare
 
-On `Scene 3 - The Church/Ghost From Above`, in the church's porch. Once per game, only in chapter 5, and with no warning on purpose: opening the door does nothing.
+On `Scene 3 - The Church/Ghost From Above`, in the church's porch. Once per game, only in chapter 5 and only once the player carries the broken mirror, and with no warning on purpose: opening the door does nothing. On their first visit, with the necklace, nothing happens at all, so that they trust the place.
 
 1. Set off a step or two inside the door, once the player's hand is off it.
-2. The ghost drops out of the tower, arms first. The view is thrown up to it, and 0.22 seconds later it is on their face. They are knocked back and down.
+2. The ghost drops out of the tower, arms first, and her mouth tears open on the way down. The view is thrown up to it, and 0.22 seconds later it is on their face. They are knocked back and down.
 3. It screams into their face, its head shaking, and comes closer twice. The church's lamp and the torch are out; a small light shines on it from below.
 4. Its mouth closes over the view. Black, and only ringing ears.
 5. They open their eyes and stare up into the empty tower, then get to their feet. The torch flickers back on if it was on before. 3.5 seconds in all.
 
 | Setting | In scene | Meaning |
 |---|---|---|
-| Chapter, Area | Five Items, (3.5, 3, 6) | When, and where the player has to be, in metres round this object. Drawn as a box when it is selected |
+| Chapter, After, Area | Five Items, `Taken: Broken Mirror`, (3.5, 3, 6) | When, and where the player has to be, in metres round this object. Drawn as a box when it is selected |
 | Lands At, Lunges, Gone At | 0.22, (0.66, 1.08), 1.42 | Seconds. `Church_Scare` is mixed to these, so change both together |
 | Opens At, End At | 2, 3.5 | When their eyes open, and when they can move |
+| Scream Shape | `Scream` | The head's blend shape that tears its mouth open. Only here: everywhere else her mouth is shut |
 | Height | 6.5 | Metres above them it starts |
 | Distances | 0.36, 0.29, 0.21, 0.09 | Metres from their eyes to its face: as it lands, after each lunge, and at the end |
 | Look Up, Fall, Driven Back | 46, 0.85, 0.5 | Degrees the view is thrown up, and metres they go down and back |
 | Glow | `Glow`, intensity 0.22 | Brighter, and its white face loses all its detail |
 | Lamps, Sound | `Altar Glow`, `Church_Scare` | |
 
-The model is the same `Ghost` as [outside the mortuary](scripts.md#apparition), moved by code. `Pose(t, eye, view)` puts it where it is at one moment, for trying things out. `Scare()` starts it from a story script.
-
-## SitUpScare
-
-On `Last Tomb/Doctor Marsh`. Set off by taking the `Broken Mirror`. Once per game. No face jumps at the player: the horror is that he is simply sitting there.
-
-1. The hand lifts the mirror in front of the player's eyes, and they step to the foot of the chest. The wind stops.
-2. The glass mists over. Somebody is breathing on it. The sheet over the dead man's mouth moves with it.
-3. The torch dies. Cloth and bones in the dark.
-4. It comes back. He sits upright under his sheet an arm's length away, and doesn't move.
-5. After half a second he breathes in, so hard that it is a scream: the sheet is sucked into his mouth, and he comes at them over the lid.
-6. Dark and silent at once. When the torch comes back he lies there as before, but his mouth has stayed open. 6.9 seconds in all.
-
-| Setting | In scene | Meaning |
-|---|---|---|
-| Mists, Dark At, Light At, Scream At, Gone At | (1.25, 2.6), 2.75, 3.6, 4.15, 4.95 | Seconds. `Tomb_Scare` is mixed to these, so change both together |
-| Opens At, End At | 6.2, 6.9 | When the light comes back for good, and when they can move |
-| Hold At, Handle Down | | Where the hand is, from the eyes, and how far below the frame's top it holds the mirror |
-| Sitting, Lunging | (6, 0.28, 0.22), (13, 0.38, 0.98) | Degrees he leans forward, metres he has risen, and metres he has come closer |
-| Mouth After | 0.8 | How far his mouth stays open for the rest of the game |
-| Glow, Glowing | `Glow`, (0.045, 0.3, 0.14) | A small cold light, the only one if the torch is off. How bright it is on the mirror, on him sitting there, and on him close by |
-| Stand At, Look At | | On the tomb's own axes: z points out of its door |
-| Shaded | (0.85, 0.94) | How much of the torch is kept off the mirror, and off him |
-
-`Pose(t)` puts him where he is at one moment, for trying things out. `Scare()` starts it from a story script.
+The model is the same [`Ghost`](asset-pipeline.md#the-ghost) as [outside the mortuary](scripts.md#apparition), moved by code. `Face` in the script is the middle of its face, measured from the neck: measure it again, here and in BehindScare, if the head changes. `Pose(t, eye, view)` puts it where it is at one moment, for trying things out. `Scare()` starts it from a story script.
 
 ## Readable and BookReader
 
@@ -407,7 +414,7 @@ The font is IM Fell English, free to use under the licence beside it in `Assets/
 | Page By The Gate | Pillar beside the main gate, once the gate has been tried. Goes into the Handbook. Starts chapter 4 |
 | Page In The Locker | In the guard room's locker. Goes into the Handbook. Starts chapter 5 |
 | Guard's Log, Folded Note | Guard room desk and bedside cabinet |
-| Lenora's Letter | On her grave, just below the necklace, from chapter 5 on. Goes into the Handbook, as a letter |
+| Lenora's Letter | Falls in front of the player after [the ghost behind them](#behindscare), once they have the necklace. Goes into the Handbook, as a letter |
 | Page - The Looking-Glass | Church altar, once the necklace is laid. Goes into the Handbook. Unlocks the last tomb |
 | Doctor Marsh's Letter | [Last tomb](scene.md#the-last-tomb), on the lid beside the mirror. Goes into the Handbook, like Lenora's |
 | Pulpit Bible, Hymn Book | Church altar, and inside the cupboard |

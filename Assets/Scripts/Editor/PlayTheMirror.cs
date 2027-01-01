@@ -3,13 +3,13 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-/// <summary>The Unholy Grave menu: plays scene 4 from the page on the altar, from the last tomb or from the church with the mirror, without playing the whole game first.
+/// <summary>The Unholy Grave menu: plays scene 4 from the page on the altar, from the last tomb or from the church door with the mirror, without playing the whole game first.
 /// The player's save is never touched.</summary>
 public static class PlayTheMirror
 {
     const string Page = "Unholy Grave/Play the mirror from the page on the altar";
     const string Tomb = "Unholy Grave/Play the mirror from the last tomb";
-    const string Church = "Unholy Grave/Play the mirror from the church";
+    const string Church = "Unholy Grave/Play the mirror from the church door";
 
     // Remembers the choice while Unity goes into Play mode, which can clear everything else.
     const string Choice = "PlayTheMirror";
@@ -42,9 +42,9 @@ public static class PlayTheMirror
         else if (choice == Tomb)
             Story.Try(Chapter.FiveItems, new Vector3(3.2f, 0.1f, -70f), 90f, PlayTheEnding.BeforeTheMirror.Append("Taken: Page - The Looking-Glass").ToArray());
         else if (choice == Church)
-            Story.Try(Chapter.FiveItems, new Vector3(-10f, 0.75f, -60.9f), 180f, PlayTheEnding.BeforeTheMirror.Concat(new[]
+            Story.Try(Chapter.FiveItems, new Vector3(-10f, 0.1f, -40.5f), 180f, PlayTheEnding.BeforeTheMirror.Concat(new[]
             {
-                "Taken: Page - The Looking-Glass", "Taken: Broken Mirror", "Scared: Doctor Marsh", "Taken: Doctor Marsh's Letter", "Read: Doctor Marsh's Letter",
+                "Taken: Page - The Looking-Glass", "Taken: Broken Mirror", "Taken: Doctor Marsh's Letter", "Read: Doctor Marsh's Letter",
             }).ToArray());
     }
 }

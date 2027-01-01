@@ -51,7 +51,7 @@ lies with it. She was one of five people who got rid of a stranger in 1874.
 
 The player takes the necklace to the church and places it in one of five vessels. A page appears on the altar and asks for the next thing.
 
-That is a broken mirror, in the last tomb behind the church. The man whose grave it is sits up as they take it. They lay it in a second vessel.
+That is a broken mirror, in the last tomb behind the church. The man whose grave it is lies beside it under a sheet. They lay it in a second vessel.
 
 *Scenes 5 to 7 go here. They are still to be decided.*
 
@@ -302,8 +302,9 @@ From knowing about the necklace until it lies in its vessel.
 
 **Story** (decided 2026-12-30)
 
-- The player finds the necklace on Lenora Vane's grave. Her letter hints at where it belongs, and never says it outright.
-- They take it to the church. Its door is shut. They open it, and nothing happens. A step or two inside, the ghost drops onto their face from above, and is gone.
+- The player finds the necklace on Lenora Vane's grave. As they take it, the ghost of scene 2 is right behind them. They turn round, and she is there. Then she is gone, and Lenora's letter is in the air and settles on the ground (2027-01-02).
+- The letter hints at where the necklace belongs, and never says it outright.
+- They take it to the church. Its door is shut. They open it, and nothing happens, then or inside. The ghost from above waits for [their second visit](#scene-4-the-broken-mirror) (2027-01-02; until then it was here).
 - Five vessels stand on the altar. They place the necklace in one of them.
 - In the church they then find the clue to the next item, which begins [scene 4](#scene-4-the-broken-mirror).
 
@@ -311,11 +312,11 @@ From knowing about the necklace until it lies in its vessel.
 
 1. It follows straight on from the guard room's page. Objective: "Find the necklace".
 2. Inside the main gate is a small fenced plot with a gate of its own. Beside the tall stone in the middle is Lenora Vane's grave, under a stone cross.
-3. The necklace lies on it like any other keepsake, and her letter is just below it on the same grave. Neither is there before that page has been read.
-4. E takes the necklace. Objectives: "Read the letter on the grave", then "Take the necklace where it belongs". Closing the letter puts it in the Handbook, on paper of its own, so the hint can be read again in the church. It lies there beside the page that calls her a liar.
-5. The church door is locked until this scene, so that nobody uses up the scare too early. From now on it is only shut.
+3. The necklace lies on it like any other keepsake. It isn't there before that page has been read.
+4. E takes the necklace. The night goes silent, and somebody breathes, close behind them. They turn: [she is face to face with them](interaction.md#behindscare), dead still, for half a second. The torch dies. When it comes back, the letter is falling where she was. Objectives: "Read the letter", then "Take the necklace where it belongs". Closing the letter puts it in the Handbook, on paper of its own, so the hint can be read again in the church. It lies there beside the page that calls her a liar.
+5. The church door is locked until this scene, so that nobody is in there too early. From now on it is only shut.
 6. The door swings open on an empty church: candles, pews, the altar at the far end. Nothing happens.
-7. A step or two inside: [the ghost from above](interaction.md#ceilingscare). Three and a half seconds, then the wind stays away for a while.
+7. Nothing happens inside either. They learn that the church is safe.
 8. At the altar, E lays the necklace in whichever vessel the player likes. It runs down into the bowl and the light goes out for a moment. See [Offering](scripts.md#offering-and-vessel).
 9. When the light comes back there is a page on the altar: [scene 4](#scene-4-the-broken-mirror).
 
@@ -336,7 +337,7 @@ The words are in `Torn Page - The Five Offerings` and `Letter - Lenora Vane` in 
 | To change | Do this |
 |---|---|
 | Try it without playing the first two scenes | "Play the necklace" in the [Unholy Grave menu](scripts.md#the-unholy-grave-menu): from the grave, or from the church door |
-| How far inside the ghost comes | Move `Ghost From Above`, or change its Area |
+| The ghost behind the player | The settings of `Behind You`: see [BehindScare](interaction.md#behindscare) |
 | When the church is unlocked | Unlocks on `Church_Door` ([DoorInStory](scripts.md#doorinstory)) |
 
 ## Scene 4: The broken mirror
@@ -347,8 +348,9 @@ From finding the mirror until it lies in its vessel.
 
 - The hint to the mirror's place is in the church, once the necklace is laid.
 - The second item is a broken mirror. It lies in the last tomb, the only one that can be entered. The other tombs are locked.
-- The inside of the tomb is dark and frightening. Picking the mirror up sets off another jumpscare.
-- The player takes it to the church and lays it in a vessel.
+- The inside of the tomb is dark and frightening. Nothing happens when the mirror is picked up. Until 2027-01-02 the dead man sat up then; it was taken out because it was too predictable.
+- The player takes it to the church. This time the ghost drops onto their face from above, a step or two inside, and is gone (moved here from scene 3 on 2027-01-02).
+- They lay the mirror in a vessel.
 
 **How it plays**
 
@@ -358,10 +360,11 @@ From finding the mirror until it lies in its vessel.
 4. The eighth is a size larger, with MARSH over the door. Until the page has been read its gate is chained like the rest. Now the chain lies on the step.
 5. Inside there is no light but the torch. The dead lie wrapped on shelves along both walls. At the back is a stone chest with half its lid gone, and somebody under a sheet in it.
 6. The mirror lies on the half that is left, with a letter beside it. The letter can be read first.
-7. E takes the mirror, and [the dead man sits up](interaction.md#situpscare). Seven seconds.
-8. "Read the letter on the lid", if they haven't, then "Take the mirror to the church". They have to read it with him lying there, his mouth open now. It goes into the Handbook, like Lenora's.
-9. At the altar, E leans the mirror in any of the four empty vessels.
-10. No objective after that: scene 5 isn't decided.
+7. E takes the mirror. Nothing happens, and he goes on lying there.
+8. "Read the letter on the lid", if they haven't, then "Take the mirror to the church". They have to read it with him lying there. It goes into the Handbook, like Lenora's.
+9. A step or two inside the church, which was safe the last time: [the ghost from above](interaction.md#ceilingscare). Three and a half seconds, then the wind stays away for a while.
+10. At the altar, E leans the mirror in any of the four empty vessels.
+11. No objective after that: scene 5 isn't decided.
 
 **The page on the altar:** "One. / Next, a looking-glass. It is broken. Bring it anyway. / A doctor took it to his grave, so that nobody would ask him how it broke. He has the last tomb, behind this church, where
 the path goes round in a ring and gets nowhere. You will find the others locked. / He will have left a letter as well. They all had so much to say, afterwards."
@@ -378,7 +381,8 @@ The words are in `Torn Page - The Looking-Glass` and `Letter - Doctor Marsh` in 
 
 | To change | Do this |
 |---|---|
-| Try it without playing the first three scenes | "Play the mirror" in the [Unholy Grave menu](scripts.md#the-unholy-grave-menu): from the page on the altar, from the last tomb, or from the church with the mirror in hand |
+| Try it without playing the first three scenes | "Play the mirror" in the [Unholy Grave menu](scripts.md#the-unholy-grave-menu): from the page on the altar, from the last tomb, or from the church door with the mirror in hand |
+| How far inside the ghost comes, and when | Move `Ghost From Above`, or change its Area. After is what must have happened |
 | When the tomb is unlocked | After on both gate leaves ([DoorInStory](scripts.md#doorinstory)), and on `The Chain` ([AppearsInStory](scripts.md#appearsinstory)) |
 | The tomb itself | [scene.md](scene.md#the-last-tomb) |
 
@@ -596,8 +600,8 @@ The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. The endi
 | 4 | The coffin | 5 to 7 | Small | Only an idea: its item isn't confirmed |
 | 5 | The raven | 5 to 7 | Medium | Only an idea: its item isn't confirmed |
 | 6 | Hatch 5-3 | 5 to 7 | Medium | Only an idea: its item isn't confirmed |
-| 7 | The ghost from above | 3 | **Biggest** | Built, see [CeilingScare](interaction.md#ceilingscare) |
-| - | The doctor sits up | 4 | Big | Built, see [SitUpScare](interaction.md#situpscare) |
+| - | The ghost behind them | 3 | Big | Built, see [BehindScare](interaction.md#behindscare) |
+| 7 | The ghost from above | 4 | **Biggest** | Built, see [CeilingScare](interaction.md#ceilingscare) |
 | 8 | At the bars | 8 | Big | Built, see [CellScare](scripts.md#cellscare) |
 | 9 | The back seat | 9 | Last | Built, see cutscene 7 |
 
@@ -605,12 +609,13 @@ The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. The endi
 
 - After a big one, leave a few quiet minutes. The next one waits until the player has relaxed.
 - Never the same trick twice. The rat only runs past, at their feet. The spider leaps at the face, so nothing else does that until the church. The ghost
-  screaming in the player's face was kept for the church (2026-12-28), and is used up there.
+  screaming in the player's face was kept for the church (2026-12-28), and is used up there. At the grave she only stands there, silent.
 - A scare has to fit the line the player says after it.
 - Always leave one normal exit from each room, and don't scare anyone in the middle of a puzzle or a page.
 - Each happens once per game.
+- Not where the player expects one. The doctor sitting up in his tomb was taken out for that (2027-01-02).
 
-- Used up so far: something leaping at the face, something at the feet, a hand from below, a figure that comes closer in the dark, the ghost dropping from above, and a dead man sitting up.
+- Used up so far: something leaping at the face, something at the feet, a hand from below, a figure that comes closer in the dark, somebody standing right behind them, and the ghost dropping from above.
 
 **In detail**
 
@@ -625,7 +630,7 @@ The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. The endi
 6. **Hatch 5-3.** The player takes a hair from under the sheet. Behind them the corridor lamps go out one by one, coming closer, and the
    torch dies. Three seconds of dark. The torch comes back: the tray is empty and the sheet is on the floor by the door, which is the way out.
    *Sound:* each lamp's click, then bare feet, twice.
-7. **The ghost from above.** The door opens on an empty church. Two steps in, she comes down out of the dark of the tower, arms first, and is on their face before they know what it is. She knocks them
+7. **The ghost from above.** Their second visit, with the mirror. The door opens on an empty church. Two steps in, she comes down out of the dark of the tower, arms first, and is on their face before they know what it is. She knocks them
    onto their back and screams, comes closer twice, and her mouth closes over them. Black. They open their eyes and look up into an empty tower. *Sound:* a scream that is cut off dead, then ringing ears.
 8. **At the bars.** The player lifts the skull. The candles go out and something hits the bars with a crash. He is standing, both arms out through them,
    reaching for it. No face, no scream. After that he is perfectly still, and only the hood turns after them. *Sound:* iron.

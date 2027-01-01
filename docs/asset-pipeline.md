@@ -16,7 +16,7 @@ next time it is generated.
 | `make_broadcast.py` | The late news: sculpts and photographs the newsreader with five faces, Clara Vane, a house and a van, and sets the captions, the ticker and the two shadows. Run it like the textures. `ONLY=` takes `reader`, `clara`, `house`, `van`, `captions` and `shapes` |
 | `make_posters.py` | Writes the five missing posters. It sculpts and photographs the faces, then prints them badly. Run it like the textures. `ONLY=Poster_2` writes just that one. `PEOPLE` lists the names, dates and faces |
 | `make_sounds.py` | Writes every generated sound: `Stone_Grind`, `Cult_Drone`, `Wind_Bed`, `Wind_Gust`, `Cricket_A` to `_C`, `Drawer_Wood`, `Drawer_Metal`, `Tray_Roll`, `Door_Creak`, `Page_Turn`, `Locked_Rattle`, `Wake_Ringing`, `Cloth_Rustle`, `Iron_Door`, `Iron_Shut`, `Gate_Open`, `Gate_Shut`, `Door_Open`, `Door_Shut`, `Switch_Click`, `Lamp_Fail`, `Padlock_Tick`, `Padlock_Open`, `Padlock_Drop`, `Floor_Knock`. Run it like the textures, with `Assets/Audio` as the output folder. `ONLY=Wind_Bed,Cricket_A` writes just those |
-| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup`, `Key_Turn`, `Shade_Snuff`, `Shade_Crack`, `Rat_Shriek`, `Rat_Run`, `Rat_Dash`, `Rat_Scratch`, `Coffin_Scratch`, `Page_Tuck`, `Door_Invite` `Cot_Grab`, `Church_Scare`, `Necklace_Laid`, `Tomb_Scare` and `Mirror_Laid`, every sound of the ending, from `Chain_Snap` to `Wreck_Steam`, and every sound of the house, from `Rain_House` to `Sofa_Rise`. `ONLY=` works as above. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them |
+| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup`, `Key_Turn`, `Shade_Snuff`, `Shade_Crack`, `Rat_Shriek`, `Rat_Run`, `Rat_Dash`, `Rat_Scratch`, `Coffin_Scratch`, `Page_Tuck`, `Door_Invite` `Cot_Grab`, `Grave_Breath`, `Grave_Hit`, `Church_Scare`, `Necklace_Laid`, `Tomb_Scare` and `Mirror_Laid`, every sound of the ending, from `Chain_Snap` to `Wreck_Steam`, and every sound of the house, from `Rain_House` to `Sofa_Rise`. `ONLY=` works as above. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them. `Grave_Breath` and `Grave_Hit` need none: they are made from sounds already in the project. `Tomb_Scare` is no longer played, but `Grave_Breath` is cut from it, so keep the file |
 | `make_hymn.py` | Plays "Abide with Me" from its notes with recorded instruments: `Hymn_Credits` (69 beats a minute, so a bar is exactly 240/69 s, with the car's indicator ticking along) and `Hymn_Radio` (one verse through a car speaker). The cuts in the credits are placed on its bars, so its tempo must not change. Needs recordings that are not in the project, like `mix_sounds.py` |
 | `make_prints.py` | Writes the ending's printed things: the front page, the toe tag, the dials, the FOUND stamp, footprints and tyre marks. `PHOTO=/path.png` prints another photograph on the front page. Run it like the textures |
 | `render_previews.py` | Renders preview pictures of some of the models |
@@ -113,7 +113,7 @@ What builds what:
 | `cot_hand` | `Grab_Hand`: the arm under the cot, pivot in the middle of the ankle it holds, with blend shapes `Open_0` to `Open_4` that open one finger each. `Player_Legs`: two legs that pivot at the hips, and the bottom of the jacket |
 | `lenora` | `Lenora_Necklace`, laid on the gravel of a `Grave_Plot` and sharing its pivot, so it only fits there. Its links are oversized and its `Gold` material glows very faintly: a thin or grey chain can't be made out on gravel by torchlight. `Grave_Name_Lenora`, for the block under a cross. Needs `yard` first |
 | `spider` | `Spider`: body, two fangs and eight legs, each a separate object that pivots where it joins the body |
-| `ghost` | `Ghost`: 2.45 m tall. `Ghost_Head` pivots at the neck, `Ghost_Arm_L` and `_R` at the shoulders. `Ghost_Hair`, below the jaw, is separate so that it still hangs when the head tips |
+| `ghost` | `Ghost`, a drowned woman in the robe she was buried in, 2.35 m tall, about 200,000 triangles, nearly half of them hair. She is in [`ghost_woman.py`](#the-ghost), which this loads. `Ghost_Head` and `Ghost_Hair` pivot at the neck, `Ghost_Arm_L` and `_R` at the shoulders. The head's blend shape `Scream` tears her mouth open |
 | `key` | `Key_Mortuary`, used for both keys |
 | `waking_body` | `Waking_Body`: jacket, its hem and two legs (`player_leg`, as in `cot_hand`, but in the denim worn at home), for the player on the slab. Pivots at the hips. Keep Read/Write on: Unity gives the legs their knees |
 | `lights` | `Light_Switch` (plate and lever), `Lamp_Pendant` (shade and bulb) and `Desk_Lamp` (lamp and bulb). Pivots on the wall, in the middle of the bulb and under the foot |
@@ -125,8 +125,8 @@ What builds what:
 | `vessels` | `Vessels`: `Vessel_1` to `_5`, wide bowls on low feet, 0.285 m across and 0.14 m high, each pivoting under its foot. Rim, bands and foot differ; the bowl itself (`BOWL_OUT`, `BOWL_IN`) is the same on all, so that what is laid in one fits any of them. Keep whatever sticks out under the rim within 6 mm, or the necklace runs through it |
 | `necklace_offered` | `Lenora_Necklace_Hanging`, pivot between the fingers, and `Lenora_Necklace_In_Vessel`, which shares a vessel's pivot, with the drop hanging out over the rim at the front. The links are finer than on the grave, as they are seen from close by |
 | `last_tomb` | `Last_Tomb`, the `Mausoleum` a size larger, hollow and furnished, and `Last_Tomb_Gate`: both leaves, each pivoting at its hinge, the hanging chain, and the same chain in a heap. All share the tomb's pivot |
-| `marsh` | `Marsh`: the doctor from the hips up under his sheet, upright, pivot at the hips, with the shape key `Mouth` (the sheet sucked into his open mouth), and `Marsh_Legs`, the rest of him, which shares the tomb's pivot. Also paints `Shroud_BaseColor` and `Shroud_Normal`, the stained sheet, into OUTDIR: copy both to `Textures` |
-| `broken_mirror` | `Broken_Mirror`, a hand mirror with two pieces gone. Pivot at the top of the frame. `Mirror_Mist` is a sheet just in front of the glass, for the breath on it |
+| `marsh` | `Marsh`: the doctor from the hips up under his sheet, upright, pivot at the hips, with the shape key `Mouth` (the sheet sucked into his open mouth; at 0 in the scene, and nothing moves it any more), and `Marsh_Legs`, the rest of him, which shares the tomb's pivot. Also paints `Shroud_BaseColor` and `Shroud_Normal`, the stained sheet, into OUTDIR: copy both to `Textures` |
+| `broken_mirror` | `Broken_Mirror`, a hand mirror with two pieces gone. Pivot at the top of the frame. `Mirror_Mist` is a sheet just in front of the glass, for the breath on it. Not used since the scare in the tomb was taken out |
 | `crypt` | Stair house, stairs and crypt, plus the ground tile with the stair hole |
 | `skull_stake` | Goat skull on a pole |
 | `ruins` | `Wall_Ruined_A`, `_B` (4 m, for lanes), `_C` (4 m) and `_Short` (2 m, both stand alone), and `Mausoleum` |
@@ -141,6 +141,24 @@ What builds what:
 | `driver`, `new_grave` | `Getaway_Driver`: the player over the wheel, in the car's own space. `Grave_New`: a plain new stone and fresh earth. Not used now: the player's grave is made of the same pieces as the others |
 | `house`, `house_things`, `house_remote`, `intruder` | `House`, `House_Things`, `Remote` and `Intruder`, for `Scene0.unity`. The intruder's head and arms pivot at the neck and shoulders. He must look dangerous, never funny: hood up, no neck, a mask without a mouth, eyes narrow under a frown, the free hand low and closing. Unlike the devil's, his hood is never empty. After changing him run `make_broadcast.py` with `ONLY=shapes`: his shadows on the curtain and the door's glass are drawn from this model |
 | `names` | `Grave_Names`: one mesh per name, each sharing its headstone's pivot. Must be built at the headstones' scale, as at the bottom of the file |
+
+
+## The ghost
+
+`Tools/GraveyardAssets/ghost_woman.py` sculpts and paints her in metres for a woman of 1.70, and `SIZE` makes her 2.35 m. Run it with `ONLY=ghost` and the models command above: about 15 seconds.
+It writes `Ghost.fbx` and its own pictures, `Textures/Ghost*.png`, so `make_textures.py` has nothing to do with her.
+
+| To change | Look at |
+|---|---|
+| Her face, its colours and the blood | `head_clay`, `face_paint`, `eye_parts` |
+| The scream | `jawed`: moves the points of the shut face, so it stays one head |
+| The robe: shape, tears, holes, stains | `robe`, `sleeve`, `torn`, `rotten`, `old` |
+| Her curls | `locks` lays flat strips, and every lock has a wave of its own that begins at the parting. `hair_picture` draws the strands on them |
+| How light she is | The numbers in `build` |
+
+- **Smoothness** is in the alpha of `GhostFace` and `GhostSkin`. In `GhostRobe`, `GhostSleeves` and `GhostHair` the alpha is what is torn off or lies between the strands: those materials are alpha clipped and drawn from both sides.
+- **Keep Read/Write on** in the import settings of `Ghost.fbx`: [BendingNeck](scripts.md#bendingneck) reads the meshes.
+- The torso ends below the collar on purpose. With a neck of its own, it would show in her open mouth when her body tips.
 
 ## Surfaces that flicker
 

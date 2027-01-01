@@ -5,7 +5,7 @@ for n in ('Silver', 'MirrorOld', 'MirrorMist', 'Shroud'):  # set in Unity. Shrou
 TW, TL, TH, TT = 2.0, 2.7, 2.75, .30            # half width, half length, height of the walls and their thickness
 TF = .22                                        # the floor
 CH0, CH1, CHW, CHZ = .15, 2.36, .50, 1.00       # the stone chest at the back: its foot and head ends (y), half width, rim
-HIP = (0, 1.25, .70)                            # where the dead man bends when he sits up
+HIP = (0, 1.25, .70)                            # where the dead man bends: he could sit up, until that scare was taken out
 
 def shrouded(x, y, z, seed, long=1.72):      # somebody wrapped up and tied, on their back, head towards +Y. x, y: the middle, z: what they lie on
     m = M(); R = random.Random(seed); n = 16; P = ((0, .035, .05), (.03, .075, .15), (.09, .085, .20), (.15, .070, .13), (.32, .105, .12), (.46, .125, .165), (.60, .150, .150), (.86, .185, .185), (1.10, .195, .20), (1.32, .225, .215), (1.42, .200, .19), (1.47, .110, .150), (1.52, .092, .175), (1.60, .095, .200), (1.68, .075, .165), (1.72, .020, .07))
@@ -115,7 +115,7 @@ def shroud_paint(lo, hi, MU, MX, MZ):           # Shroud: the same cloth as ever
     for o, w, long in ((-.017, .004, .22), (-.004, .006, .34), (.008, .0035, .17), (.019, .0045, .27)): d = np.abs(x-o-.02*(n1-.5)); f = MU-MZ*.5-u; c = lay(c, (.13, .045, .03), np.exp(-(d/w)**2)*ss(0, .02, f)*(1-ss(long*.5, long, f))*front*(.6+.6*n3))
     for kind, pic in (('BaseColor', c), ('Normal', tiled('Normal'))):
         im = bpy.data.images.new('Shroud_'+kind, W, H); im.pixels.foreach_set(np.dstack([np.clip(pic, 0, 1), np.ones((H, W))]).astype(np.float32).ravel()); im.filepath_raw = f'{OUT}/Shroud_{kind}.png'; im.file_format = 'PNG'; im.save(); bpy.data.images.remove(im); print('tex Shroud', kind)
-def marsh():                                    # what sits up: a dead man under a sheet, from the hips. Pivot at the hips, upright, faces -Y. Mouth: the sheet is sucked into it. Marsh_Legs shares the tomb's pivot
+def marsh():                                    # a dead man under a sheet, from the hips. Pivot at the hips, upright, faces -Y. Mouth: the sheet is sucked into it. Marsh_Legs shares the tomb's pivot
     import numpy as np
     prof = ((-.62, .33, .20, 0), (-.40, .30, .19, 0), (-.18, .25, .165, 0), (0, .220, .150, 0), (.15, .200, .135, 0), (.30, .215, .140, 0), (.42, .240, .135, 0), (.50, .252, .115, .005), (.550, .244, .104, .004), (.585, .200, .098, 0), (.615, .138, .092, -.004), (.645, .100, .090, -.010), (.672, .090, .098, -.016), (.70, .094, .112, -.020), (.76, .099, .122, -.022), (.82, .100, .122, -.018), (.87, .092, .110, -.012), (.905, .070, .083, -.008), (.928, .038, .046, -.008), (.938, .002, .002, -.008))
     MU, MX, MZ = .730, .030, .043; U = np.array([p[0] for p in prof]); g = lambda q, c, w: math.exp(-((q-c)/w)**2); us = list(np.linspace(-.62, -.14, 16))+list(np.linspace(-.12, .60, 34))+list(np.linspace(.61, .938, 66)); N = 132; ss_ = lambda a, b, x: (lambda t: t*t*(3-2*t))(min(1, max(0, (x-a)/(b-a))))

@@ -565,8 +565,23 @@ def Necklace_Laid():
     def ring(f, d, g): q = np.arange(int(2.4*SR))/SR; return sum(a*np.sin(2*np.pi*f*k*q+k)*np.exp(-q*d*(.6+.5*k)) for k, a in ((1, 1), (1.006, .8), (2.71, .45), (5.18, .2)))*np.minimum(q/.001, 1)*g
     for t, g in ((.10, .3), (.22, .22), (.31, .34), (.43, .2), (.52, .3), (.66, .25), (.80, 1)): put(o, ring(1240, 1.9, g), t, .16); put(o, pitch(hit, 1.25), t, .10*g)
     return band(o, 200, 11000), .6
-# ---- scene 4, the last tomb. Tomb_Scare: the mirror comes off the stone (0 s), somebody breathes on it (1.15 to 2.7), the torch dies (2.75), cloth and bones move in the dark, it comes back (3.6),
-# and he breathes in, so hard that it is a scream (4.15 to 4.95). Then nothing; he lies down again at 5.3. The times are the ones of SitUpScare
+# ---- scene 3, Lenora's grave. Both are made only from sounds the game already has, so they need no recordings. Grave_Breath: somebody breathes out, once, slowly, close behind the player.
+# Grave_Hit: they turn round and she is there (0 s); it is cut off dead as the torch dies at 0.55 s, and only the ears ring. That is BehindScare's Stare Time. No voice in it: the scream is the church's
+@clip
+def Grave_Breath():
+    b = made('Tomb_Scare'); x = pitch(cut(b, 1.15, 2.40, .18, .40), .80); o = new(1.7); put(o, peak(tone(x, 110, 4200)), .05, 1); put(o, noise0(1871, 1.3, 700, 3800)*line(1.3, (0, 0), (.35, .7), (.7, 1), (1.3, 0)), .1, .16); return o, .55
+@clip
+def Grave_Hit():
+    o = new(2.6); E = .55; n = int(E*SR); s = np.arange(n)/SR
+    put(o, cut(made('Shade_Snuff'), .69, .69+E, .0005, .004), 0, 1.0); put(o, thump(E, 92, 40, 5), 0, .7); put(o, hit(made('Shade_Crack'), .44, .56, .25, 1.15), 0, .8)
+    v = np.zeros(n)
+    for f, g in ((1244.5, 1), (1318.5, .95), (1396.9, .9), (1864.7, .6), (1975.5, .6), (2637, .3)):      # strings, a half-tone apart, bowed as hard as they go
+        w = 2*np.pi*f*s+.35*np.sin(2*np.pi*6.3*s+f); v += g*sum(np.sin(k*w)/k for k in range(1, 7))
+    v *= 1+.35*noise0(1872, E, 30, 220); v = peak(v)*np.minimum(s/.003, 1)*(.72+.28*np.exp(-s*9)); put(o, tone(v, 500, 9000), 0, .62)
+    o = np.tanh(peak(o)*2.2); o[n-int(.003*SR):n] *= np.linspace(1, 0, int(.003*SR)); o[n:] = 0
+    q = np.arange(int(1.9*SR))/SR; put(o, (np.sin(2*np.pi*3950*q)+.5*np.sin(2*np.pi*4015*q))*np.minimum(q/.02, 1)*np.exp(-q*2.2), E, .025); return o, .97
+# ---- scene 4, the last tomb. Tomb_Scare was the sound of the doctor sitting up, a scare taken out on 2027-01-02. The game no longer plays it, but Grave_Breath is cut from it, so keep it. the mirror comes off the stone (0 s), somebody breathes on it (1.15 to 2.7), the torch dies (2.75), cloth and bones move in the dark, it comes back (3.6),
+# and he breathes in, so hard that it is a scream (4.15 to 4.95). Then nothing; he lies down again at 5.3
 def pane(f, d, g, n=1.2):               # a small piece of glass or silver that is touched
     q = np.arange(int(n*SR))/SR; return sum(a*np.sin(2*np.pi*f*k*q+k)*np.exp(-q*d*(.7+.4*k)) for k, a in ((1, 1), (1.59, .6), (2.76, .5), (4.1, .25)))*np.minimum(q/.0006, 1)*g
 @clip

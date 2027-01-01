@@ -28,14 +28,14 @@ public static class PlayTheEnding
     /// <summary>What they have done by the end of scene 3.</summary>
     internal static readonly string[] BeforeTheMirror = BeforeTheNecklace.Concat(new[]
     {
-        "Taken: Necklace", "Taken: Lenora's Letter", "Read: Lenora's Letter", "Scared: Ghost From Above", "Laid: Necklace in Vessel_3", "Filled: Vessel_3", "Placed: Necklace",
+        "Taken: Necklace", "Scared: Behind You", "Taken: Lenora's Letter", "Read: Lenora's Letter", "Laid: Necklace in Vessel_3", "Filled: Vessel_3", "Placed: Necklace",
     }).ToArray();
 
     /// <summary>What they have done before the hidden room in the church opens.</summary>
     internal static readonly string[] BeforeTheRoom = BeforeTheMirror.Concat(new[]
     {
-        "Taken: Page - The Looking-Glass", "Taken: Broken Mirror", "Scared: Doctor Marsh", "Taken: Doctor Marsh's Letter", "Read: Doctor Marsh's Letter",
-        "Laid: Broken Mirror in Vessel_2", "Filled: Vessel_2", "Placed: Broken Mirror",
+        "Taken: Page - The Looking-Glass", "Taken: Broken Mirror", "Taken: Doctor Marsh's Letter", "Read: Doctor Marsh's Letter",
+        "Scared: Ghost From Above", "Laid: Broken Mirror in Vessel_2", "Filled: Vessel_2", "Placed: Broken Mirror",
     }).ToArray();
 
     /// <summary>What they have done from then until the devil is free.</summary>

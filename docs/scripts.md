@@ -30,6 +30,7 @@ All scripts are in `Assets/Scripts`. "Default" is the value in code; the value s
 | [Television](#television), [LitFromBehind](#litfrombehind), [DoorKnocks](#doorknocks), [Attacker](#attacker) | `Scene0` | The news, the curtain and the door's glass, the knocking, the man at the door |
 | [WakeUpScene](#wakeupscene), [WakingBody](#wakingbody) | `Scene 1 - Waking Up`, and its `Own Body` | The opening cutscene, and the player's own body in it |
 | [Apparition](#apparition) | `Scene 2 - Something Moving` | The ghost outside the mortuary |
+| [BendingNeck](#bendingneck) | `Ghost_Head` and `Ghost_Hair` of all three ghosts | Bends the neck, and lets the hair hang |
 | [WanderingOff](#wanderingoff) | `Scene 2 - Wandering Off` | A spoken line for a player who doesn't head for the main gate |
 | [ChurchOpens](#churchopens) | `The Church Opens` | The cutscene in which the church shakes and the panel sinks |
 | [PinMap](#pinmap) | `Grave Map` | The puzzle in the caretaker's room |
@@ -64,7 +65,6 @@ WindController.Gust, .Openness ----> CricketChorus (quieter in gusts, silent ind
 PlayerInteractor ----> Interactable (Openable, HandDoor, Readable, SecretDoor, LightSwitch)
 LightSwitch ----> RatScare ----> PlayerFear (Fear, Jolt, Gasp), PlayerHands (lowered)
 LightSwitch, WakeUpScene, SpiderScare, RatScare, GrabScare, CeilingScare, Offering, OpensByItself ----> FlickerLight
-PickUp (broken mirror) ----> SitUpScare ----> ReachingHand, PlayerFear, WindController.Hush, Flashlight.Aside
 KeyDoor, locked Openable ----> Keyhole (turns the key)
 HandDoor, Keyhole, LightSwitch ----> ReachingHand ----> PlayerHands (the everyday left arm makes way)
 Openable ----> SpiderScare (jumpscare on first opening) ----> PlayerFear.Scare()
@@ -73,7 +73,7 @@ TornPage by the gate ----> OpensByItself ----> Openable.OpenAlong()
 Readable's On Interact ----> StoryKeeper.Remember() ----> the next objective
 TornPage ----> Handbook ----> BookReader ----> HandbookScreen (torn pages, letters, objective)
 Flashlight's Light ----> PlayerHands (arms trail with the beam; hand light on and off)
-PickUp, KeyDoor, locked Openable, OpensByItself, SpiderScare, RatScare, GrabScare, CeilingScare, SitUpScare, Offering ----> Story.Set() ----> StoryKeeper (saves)
+PickUp, KeyDoor, locked Openable, OpensByItself, SpiderScare, RatScare, GrabScare, BehindScare, CeilingScare, Offering ----> Story.Set() ----> StoryKeeper (saves)
 Story.ChapterStarted, Story.Happened ----> AppearsInStory, DoorInStory
 ChurchOpens ----> SecretDoor.Open(), FlickerLight, PlayerFear ----> StoryKeeper.StartChapter(6)
 PinMap ----> Openable.Locked, .SetOpen() ----> TornPage ----> StoryKeeper.StartChapter(7)
@@ -93,6 +93,7 @@ WakeUpScene ----> WakingBody.Move() (set every frame)
 WakeUpScene, Handbook, Apparition, WanderingOff, main gate's KeyDoor ----> Dialogue.Say()
 Dialogue.IsTalking ----> ObjectiveLine (waits), PlayerFear (breathes quieter)
 Apparition ----> WindController.Hush (silences wind and crickets), PlayerFear (Fear, Gasp)
+BehindScare ----> PickUp (the letter), Flashlight.Aside, WindController.Hush, PlayerFear, PlayerHands
 MainMenu ----> Story.NewGame(), Story.Continue()
 WindGrass ---- draws with ----> WindGrass.shader
 GraveyardFog ---- global shader values ----> GraveyardFog.shader, GroundMist.shader
@@ -186,7 +187,8 @@ After uses the words the story remembers things by: `Taken: Necklace` for a `Pic
 | After | Objective |
 |---|---|
 | (the chapter's own) | Find the necklace |
-| `Taken: Necklace` | Read the letter on the grave |
+| `Taken: Necklace` | Nothing, while she stands [behind them](interaction.md#behindscare) |
+| and `Scared: Behind You` | Read the letter |
 | `Taken: Necklace`, `Read: Lenora's Letter` | Take the necklace where it belongs |
 | `Placed: Necklace` | Read the page on the altar |
 | and `Taken: Page - The Looking-Glass` | Find the broken looking-glass |
@@ -426,6 +428,19 @@ player. Once per game, when they look at it from the area with nothing in the wa
   none, the scare waits until there is. On 2026-12-29 there was one from every place it can be seen from.
 - It is remembered by this object's name, like the spider.
 - Keep it short: the player has to be able to doubt it.
+
+## BendingNeck
+
+`Environment/BendingNeck.cs`, on `Ghost_Head` and `Ghost_Hair` of every ghost. The head, hair and body are separate, and the scares turn the head. This keeps them
+together: the top of the mesh goes with the head, the low end with something else, and what is in between bends. It works each mesh out once, as the scene loads.
+
+| Setting | On the hair | On the head | Meaning |
+|---|---|---|---|
+| Head | `Ghost_Head` | `Ghost_Head` | What the top goes with |
+| Low | Empty: the hair itself, so it hangs | `Ghost`, so the neck stays in the collar | What the low end goes with |
+| Bend | 0.02, -0.26 | 0.02, -0.085 | Metres from the neck: above the first all head, below the second all low end |
+
+A new ghost needs it on both. Without it her neck ends in the air as soon as her head turns.
 
 ## PlayerFear
 
@@ -1025,7 +1040,7 @@ The **Unholy Grave** menu at the top of the Unity editor plays a late part of th
 | Entry | Starts | Script |
 |---|---|---|
 | Play the necklace from the grave, the church door | Chapter 5, with scene 2 done. From the church door also with the necklace and the letter | `Scripts/Editor/PlayTheNecklace.cs` |
-| Play the mirror from the page on the altar, the last tomb, the church | Chapter 5, with scene 3 done. From the tomb also with the page read, and from the church with the mirror in hand | `Scripts/Editor/PlayTheMirror.cs` |
+| Play the mirror from the page on the altar, the last tomb, the church door | Chapter 5, with scene 3 done. From the tomb also with the page read, and from the church door with the mirror in hand, before [the ghost from above](interaction.md#ceilingscare) | `Scripts/Editor/PlayTheMirror.cs` |
 | Play the devil's skull from the church, the hidden room, the shovel, the grave, the way down, the skull, the hunt | Chapters 6 to 8, with everything done that comes before | `Scripts/Editor/PlayTheSkull.cs` |
 | Play the ending from the gate, the drive, the credits | Chapter 8 on | `Scripts/Editor/PlayTheEnding.cs` |
 | Work out the devil's ways | Nothing. It works out where he can go, for the [Hunt](#hunt) | `Scripts/Story/Skull/Editor/HuntWays.cs` |

@@ -19,7 +19,7 @@ The story is built in order, one scene at a time (decided 2026-12-30). Each step
 | **Scene 0** (built 2026-12-30) | [The house before the graveyard](story.md#scene-0-the-knock) | New game leads from the sofa to the slab |
 | **Scene 1** (built) | [Waking up in the mortuary](story.md#scene-1-waking-up). Hints to the keys are still to come | The player gets out of the front doors |
 | **Scene 2** (done 2026-12-28) | [The locked gate, the torn page, the guard room](story.md#scene-2-the-guard-room) with its [padlock puzzle](interaction.md#codelock-and-knocking), and the torch as its reward | From the slab to knowing about the necklace, without help |
-| **Scene 3** (done 2026-12-30) | [The necklace](story.md#scene-3-the-necklace): finding it, the ghost in the church, five vessels | The necklace lies in a vessel, and the player knows where to go next |
+| **Scene 3** (done 2026-12-30) | [The necklace](story.md#scene-3-the-necklace): finding it, the ghost behind the player, five vessels | The necklace lies in a vessel, and the player knows where to go next |
 | **Scene 4** (built 2026-12-30) | [The broken mirror](story.md#scene-4-the-broken-mirror): the page on the altar, the last tomb, the doctor, the second vessel. The words are suggestions | The mirror stands in a vessel |
 | **Scenes 5 to 7** (next) | To be decided, one at a time | Scene 8 starts without the editor's menu |
 | **Scene 8** (built 2026-12-29, ahead of its turn) | [The hidden room, the grave, the skull, the release and the hunt](story.md#scene-8-the-devils-skull). The note's real words are still to come | From the church opening to the main gate |

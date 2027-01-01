@@ -9,6 +9,8 @@ public class CeilingScare : MonoBehaviour
     [Header("When")]
     [Tooltip("Only during this chapter.")]
     [SerializeField] Chapter chapter = Chapter.FiveItems;
+    [Tooltip("Also not before all of this has happened, in the words the story remembers it by, such as Taken: Broken Mirror.")]
+    [SerializeField] string[] after = {};
     [Tooltip("The area that sets it off, in metres, with this object in the middle. It starts a step or two inside the door.")]
     [SerializeField] Vector3 area = new Vector3(3.5f, 3f, 6f);
 
@@ -31,6 +33,8 @@ public class CeilingScare : MonoBehaviour
     [SerializeField] Transform hair;
     [SerializeField] Transform leftArm;
     [SerializeField] Transform rightArm;
+    [Tooltip("The name of the head's shape that tears its mouth open.")]
+    [SerializeField] string screamShape = "Scream";
     [Tooltip("How far above them it starts, in metres.")]
     [SerializeField] float height = 6.5f;
     [Tooltip("From their eyes to its face: as it lands, after each lunge, and at the very end, in metres.")]
@@ -63,13 +67,14 @@ public class CeilingScare : MonoBehaviour
     static readonly int OpenId = Shader.PropertyToID("_Open");
 
     // The middle of its face, measured from the neck, and how far down its mouth is from there.
-    static readonly Vector3 Face = new Vector3(0f, 0.165f, 0.14f);
-    const float Mouth = 0.08f;
+    static readonly Vector3 Face = new Vector3(0f, 0.124f, 0.13f);
+    const float Mouth = 0.065f;
 
     CharacterController body;
     Transform eyes;
     Light beam;
     Material lidsBefore, lids;
+    SkinnedMeshRenderer face;
     Vector3 standing, neck;
     float hush;
     bool started, holding, hushing, torchWasOn;
@@ -100,7 +105,7 @@ public class CeilingScare : MonoBehaviour
     }
 
     // Inside, free to move, and with their hand off the door: until then nothing has happened, and they have begun to believe it.
-    bool IsReady() => Story.Chapter == chapter && !player.InputBlocked && !BookReader.IsOpen && !Dialogue.IsTalking && body.isGrounded
+    bool IsReady() => Story.Chapter == chapter && Story.HasAll(after) && !player.InputBlocked && !BookReader.IsOpen && !Dialogue.IsTalking && body.isGrounded
         && (ReachingHand.Current == null || !ReachingHand.Current.IsBusy)
         && new Bounds(transform.position, area).Contains(player.transform.position);
 
@@ -205,6 +210,8 @@ public class CeilingScare : MonoBehaviour
     {
         if (neck == Vector3.zero)
             neck = head.localPosition; // tried out in the editor
+        if (face == null)
+            face = head.GetComponent<SkinnedMeshRenderer>();
         float drop = Mathf.Clamp01(t / landsAt);
         bool falling = t < landsAt;
 
@@ -239,6 +246,10 @@ public class CeilingScare : MonoBehaviour
         var shake = Quaternion.Euler(Mathf.Sin(t * 83f) * 4.5f * rage, Mathf.Sin(t * 61f) * 7f * rage, Mathf.Sin(t * 47f) * 11f * rage + 8f * (step % 2 == 0 ? 1f : -1f));
         var aside = new Vector3(Mathf.Sin(t * 71f) * 0.010f, Mathf.Sin(t * 59f) * 0.012f, 0f) * rage;
         aside.y += Mathf.Lerp(0.015f, Mouth, swallow);
+        // Shut while it is still up there. It tears open on the way down, and trembles with the scream.
+        int shape = face != null ? face.sharedMesh.GetBlendShapeIndex(screamShape) : -1;
+        if (shape >= 0)
+            face.SetBlendShapeWeight(shape, 100f * (falling ? Mathf.SmoothStep(0f, 1f, drop * 1.4f - 0.4f) : Mathf.Lerp(0.90f + 0.10f * Mathf.Sin(t * 67f), 1f, Mathf.Max(snap, swallow))));
         float grown = falling ? 1f : 1.06f + 0.10f * snap;
 
         // Face to face with them, and the rest of it behind that, still up in the air.

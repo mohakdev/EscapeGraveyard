@@ -37,12 +37,15 @@ Mixed from real recordings by Tools/GraveyardAssets/mix_sounds.py. The name in b
     Chains_Drag      "Medium chain #1" (b_0360)
                      "Medium chain #2" (b_0361)
     Lamp_Snuff       "Air leak" (b_1486)
+    Grave_Breath     "Man Breathing" (b_2195), by way of Tomb_Scare
     Church_Scare     "Howling of a Girl #1" (b_1662)
                      "Howling of a girl #2" (b_1663)
                      "Barn Owl #1" (b_1400)
     Necklace_Laid    "Medium chain #2" (b_0361)
     Tomb_Scare       "Man Breathing" (b_2195)
   Sonniss GDC Game Audio Bundles, covered by the Sonniss GDC bundle licence.
+    Grave_Hit        344 Audio, "Geophonic Design Vol. 2", Cinematic Hit 2 (L_boom), by way of Shade_Snuff,
+                     and the recordings of Shade_Crack
     Church_Scare     344 Audio, "Jump Scares", Slasher Hit 05 (L_slasher)
                      Phil Michalski, "PARANOIA", Impact 11 (L_paranoia)
                      Epic Stock Media, "Humanoid Creatures Vol 4", Orc Male Attack 03 (L_orc)

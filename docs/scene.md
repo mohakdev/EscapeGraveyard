@@ -33,7 +33,7 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 | Scene 2 - Wandering Off | The [spoken line](scripts.md#wanderingoff) for a player who doesn't head for the main gate |
 | Scene 2 - The Page By The Gate | The torn page on the pillar beside the main gate, there from chapter 3 on |
 | Scene 2 - The Door Opens | The [cutscene](scripts.md#opensbyitself) at the guard room's door |
-| Scene 3 - Lenora Vane | The necklace and the letter on her grave, there from chapter 5 on |
+| Scene 3 - Lenora Vane | The necklace on her grave, there from chapter 5 on, and the [ghost behind the player](interaction.md#behindscare) with the letter |
 | Scene 3 - The Church | The [ghost from above](interaction.md#ceilingscare), and the [five vessels](scripts.md#offering-and-vessel) on the altar |
 | Scene 4 - The Page On The Altar | The torn page that asks for the mirror, there once the necklace is laid |
 | Last Tomb | [The tomb that can be entered](#the-last-tomb), with everything in it |
@@ -192,7 +192,7 @@ position zero. To move one, drag it under another headstone of the same kind and
 broken stones have no flat face, so they have no names.
 
 **Lenora Vane** lies under the cross at (-3.2, 0, 14), beside the tall obelisk in the fenced plot inside the main gate. `Name_Lenora_Vane` comes from
-`Grave_Name_Lenora` and is on the block under the cross, so it only fits crosses. Her [necklace and letter](story.md#scene-3-the-necklace) lie on the grave.
+`Grave_Name_Lenora` and is on the block under the cross, so it only fits crosses. Her [necklace](story.md#scene-3-the-necklace) lies on the grave. Her letter is only there after a saved game is loaded; otherwise it [falls out of the air](interaction.md#behindscare).
 The necklace casts no shadow, because the torch turns the shadow of a chain into a black smear.
 
 ## Mortuary
@@ -284,7 +284,7 @@ The only tomb with an inside. Outside it is a `Mausoleum` one size larger: 4.4 x
 | `Tomb_Gate_L`, `Tomb_Gate_R` | The two leaves, [HandDoor](interaction.md#handdoor-and-reachinghand) with [DoorInStory](scripts.md#doorinstory). They swing inwards, both at once ([Twin](interaction.md#openable)): one alone leaves too little room to get through |
 | `The Chain` | Hanging on the gate until the page on the altar has been read, then in a heap on the step |
 | `On The Lid` | `Broken Mirror` and `Doctor Marsh's Letter` |
-| `Doctor Marsh` | The [scare](interaction.md#situpscare), with the dead man himself |
+| `Doctor Marsh` | The dead man under his sheet in the chest. He only lies there: nothing in this tomb moves |
 
 - **No lamp in there, on purpose.** The torch is all there is. The fog has a box for it.
 - The ceiling is 2.4 m above the floor, too low for the player to jump onto the shelves or the chest.
