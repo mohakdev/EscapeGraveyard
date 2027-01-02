@@ -322,7 +322,7 @@ public static partial class Scene8Builder
         objectives.GetArrayElementAtIndex((int)Chapter.DevilsGrave - 1).stringValue = "Find something to dig with";
         objectives.GetArrayElementAtIndex((int)Chapter.Release - 1).stringValue = "Escape the graveyard";
         while (details.arraySize < (int)Chapter.DevilsGrave) { details.arraySize++; details.GetArrayElementAtIndex(details.arraySize - 1).stringValue = ""; }
-        details.GetArrayElementAtIndex((int)Chapter.DevilsGrave - 1).stringValue = "The burial store beside the church keeps its tools near the front";
+        details.GetArrayElementAtIndex((int)Chapter.DevilsGrave - 1).stringValue = "The storage room beside the church keeps its tools near the front";
         void Step(Chapter chapter, string objective, string detail, params string[] after)
         {
             int i = steps.arraySize++;

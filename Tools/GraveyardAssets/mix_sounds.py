@@ -433,6 +433,13 @@ def Fire_Row():                         # a row of candles catches, one after th
     r, o = np.random.default_rng(895), new(1.2); f, b = load('L_torch'), load('L_fireburst')
     for t, k, g in ((0, 1.35, .5), (.05, 1.15, .7), (.10, 1.45, .55), (.15, 1.0, .9), (.21, 1.25, .6)): put(o, tone(hit(load('L_wood_sawdust'), 1.75, 1.78, .02, r.uniform(1, 1.4)), 1500, 12000), t, .10); put(o, fade(peak(tone(pitch(cut(f, .08, 1.0), k), 90, 5500)), (0, 0), (.04, 1), (.2, .5), (.6, 0), (2, 0)), t, .6*g)
     put(o, fade(peak(tone(pitch(cut(b, 1.8, 3.5), 1.7), 80, 4500)), (0, 0), (.10, 1), (.35, .4), (.95, 0), (2, 0)), .03, .6); return fade(np.tanh(peak(o)*1.6), (0, 1), (.8, 1), (1.198, 0)), .8
+# ---- the storage room. Bare_Foot_1 to _4: one wet bare foot on stone, at 0.01 s. PassageScare plays them where she is, so there is hardly any room in them
+def bare(i):
+    k = (1, .92, 1.07, .97)[i]; o = new(.42); put(o, dry(tone(hit(load('F_slap'), .93, .99, .12, .74*k), 180, 6500), 30), .01, 1); put(o, thump(.16, 125*k, 62, 26), .01, .85)        # the ball of the foot, and her weight on it
+    put(o, dry(tone(hit(load('L_bodyslam'), .10, .16, .14, .9*k), 60, 700), 26), .012, .6)
+    n = noise0(1890+i, .10, 900, 7000); put(o, n*np.linspace(1, 0, len(n))**2, .012, .20); n = noise0(1895+i, .07, 1400, 8000); put(o, n*np.sin(np.linspace(0, np.pi, len(n)))**2, .085+.008*i, .13)     # wet: it squelches, and comes off the stone again
+    return shape(np.tanh(peak(room(o, .10, 2.0, 120))*1.8)[:int(.42*SR)], (0, 1), (.28, .8), (.418, 0)), .8
+for i in range(4): CLIPS[f'Bare_Foot_{i+1}'] = lambda i=i: bare(i)
 # ---- Scene 0: the house, the television, the man at the door. Everything outside is heard through a wall
 def made(n): w = wave.open(f'{OUT}/{n}.wav'); x = np.frombuffer(w.readframes(w.getnframes()), '<i2')/32768.; return x.reshape(-1, w.getnchannels()).mean(1)          # one of the game's own finished sounds
 def noise0(seed, s, lo, hi): return peak(tone(np.random.default_rng(seed).normal(size=int(round(s*SR))), lo, hi))

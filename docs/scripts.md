@@ -13,6 +13,7 @@ All scripts are in `Assets/Scripts`. "Default" is the value in code; the value s
 | [CricketChorus](#cricketchorus) | `Atmosphere/Crickets` | Crickets in the grass around the player |
 | [WindGrass](#windgrass) | `Atmosphere/Wind Grass` | Scatters and draws the grass |
 | [GraveyardFog](#graveyardfog) | `Atmosphere/Fog` | Fog outdoors, none in the buildings |
+| [BloodMoon](#bloodmoon) | `Lighting/Moon` | The moon in the sky, which turns to blood as the devil comes |
 | [TodaysDate](#todaysdate) | `Date`, on the last missing poster | Writes today's real date |
 | [FlickerLight](#flickerlight) | Lamps, lanterns, candles, furnace | Shimmer and blackouts |
 | [SecretDoor](#secretdoor) | `Church_SecretDoor` | The panel behind the altar that hides the caretaker's room |
@@ -22,7 +23,7 @@ All scripts are in `Assets/Scripts`. "Default" is the value in code; the value s
 | [TornPage](#handbook) | `Page By The Gate`, `Page In The Locker`, `Lenora's Letter` | A page or a letter that goes into the Handbook |
 | [AppearsInStory](#appearsinstory) | `Scene 2 - The Page By The Gate`, `Scene 3 - Lenora Vane`, `Scene 4 - The Page On The Altar`, `The Chain` in the last tomb, `Scene 9 - The Escape` | Keeps things out of the world until a chapter starts or something has happened, or takes them away then |
 | [OpensByItself](#opensbyitself) | `Scene 2 - The Door Opens` | The cutscene in which the guard room's door creaks open |
-| [DoorInStory](#doorinstory) | `Church_Door`, the last tomb's gate | Locked until the story needs it, open by itself later |
+| [DoorInStory](#doorinstory) | `Church_Door`, the last tomb's gate, `Storage_SideDoor` | Locked until the story needs it, open by itself later |
 | [Offering, Vessel](#offering-and-vessel) | `Five Vessels` | Laying the necklace and the mirror in vessels |
 | [ObjectiveLine](#objectiveline) | `Interaction UI/Objective` | Shows what to do next |
 | [Dialogue](#dialogue) | `Story` | The player's spoken lines |
@@ -30,7 +31,7 @@ All scripts are in `Assets/Scripts`. "Default" is the value in code; the value s
 | [Television](#television), [LitFromBehind](#litfrombehind), [DoorKnocks](#doorknocks), [Attacker](#attacker) | `Scene0` | The news, the curtain and the door's glass, the knocking, the man at the door |
 | [WakeUpScene](#wakeupscene), [WakingBody](#wakingbody) | `Scene 1 - Waking Up`, and its `Own Body` | The opening cutscene, and the player's own body in it |
 | [Apparition](#apparition) | `Scene 2 - Something Moving` | The ghost outside the mortuary |
-| [BendingNeck](#bendingneck) | `Ghost_Head` and `Ghost_Hair` of all three ghosts | Bends the neck, and lets the hair hang |
+| [BendingNeck](#bendingneck) | `Ghost_Head` and `Ghost_Hair` of all four ghosts | Bends the neck, and lets the hair hang |
 | [WanderingOff](#wanderingoff) | `Scene 2 - Wandering Off` | A spoken line for a player who doesn't head for the main gate |
 | [ChurchOpens](#churchopens) | `The Church Opens` | The cutscene in which the church shakes and the panel sinks |
 | [PinMap](#pinmap) | `Grave Map` | The puzzle in the caretaker's room |
@@ -87,6 +88,7 @@ Escape, Hotwire, Drive ----> GetawayCar, DriverHands (set every frame)
 Escape, Drive ----> RearMirror.Viewer
 Escape ----> NextScene (loads Ending, cuts to it) ----> Ending ----> Drive, then CreditShot, CreditRoll ----> SampleScene
 Drive, CreditShot ----> Daylight ----> GraveyardFog.Set()
+Hunt.HasShownHimself, Escape.HasStarted ----> BloodMoon ----> GraveyardFog.Set(), the moon's light, global shader values for NightSky.shader and GroundMist.shader
 StoryKeeper.Objective ----> ObjectiveLine, HandbookScreen
 Prelude ----> Television, LitFromBehind, DoorKnocks, HandDoor, Attacker, Dialogue, ReachingHand, PlayerFear ----> Graveyard (WakeUpScene)
 WakeUpScene ----> WakingBody.Move() (set every frame)
@@ -234,6 +236,7 @@ until then, and gone from then on. Put it on their parent, not on one of them. W
 ## DoorInStory
 
 `Story/DoorInStory.cs`, on the church's front door. Locked before the chapter in Unlocks (5), so that the [scare](interaction.md#ceilingscare) behind it isn't used up early.
+Also on the storage room's side door: locked until the [ghost in the passage](interaction.md#passagescare) has been seen (After), so that everybody comes in by the front.
 From the chapter in Opens (8) it stands open by itself: the player is running for their life then.
 
 Also on both leaves of the [last tomb](scene.md#the-last-tomb)'s gate. After keeps them locked until the page on the altar has been read, and Opens is 9, a chapter that never starts.
@@ -490,6 +493,9 @@ saved like anything else they take. `Flashlight.IsHeld` tells other scripts. To 
 | Full Power Distance | 7 | Closer surfaces get less light, so they don't wash out |
 | Minimum Power | 0.0005 | Lowest brightness, as a fraction of full |
 
+**`static float Failure`** darkens it from 0 to 1 while something stops it from working, such as the [ghost in the storage room](interaction.md#passagescare). It still counts as on, for `IsLighting` and the F key.
+`Aside` does the same for a hand or a sheet of paper right in front of it.
+
 The light sits at the front of the torch model, just ahead of the hands, so the beam never lights them from behind. If you
 move it back, the hands will glare white. Distance is measured from the light itself.
 
@@ -613,7 +619,29 @@ the fog is and where the buildings are. See [scene.md](scene.md#fog) for the box
 
 - Every child is one fog-free box: its position is the middle and its scale is the size. 16 at most, the limit in `FogFree.hlsl`.
 - A scene without this component has no fog.
-- `Set(colour, density)` changes it from a script. [Daylight](#daylight) does.
+- `Set(colour, density)` changes it from a script. [Daylight](#daylight) and [BloodMoon](#bloodmoon) do.
+
+## BloodMoon
+
+`Environment/BloodMoon.cs`, on `Lighting/Moon` in `Graveyard.unity`. It puts a moon in the sky where the moon's light comes from, drawn by the [sky shader](shaders.md#graveyardnight-sky).
+In the editor it shows the pale moon. The red only comes in Play mode: use **Unholy Grave > Play the devil's skull from the hunt** and walk out of the church.
+
+It turns from the moment the devil stands outside the church (`Hunt.HasShownHimself`), not when chapter 8 starts, so the player is outdoors to see it. Blood creeps across the moon, it swells a little,
+and the moonlight, the light from all round, the clouds, the fog and the mist go red with it. It stays red to the end of the scene. Somebody who is caught starts again under a pale moon and sees it turn again.
+If the [escape](#escape) starts before he has shown himself, it is red at once.
+
+| Setting | In the scene | Meaning |
+|---|---|---|
+| Width | 6 | Degrees across. The real moon is half a degree |
+| Lowered | 9 | Degrees it stands below where its light comes from, so that it can be seen from the church door without looking up. The shadows don't change |
+| Hunt, Escape | | What it waits for |
+| Turn Time | 8 | Seconds until it is all red |
+| Swells | 1.35 | How many times wider it is by then |
+| Light Colour, Light Intensity | red, 0.9 | The moon's light on a red night. The pale one is whatever its `Light` is set to (0.55) |
+| Fog, Fog Colour | dark red | The [fog](#graveyardfog), and its colour on a red night. Its density stays as it is |
+| Above, Around, Below | dark reds | Light from the sky, the sides and the ground |
+
+The colours of the moon and the clouds are on the material, `Assets/Settings/GraveyardSky.mat`.
 
 ## TodaysDate
 
@@ -732,7 +760,7 @@ fifth, red thread makes a star and the drawer slides open. Move chooses a hole, 
 
 ### Shovel and HeldThing
 
-`Shovel` is a [PickUp](interaction.md#pickup) that refuses until chapter 7. It leans in the burial store's tool store.
+`Shovel` is a [PickUp](interaction.md#pickup) that refuses until chapter 7. It leans in the storage room's tool store.
 
 `HeldThing` shows what the player carries in their left hand, from one story word (After) until another (Until): `Held Necklace`, `Held Mirror`, `Held Shovel` and `Held Skull` under the camera. Something new to carry needs one of its own, or it is only in the player's pocket. It sways with the step, trails behind quick
 turns, drops out of sight whenever the hand is needed, and is drawn back from walls. Where Content stands in the scene is how it is carried; after moving it, choose **Aim the sleeve** in the component's menu.
@@ -1042,7 +1070,7 @@ The **Unholy Grave** menu at the top of the Unity editor plays a late part of th
 |---|---|---|
 | Play the necklace from the grave, the church door | Chapter 5, with scene 2 done. From the church door also with the necklace and the letter | `Scripts/Editor/PlayTheNecklace.cs` |
 | Play the mirror from the page on the altar, the last tomb, the church door | Chapter 5, with scene 3 done. From the tomb also with the page read, and from the church door with the mirror in hand, before [the ghost from above](interaction.md#ceilingscare) | `Scripts/Editor/PlayTheMirror.cs` |
-| Play the devil's skull from the church, the hidden room, the shovel, the grave, the way down, the skull, the hunt | Chapters 6 to 8, with everything done that comes before | `Scripts/Editor/PlayTheSkull.cs` |
+| Play the devil's skull from the church, the hidden room, the storage room's door, the shovel, the grave, the way down, the skull, the hunt | Chapters 6 to 8, with everything done that comes before | `Scripts/Editor/PlayTheSkull.cs` |
 | Play the ending from the gate, the drive, the credits | Chapter 8 on | `Scripts/Editor/PlayTheEnding.cs` |
 | Work out the devil's ways | Nothing. It works out where he can go, for the [Hunt](#hunt) | `Scripts/Story/Skull/Editor/HuntWays.cs` |
 

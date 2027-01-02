@@ -41,7 +41,7 @@ public static class PlayTheEnding
     /// <summary>What they have done from then until the devil is free.</summary>
     internal static readonly string[] InTheRoom =
     {
-        "Offered: All Five", "Unlocked: Grave Map", "Unlocked: Drawer_Study_1", "Taken: Page - The Devil's Grave", "Taken: Shovel",
+        "Offered: All Five", "Unlocked: Grave Map", "Unlocked: Drawer_Study_1", "Taken: Page - The Devil's Grave", "Scared: Somebody In The Passage", "Taken: Shovel",
         "Dug: The Devil's Grave", "Taken: Devil's Skull", "Placed: Devil's Skull",
     };
 

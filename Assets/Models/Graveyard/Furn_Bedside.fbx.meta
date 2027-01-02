@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Chrome
+    second: {fileID: 2100000, guid: 7f674d8ad97064696be593cf5a6d5e46, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Iron
     second: {fileID: 2100000, guid: de0f16380e3ff45cfbe480a8d254ac7b, type: 2}
   - first:
@@ -14,6 +19,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Paper
     second: {fileID: 2100000, guid: a8666fd9ea6cb4ca3a3a7d1c0a2b8283, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rubber
+    second: {fileID: 2100000, guid: 9ffd7eaab91194fbb9c4005607eb8806, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

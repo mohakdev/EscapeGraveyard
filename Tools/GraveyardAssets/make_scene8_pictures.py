@@ -232,7 +232,7 @@ def sigil_small():                              # 1.6 m, burnt into grass and ea
 # 1.50 x 1.86 m, for the end wall of his room. It shows x -62 to 30 and z -82 to 32 of the graveyard. Pen, a little watercolour, and years on a damp wall
 MW, MH = 1650, 2046; K = MW/92.; at = lambda x, z: ((x+62)*K, (32-z)/114*MH)       # metres in Unity to pixels from the top left
 FONT = os.path.join(HERE, '..', '..', 'Assets', 'Fonts', 'IMFeENit28P.ttf')
-PLACES = [((.639, .832), 'the little plot', (0, 66, 'C')), ((.891, .456), 'mortuary,|unclaimed', (0, -66, 'C')), ((.783, .105), 'last|tomb', (50, -2, 'L')), ((.370, .193), 'burial store', (0, 54, 'C')), ((.109, .561), 'the dead oak', (24, 14, 'L')),
+PLACES = [((.639, .832), 'the little plot', (0, 66, 'C')), ((.891, .456), 'mortuary,|unclaimed', (0, -66, 'C')), ((.783, .105), 'last|tomb', (50, -2, 'L')), ((.370, .193), 'storage room', (0, 54, 'C')), ((.109, .561), 'the dead oak', (24, 14, 'L')),
           ((.745, .917), 'guard room', (88, 14, 'L')), ((.674, .588), 'sealed tomb', (52, 15, 'L')), ((.565, .225), 'church', (0, -26, 'C')), ((.804, .842), 'corner plot', (62, 14, 'L')), ((.370, .785), 'crossing', (22, 6, 'L')),
           ((.185, .851), 'north lanes', (0, 52, 'C')), ((.304, .474), 'wood path', (2, 50, 'C')), ((.139, .467), 'no one', (23, 13, 'L')), ((.109, .193), 'west|lanes', (24, -4, 'L'))]        # (u, v) of the pin hole, v from the bottom; its name; where the name begins, in pixels from the hole
 def lettering(txt, size, align='L', gap=1., seed=0, shaky=1.):     # the letters as triangles, in pixels, y down, on a line through 0; a hand that isn't quite steady
@@ -399,7 +399,7 @@ def map_graveyard():
         for a in (-1, 1): q = xm+a*((x1-x0)/2-4); p.shape([(q-7, y1+4), (q-7, y1-52), (q, y1-60), (q+7, y1-52), (q+7, y1+4)], STONE_, 1.8)
         window(p, xm, y1-26, 16, 66); window(p, xm-44, y1-26, 10, 40); window(p, xm+44, y1-26, 10, 40); p.line(arc(xm, y1-106, 9, 0, 360, 14), 1.7); a = y1+2-66-78; p.line([(xm, a), (xm, a-22)], 2.2); p.line([(xm-7, a-14), (xm+7, a-14)], 2.)
     c0, c1 = at(-15.4, -44.6), at(-4.6, -65.2); stand(c1[1]+2, church); taken(c0[0]-12, c1[0]+12, c0[1]-20, c1[1]+20, True); taken((c0[0]+c1[0])/2-62, (c0[0]+c1[0])/2+62, c0[1]-250, c0[1], True)
-    # the burial store
+    # the storage room
     def store():
         (x0, y0), (x1, y1) = at(-37.4, -51.6), at(-18.6, -68.4); xm = (x0+x1)/2; hipped(p, x0+6, x1-6, y0, y1, 66, TILE_, 10); [window(p, xm+a, y1-18, 14, 28, False) for a in (-128, -84, 84, 128)]; p.shape([(xm-38, y1), (xm-38, y1-48), (xm+38, y1-48), (xm+38, y1)], WOODEN, 2.); p.line([(xm, y1), (xm, y1-47)], 1.8)
         for a in (-1, 1): p.line([(xm+a*5, y1-4), (xm+a*34, y1-44)], 1.3, .8); p.line([(xm+a*5, y1-44), (xm+a*34, y1-44)], 1.2, .7); p.line([(xm+a*5, y1-4), (xm+a*34, y1-4)], 1.2, .7)

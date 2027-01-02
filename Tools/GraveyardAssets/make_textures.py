@@ -95,8 +95,13 @@ c = mix((.17,.125,.105), (.40,.30,.235), np.clip(.1+.35*r+.5*paint(grain, 4), 0,
 split = ss(.70, .76, fbm(40, 2, 84, 3, U, (V+r) % 1))*edge; rot = ss(.52, .74, fbm(4, 3, 86, 6)); grey = ss(.45, .7, fbm(5, 3, 88, 5))
 c = mix(c, np.asarray((.27,.25,.235))*(.5+.7*grain)[..., None], grey*.45); c = mix(c, (.045,.038,.035), rot*.65); c = c*(1-.7*split)[..., None]
 save('Wood', c, edge*.8+grain*.45-split*.5-rot*.15*fbm(50, 50, 89, 2), 6)
+# WoodTar: the same boards, tarred black again and again. It has run, and stands thick in places. WoodBlood: a table that has drunk blood for a hundred years
+tar = np.clip(ss(.40, .62, fbm(5, 3, 7001, 5))*.6+ss(.50, .78, fbm(44, 2, 7003, 3))*.8, 0, 1)*edge; wear = ss(.62, .80, fbm(6, 3, 7005, 6))*(1-tar)
+ct = mix(c*.50, (.052,.045,.041), .30+.60*tar); ct = mix(ct, c*.80, wear*.55); save('WoodTar', ct, edge*.8+grain*.32*(1-.7*tar)+tar*.30-split*.35, 6)
+soak = ss(.34, .66, fbm(3, 2, 7011, 6)); cb = mix(c*np.asarray((.62,.46,.42)), (.085,.022,.018), soak*.68); cb = mix(cb, (.035,.010,.010), ss(.62, .80, fbm(5, 4, 7013, 5))*.85); save('WoodBlood', cb, edge*.8+grain*.45-split*.5, 6)
 # Iron: dark hammered metal with rust
 f = fbm(12, 12, 90, 4); rust = ss(.46, .66, fbm(5, 5, 95, 5))
+cu, _, _ = voronoi(13, 7021, .25); dent = ss(.05, .55, cu); gone = ss(.50, .72, fbm(4, 4, 7023, 6)); green = ss(.66, .80, fbm(7, 7, 7025, 5)); cc = mix(mix((.36,.155,.085), (.58,.28,.16), paint(f)), (.075,.045,.038), gone*.85); save('Copper', mix(cc, (.14,.22,.17), green*.38), -dent*.5+green*.10*fbm(60, 60, 7027, 2), 4)      # hammered, black from the fire, green where it has stood wet
 save('Iron', mix(mix((.10,.11,.135), (.21,.225,.26), paint(f)), (.30,.18,.125), rust*.85), f*.5+rust*.35*fbm(50, 50, 97, 2), 6)
 # Bark: ridged, along V
 w = (U+.03*(fbm(3, 3, 101, 3)-.5)) % 1; f = 1-np.abs(fbm(16, 2, 105, 4, w, V)*2-1); f = paint(f, 5)
@@ -346,7 +351,7 @@ m = fbm(5, 5, 901, 6); fall = 1-ss(.25, .95, np.hypot(X, (Y-.35)*.8)+.5*(m-.5));
 mark('Mould', np.maximum(fall*(.45+.55*ss(.35, .6, fbm(24, 24, 903, 4))), runs*.7)*.9, (.06,.062,.048), (.018,.02,.016))
 # Writing: stroke letters on a 3 x 5 grid
 FONT = {'A': '00 02 14 22 20|01 21', 'B': '00 04 13 02 20 00', 'C': '24 04 00 20', 'D': '00 04 22 00', 'E': '24 04 00 20|02 12', 'G': '24 04 00 20 22 12', 'H': '00 04|20 24|02 22', 'I': '10 14', 'L': '04 00 20', 'N': '00 04 20 24', 'O': '00 04 24 20 00', 'P': '00 04 24 22 02', 'R': '00 04 24 22 02 20', 'S': '24 04 02 22 20 00', 'T': '04 24|10 14', 'U': '04 00 20 24', 'V': '04 10 24', 'W': '04 00 12 20 24', 'Y': '04 12 24|12 10'}
-def write(name, lines, seed):
+def write(name, lines, seed, *paint):     # paint: colours, if it isn't blood
     r = np.random.default_rng(seed); a = np.zeros((N, N)); w = 1.75/max(map(len, lines)); hgt = min(.66/len(lines), .62)
     for j, line in enumerate(lines):
         y = .80-hgt-hgt*1.7*j
@@ -356,8 +361,8 @@ def write(name, lines, seed):
             for st in FONT[ch].split('|'):
                 pts = [(x+int(p[0])/2*w*.7+o[0]+r.normal(0, .007), y+int(p[1])/4*hgt+o[1]+r.normal(0, .012)) for p in st.split()]; a = np.maximum(a, brush(seg(pts), .027))
         a = np.maximum(a, drips(seed+j, 16, y+.03, .8, .14 if j < len(lines)-1 else .5, .008))
-    mark(name, a*dry)
-write('NoOneLeaves', ['NO ONE', 'LEAVES'], 911); write('HeIsBelow', ['HE IS', 'BELOW'], 921); write('HeHearsYou', ['HE HEARS', 'YOU'], 941); write('PrayLouder', ['PRAY', 'LOUDER'], 951)
+    mark(name, a*dry, *paint)
+write('NoOneLeaves', ['NO ONE', 'LEAVES'], 911); write('HeIsBelow', ['HE IS', 'BELOW'], 921); write('HeIsBelow_Lime', ['HE IS', 'BELOW'], 925, (.74,.71,.64), (.40,.38,.33)); write('HeHearsYou', ['HE HEARS', 'YOU'], 941); write('PrayLouder', ['PRAY', 'LOUDER'], 951)
 # Tally: days counted by the guard
 a = np.zeros((N, N)); r = np.random.default_rng(931)
 for row in range(4):
@@ -471,3 +476,17 @@ if not ONLY or ONLY & {'WallpaperHome', 'SofaCloth', 'RugRed', 'CurtainCloth', '
     u = (U*16) % 1; k = np.abs(u-.5)*2; q = (V*22+k*.45) % 1; st = ss(0, .30, q)*ss(1, .70, q)*(1-.75*ss(.82, 1, k)); st = st*(1-.6*ss(.12, 0, k)); f = fbm(4, 4, 4197, 4); fz = noise(260, 260, 4199); c = mix((.012,.011,.011), (.078,.072,.068), np.clip(st*.75+.2*f+.15*fz, 0, 1)); save('Knit', c, st*.9+fz*.15, 5)
     # Enamel: cream stove enamel gone yellow, chipped to the iron in a few places, 1.1 m
     f = paint(fbm(4, 4, 4211, 5)); c = mix((.42,.39,.30), (.56,.53,.43), f); c = mix(c, (.30,.23,.13), streaks(4213, 22, .58, .86)*.45); c = mix(c, (.22,.17,.11), ss(.66, .88, fbm(3, 3, 4215, 6))*.45); ch = ss(.86, .88, fbm(18, 18, 4217, 4)); c = mix(c, (.10,.055,.035), np.clip(ss(.835, .86, fbm(18, 18, 4217, 4))-ch, 0, 1)*.8); c = mix(c, (.045,.040,.040), ch); save('Enamel', c, f*.08-ch*.35+noise(160, 160, 4219)*.04, 3)
+
+# ---- the moon over the graveyard: one picture of its face, not a tile. Grey only: Graveyard/Night Sky colours it, pale or blood red. Alpha is the disc
+if not ONLY or 'Moon' in ONLY:
+    res(1024)
+    R = .97; x, y = (U*2-1)/R, (V*2-1)/R; r = np.hypot(x, y); z = np.sqrt(np.clip(1-r*r, 0, 1)); k = np.arctan2(r, z)/np.maximum(r, 1e-6)*.32; u, v = .5+x*k, .5+y*k       # laid over a ball, so that it crowds together at the rim
+    wu, wv = u+.14*(fbm(6, 6, 5001, 5, u, v)-.5), v+.14*(fbm(6, 6, 5002, 5, u, v)-.5); rough = fbm(18, 18, 5008, 5, u, v)
+    sea = ss(.50, .68, .60*fbm(3, 3, 5014, 3, wu, wv)+.25*fbm(9, 9, 5004, 4, wu, wv)+.15*rough); f = paint(fbm(9, 9, 5005, 6, wu, wv), 5, .5); g = fbm(50, 50, 5006, 4, u, v)
+    c = .62+.30*f+.16*(g-.5); c = c*(1-sea)+(.27+.20*f+.08*(g-.5))*sea; h = np.zeros((N, N)); rays = np.zeros((N, N)); rng = np.random.default_rng(5007)
+    for i in range(170):                   # craters: a dark floor, a thin broken rim, lit from the upper left, and streaks thrown out of the biggest
+        big = i < 6; a, q = rng.uniform(0, 2*np.pi), np.sqrt(rng.random())*.95; px, py = np.cos(a)*q, np.sin(a)*q; pz = np.sqrt(1-q*q); s = rng.uniform(.06, .10) if big else .008+.042*rng.random()**3; deep = rng.uniform(.35, 1)
+        ang = np.arccos(np.clip(x*px+y*py+z*pz, -1, 1))/s+.5*(rough-.5); h += deep*(ss(.72, .98, ang)*(1-ss(.98, 1.7, ang))*.6-(1-ss(.45, .98, ang))*.6)
+        if i in (0, 3): t = np.arctan2(y-py, x-px)/(2*np.pi) % 1; rays = np.maximum(rays, ss(.48, .85, .7*noise(34, 1, 5030+i, t, V)+.3*rough)*np.exp(-ang*.16)*ss(.9, 1.5, ang))
+    gx, gy = np.gradient(h, axis=1)*N/60, np.gradient(h, axis=0)*N/60; c = c+np.clip(-gx*.5+gy*.6, -1, 1)*.15*z**.4+np.clip(h, -1, .4)*.11+rays*.26
+    c = c*(.50+.50*z**.55); png('Moon', np.dstack([c, c, c, 1-ss(.985, 1.0, r)])); print('tex Moon')

@@ -26,6 +26,9 @@ public class Flashlight : MonoBehaviour
     /// <summary>0 as bright as ever, 1 dark: held aside, for when the player's other hand is right in front of it.</summary>
     public static float Aside { get; set; }
 
+    /// <summary>0 as bright as ever, 1 dark: something stops it from working. It still counts as switched on, for IsLighting and the F key.</summary>
+    public static float Failure { get; set; }
+
     void Awake()
     {
         lamp = GetComponent<Light>();
@@ -39,6 +42,7 @@ public class Flashlight : MonoBehaviour
     {
         current = this;
         Aside = 0f;
+        Failure = 0f;
     }
 
     void OnDisable()
@@ -88,6 +92,6 @@ public class Flashlight : MonoBehaviour
         float distance = Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, fullPowerDistance, ~0, QueryTriggerInteraction.Ignore)
             ? hit.distance / fullPowerDistance : 1f;
         power = Mathf.Lerp(power, Mathf.Max(distance * distance, minimumPower), 1f - Mathf.Exp(-8f * Time.deltaTime));
-        lamp.intensity = baseIntensity * power * (1f - Aside);
+        lamp.intensity = baseIntensity * power * (1f - Aside) * (1f - Failure);
     }
 }

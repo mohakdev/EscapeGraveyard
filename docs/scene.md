@@ -4,7 +4,7 @@
 
 One unit is one metre. The yard spans -58 to 26 on X and -78 to 26 on Z,
 with the main gate at +Z and the parking lot beyond it. The original yard is X above -26 and Z above -46; the
-rest is the [lost part of the map](#the-lost-part-of-the-map) to the west and back. The church and burial store stand at the
+rest is the [lost part of the map](#the-lost-part-of-the-map) to the west and back. The church and storage room stand at the
 back, and a sealed tomb among graves marks where the church used to be (0, -15).
 
 ## Top-level objects
@@ -15,7 +15,7 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 | Paths, Ground, Fences, Graves, Trees, Pines | Placed models. Ground tile names must start with `Ground` for grass to grow |
 | Vegetation | 2,224 bushes, brambles, ferns, weeds, toadstools and climbing ivy |
 | Church | The church, its furniture, the crypt, their lights, and `Marks` |
-| Burial Room | The burial store beside the church, its lamps and `Marks` |
+| Storage Room | The storage room beside the church, its skeletons, lamps and `Marks` |
 | Cult Basement | The open grave and everything under it |
 | Ruined Walls | Broken walls and pillars that block the view, in [three builds](#ruined-walls) |
 | Mortuary, Guardroom | Buildings with their props and lights |
@@ -41,12 +41,12 @@ back, and a sealed tomb among graves marks where the church used to be (0, -15).
 | Scene 9 - The Escape | The [way out](scripts.md#escape), and everything that is only there from chapter 8 on; see [the parking lot](#the-parking-lot) |
 | Boundary | Six invisible walls round the play area |
 
-The sky is the `HorrorSky` skybox.
+The sky is the `GraveyardSky` skybox: the clouds of `HorrorSky`, with a [moon](scripts.md#bloodmoon) that turns red when the hunt begins. To move the moon, turn `Lighting/Moon`; its light and shadows move with it.
 
 ## Fog
 
 There is fog outdoors and none in the buildings. `Atmosphere/Fog` ([GraveyardFog](scripts.md#graveyardfog)) sets its colour
-and density. Each child is a box covering the inside of one building: `Mortuary`, `Guard Room`, `Burial Store`, `Church Nave`,
+and density. Each child is a box covering the inside of one building: `Mortuary`, `Guard Room`, `Storage Room`, `Church Nave`,
 `Church Tower`, `Crypt Stair House`, `Crypt`, `Cult Basement` and `Last Tomb`. Only the part of a view that lies outside the boxes is fogged,
 so the yard still looks foggy through a doorway or window. Ground mist stays out of the boxes too.
 
@@ -81,9 +81,9 @@ hooded figures round a ring of candles, walls of skulls, a hanging cage, an alta
   with the church too.
 - One crypt aisle is blocked by the cage. The other is the way round, so keep it clear.
 
-## Burial store
+## Storage room
 
-18.8 x 16.8 m, beside the church on the west side, centred on X -28, Z -60. The front door faces the main gate; a side door
+Once called the burial store: everything for burying people is kept here, and some of the people. 18.8 x 16.8 m, beside the church on the west side, centred on X -28, Z -60. The front door faces the main gate; a side door
 in the tool store faces the church.
 
 ```
@@ -97,8 +97,26 @@ in the tool store faces the church.
 +-----------+-[door]----------+
 ```
 
-- `BurialRoom` holds the building. Everything is under the `Burial Room` object, so move that.
-- Each lamp dims its own glass, `BurialRoom_Lamp_1` to `_6`. All six room lamps cast shadows; `Entrance Lanterns` doesn't.
+| Where | What is there |
+|---|---|
+| Passage | A skeleton hung in chains on the end wall, candles at its feet, a bench by the door. Once, the [ghost](interaction.md#passagescare) stands in front of it |
+| Tool store | Spades, picks, a rake and a sledgehammer on the wall, with one hook empty; ropes and lowering straps, a bench with a vice, a grindstone. A skeleton sits in the corner by the side door, its spade beside it. The [shovel](scripts.md#shovel-and-heldthing) leans by the front wall |
+| Earth store | Heaps of grave soil, a barrow, sacks, crosses and stones. A skeleton is coming up out of the big heap |
+| Coffin store | Coffins on a rack and against the wall, a child's, a workbench. One is open with a skeleton in it, and its lid leans on the back wall, clawed from the inside |
+| Preparation room | Where the dead were boiled to their bones before there was a mortuary. A skeleton strapped to a timber table, a brick hearth with a copper cauldron over embers, a bench with irons and knives, firewood, dried herbs, chains from the beams. "HE IS BELOW" in white lime beside the door, for whoever turns round from the Burial Book. Nails and number slips on the back wall for the [death masks](asset-pipeline.md) |
+
+- `StorageRoom` holds the building and `Skeletons` the dead. Everything is under the `Storage Room` object, so move that.
+- Every skull belongs to a skeleton. None lies about by itself, so that the devil's is the only one to look for.
+- The skeletons cast no shadow themselves: their `_Shadow` copies do, set to Shadows Only.
+- The preparation room must look like neither the mortuary nor the other rooms here: black tarred boards, brick floor, firelight. No tiles, green plaster, stone slab, jars or chrome in it.
+- Its `Preparation Room Lamp` is the fire: it stands low before the hearth and flickers together with `StorageRoom_Embers`. `Preparation Room Candles` is a weak light
+  without shadows, or the skeleton on the table would be lost in the dark from the doorway.
+- The other lamps dim their own glass, `StorageRoom_Lamp_1` to `_5`. They and the fire cast shadows; `Entrance Lanterns` doesn't.
+  The glass is `LampGlass_Oil`, a warmer `LampGlass_Lit`. The lamps reach 7 m (the fire 8.5): enough for every corner, and further costs time, because they also draw the shadows of the trees outside.
+  The iron of the lanterns casts none (`StorageRoom_Lanterns`), or it would shut its own light in.
+- The lamps are weak on purpose (2 to 8, the fire 13): most of it is black without the torch, and the one pool of light is at the far end of the passage, where the ghost stands.
+- The front doors and the side door are [HandDoors](interaction.md#handdoor-and-reachinghand). The side door is locked until the ghost has been seen.
+- After moving a wall or anything big, work out [the devil's ways](scripts.md#the-unholy-grave-menu) again.
 - The ground under it must be flat tiles, because the floor is only 7 cm above the grass.
 - Its foundation stands 15 mm above the grass. Exactly level with it, the two flicker.
 
@@ -137,7 +155,7 @@ The new ground is laid out in 8 m lanes. Pavement sits on a 2 m grid.
 |---|---|
 | North-west (Z above -6) | Walled lanes |
 | West (Z -46 to -6) | The wood. Many path pieces are missing on purpose, and [what is left is falling apart](#broken-paths) |
-| Back (Z below -46) | Church and burial store in the middle, walled lanes and tombs on both sides |
+| Back (Z below -46) | Church and storage room in the middle, walled lanes and tombs on both sides |
 
 - **Ways in:** three gaps in the old west fence (Z 4, -24, -44), one in the old back fence (X 12), and one on each side of the
   church tower, which stands in the middle of that fence.
@@ -322,7 +340,7 @@ The car's headlights cast no shadows; see [GetawayCar](scripts.md#getawaycar). O
 |---|---|---|---|
 | Mortuary | `BrickRed` | Hall and coffin store `PlasterCream`; office and chapel `Wallpaper`; corridor, autopsy, cold storage `PlasterGreen` (with `WallTiles` in autopsy); crematorium `BrickRed` | `FloorBoards`, `FloorTiles`, `FloorSlabs` |
 | Guard room | `Fieldstone` | `PlasterCream` | `Wood` |
-| Burial store | `Limestone` | `Limestone` | `FloorSlabs` |
+| Storage room | `BrickRed` | Passage, tool store and coffin store `PlasterCream`; earth store `Fieldstone`; preparation room `WoodTar` boards over `BrickRed` | `FloorBoards`; earth store `FloorSlabs`; preparation room `BrickRed` |
 | Church and crypt | `ChurchBrick` | `ChurchBrick` | `FloorSlabs` |
 | Cult basement | | `Fieldstone`, then `ChurchBrick` | `FloorSlabs` |
 | Mausoleums | `Limestone` | | |
@@ -364,8 +382,8 @@ flat, facing up):
 | Church crypt, floor | -10, -4.39, -75.74 | 3 m |
 | Church | -10, 0.51, -59.75 | 2.3 m |
 | Cult basement, ritual room floor | -41.4, -4.19, -11.5 | 2.6 m |
-| Burial store, floor | -28, 0.09, -64.5 | 1.65 m |
-| Burial store, wall | -19.19, 1.9, -64 | 1.3 m |
+| Storage room, floor | -28, 0.09, -64.5 | 1.65 m |
+| Storage room, wall | -19.19, 1.9, -64 | 1.3 m |
 
 ## Trees and vegetation
 

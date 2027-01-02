@@ -13,10 +13,14 @@ next time it is generated.
 | `flush.py` | Keeps surfaces from flickering: see [below](#surfaces-that-flicker). Loaded by `make_models.py`, not run by itself |
 | `scene3_things.py` | The five vessels, and Lenora's necklace in the hand and in a vessel. Loaded by `make_models.py`, not run by itself |
 | `scene4_things.py` | The last tomb, the doctor who lies in it, and his broken mirror. Loaded the same way |
+| `storage_room.py` | The storage room beside the church and everything in it except the dead. Loaded the same way |
+| `death_masks.py` | The plaster death masks for the storage room's preparation room. `masks` in `storage_room.py` loads it, after `ghost_woman.py` and `skeleton.py` |
+| `insides.py` | The cupboard, the chest and the bedside cabinet, and what lies in them. Loaded the same way |
+| `skeleton.py` | The five skeletons in the storage room. `skeletons` loads it, after `ghost_woman.py`, whose sculpting and painting it uses |
 | `make_broadcast.py` | The late news: sculpts and photographs the newsreader with five faces, Clara Vane, a house and a van, and sets the captions, the ticker and the two shadows. Run it like the textures. `ONLY=` takes `reader`, `clara`, `house`, `van`, `captions` and `shapes` |
 | `make_posters.py` | Writes the five missing posters. It sculpts and photographs the faces, then prints them badly. Run it like the textures. `ONLY=Poster_2` writes just that one. `PEOPLE` lists the names, dates and faces |
 | `make_sounds.py` | Writes every generated sound: `Stone_Grind`, `Cult_Drone`, `Wind_Bed`, `Wind_Gust`, `Cricket_A` to `_C`, `Drawer_Wood`, `Drawer_Metal`, `Tray_Roll`, `Door_Creak`, `Page_Turn`, `Locked_Rattle`, `Wake_Ringing`, `Cloth_Rustle`, `Iron_Door`, `Iron_Shut`, `Gate_Open`, `Gate_Shut`, `Door_Open`, `Door_Shut`, `Switch_Click`, `Lamp_Fail`, `Padlock_Tick`, `Padlock_Open`, `Padlock_Drop`, `Floor_Knock`. Run it like the textures, with `Assets/Audio` as the output folder. `ONLY=Wind_Bed,Cricket_A` writes just those |
-| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup`, `Key_Turn`, `Shade_Snuff`, `Shade_Crack`, `Rat_Shriek`, `Rat_Run`, `Rat_Dash`, `Rat_Scratch`, `Coffin_Scratch`, `Page_Tuck`, `Door_Invite` `Cot_Grab`, `Grave_Breath`, `Grave_Hit`, `Church_Scare`, `Necklace_Laid`, `Tomb_Scare`, `Mirror_Laid` and `Desk_Bell`, every sound of the ending, from `Chain_Snap` to `Wreck_Steam`, and every sound of the house, from `Rain_House` to `Sofa_Rise`. `ONLY=` works as above. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them. `Grave_Breath` and `Grave_Hit` need none: they are made from sounds already in the project. `Tomb_Scare` is no longer played, but `Grave_Breath` is cut from it, so keep the file |
+| `mix_sounds.py` | Cuts and layers real recordings into `Breath_Heavy`, `Breath_Pant`, `Breath_Gasp`, `Heartbeat`, `Spider_Scare`, `Key_Pickup`, `Key_Turn`, `Shade_Snuff`, `Shade_Crack`, `Rat_Shriek`, `Rat_Run`, `Rat_Dash`, `Rat_Scratch`, `Coffin_Scratch`, `Page_Tuck`, `Bare_Foot_1` to `_4`, `Door_Invite` `Cot_Grab`, `Grave_Breath`, `Grave_Hit`, `Church_Scare`, `Necklace_Laid`, `Tomb_Scare`, `Mirror_Laid` and `Desk_Bell`, every sound of the ending, from `Chain_Snap` to `Wreck_Steam`, and every sound of the house, from `Rain_House` to `Sofa_Rise`. `ONLY=` works as above. Needs the source recordings, which are not in the project: [CREDITS.txt](../Assets/Audio/CREDITS.txt) lists them. `Grave_Breath` and `Grave_Hit` need none: they are made from sounds already in the project. `Tomb_Scare` is no longer played, but `Grave_Breath` is cut from it, so keep the file |
 | `make_hymn.py` | Plays "Abide with Me" from its notes with recorded instruments: `Hymn_Credits` (69 beats a minute, so a bar is exactly 240/69 s, with the car's indicator ticking along) and `Hymn_Radio` (one verse through a car speaker). The cuts in the credits are placed on its bars, so its tempo must not change. Needs recordings that are not in the project, like `mix_sounds.py` |
 | `make_prints.py` | Writes the ending's printed things: the front page, the toe tag, the dials, the FOUND stamp, footprints and tyre marks. `PHOTO=/path.png` prints another photograph on the front page. Run it like the textures |
 | `render_previews.py` | Renders preview pictures of some of the models |
@@ -107,7 +111,9 @@ What builds what:
 | `cars`, `clean_cars` | Vehicles |
 | `lamp`, `lot` | Street lamp, parking lot |
 | `mortuary` | Mortuary (with the lock on front door leaf L, numbers on the cabinets and the furnace's coals), slab, shrouded body, coffin. `retint` gives each wall the covering of the room it faces |
-| `furniture`, `readables` | `Furn_...`; books and note, `Poster` and `Book_Torn` (the Undertaker's Handbook: one written page, then a bare cover with the stubs of the missing ones) |
+| `furniture` | `Furn_Cupboard`, `Furn_Chest` and `Furn_Bedside`, empty: dovetailed drawers with boarded bottoms, backs of upright boards, doors with ledges and hinges. `drawer` and `cdoor` in `make_models.py` are the plainer ones of the mortuary's and the guard's furniture |
+| `insides` | `Furn_Insides`: what lies in the furniture, one mesh per drawer or cupboard, named `In_<set>_<part>` and measured from that part's pivot. Each set is a short list of things (`@holds`) put together from the class `Things`. Things in the cupboard's drawers and the chest's two small ones lie on a tray, or the front board would hide them. The meshes are two metres apart in the file, because `unflush` would take them for one object and push their surfaces through each other |
+| `readables` | Books and note, `Poster` and `Book_Torn` (the Undertaker's Handbook: one written page, then a bare cover with the stubs of the missing ones) |
 | `bodies` | `Body_...` except the shrouded one. Sculpted, with fingers, toes and nails added after the smoothing so they stay sharp, then a sheet is dropped on with Blender's cloth simulation, so it takes a minute or two. The nails are a mesh of their own until the sheet has fallen, or it catches on them. They lie on the side that `up` points to in `digits`: the back of the hand, the top of the foot. `face=True` lays a small cloth over the face; that one is shaped by formula |
 | `rat` | `Rat`: two halves of a back, head, four legs and ten tail pieces, each a separate object that pivots where it joins. `Rat_Hole`: a gnawed hole to lay on a board |
 | `cot_hand` | `Grab_Hand`: the arm under the cot, pivot in the middle of the ankle it holds, with blend shapes `Open_0` to `Open_4` that open one finger each. `Player_Legs`: two legs that pivot at the hips, and the bottom of the jacket |
@@ -133,7 +139,9 @@ What builds what:
 | `ruins` | `Wall_Ruined_A`, `_B` (4 m, for lanes), `_C` (4 m) and `_Short` (2 m, both stand alone), and `Mausoleum` |
 | `ruin_walls` | `Wall_Rubble` and `Wall_Brick`, each also as `_Short` (2 m) and `_Alone` (crumbling at one or both ends). Same length and thickness as the `Wall_Ruined_` ones, so they can swap places |
 | `basement` | `Cult_Basement`, `Grave_Open` and the ground tile with the hole, `Ground_OpenGrave` |
-| `burial_room` | `BurialRoom`, from the supplied `Source/BurialRoom.glb`: merges its 1,800 pieces and gives them this project's textures. Replace that file and run again to update it |
+| `storage_room` | `StorageRoom`: one object for the building and one for the things in each room, the iron of the lanterns, the glass of each lamp, and three doors, each pivoting at its hinge. The fire's embers are `StorageRoom_Embers`. `DOORS`, `SLITS`, `LAMPS`, `HEAPS`, `SLAB` (the table), `HEARTH` and `COPPER` (the cauldron) at the top of their parts of the file say where these things are. If you move a flame, move its light in the scene too |
+| `masks` | `Storage_Masks`: one object, `StorageRoom_Masks`, in the storage room's own space. Four faces (`FACES`), each 2,200 triangles or more, baked into `DeathMask_BaseColor` and `_Normal`. `MASKS` in `storage_room.py` says where each hangs; the nails and slips of paper follow it. Eyes shut, never smiling |
+| `skeletons` | `Storage_Skeletons`: `Skeleton_Hung`, `_Coffin`, `_Slab`, `_Seated` and `_Earth`. They share the storage room's pivot and are posed to fit its chains, coffin, slab, corner and heap, so move both or neither. Each has a rough copy, `_Shadow`, that only casts its shadow, which saves drawing 75,000 triangles again for every lamp. Every bone is sculpted once (`library`) and laid out in one picture; also paints `SkeletonBone_BaseColor` (smoothness in its alpha) and `SkeletonBone_Normal` into OUTDIR: copy both to `Textures`. About two minutes |
 | `getaway_car` | `Car_Getaway`: the car of the ending, hollow, with a full interior, right-hand drive. Real metres, pivot on the ground in the middle. Everything that moves or lights up is an object of its own. `EYE`, `HUB` and `MIRROR` at the top of its part of the file are where the driver's eyes, the steering wheel and the mirror are; the mirror is turned so that `EYE` sees `SEAT_BACK` in the middle of it |
 | `getaway_wreck` | `Car_Getaway_Wreck`: the same car wrapped round a trunk. `TREE` and `TREE_R` say where the trunk stands and how thick it is, `crush` bends the nose round it and `buckle` folds the bonnet. The game's wreck also uses doors, tyres and small parts from `Car_Getaway` |
 | `stranger` | `Stranger`: sitting, pivot on the seat under him. `Stranger_Glint`, the two red points in his eyes, is separate so that it can be lit by itself. `Stranger_Standing`: body, `Arm_R` (pivots at the shoulder) and `Hat`, for putting on his hat. It has no eyes, so it must never turn round. Also paints `StrangerFace` from the same formulas as the head, so every fold sits on the shape |
@@ -204,7 +212,8 @@ Scene links and code rely on these, so keep them the same:
 - `Mortuary_Body`, `Mortuary_Door_L`, `Mortuary_Door_R`
 - `Mortuary_Bulb_` + `Hall`, `Cold`, `Corridor`, `Autopsy`, `Office`, `Coffins`
 - `Guardroom_Body`, `Guardroom_Door`
-- `BurialRoom_Lamp_1` to `BurialRoom_Lamp_6`
+- `StorageRoom_Lamp_1` to `StorageRoom_Lamp_5`, `StorageRoom_Lamp_Out`, `StorageRoom_Embers`, `Storage_Door_L`, `Storage_Door_R`, `Storage_SideDoor`
+- names starting with `Skeleton_`
 - `Name_Rounded_`, `Name_Square_` and `Name_Obelisk_` + number
 - names starting with `Ground`, `Fence_Panel` or `Gate`
 
@@ -212,6 +221,7 @@ Scene links and code rely on these, so keep them the same:
 
 - Each building has its own walls and floor; see [scene.md](scene.md#walls-and-floors). The church and crypt use `ChurchBrick`: burnt, with blood in
   the joints. It covers 4 m per repeat instead of 2 so the blood doesn't visibly repeat, and is 2048 px to stay sharp.
+- `Moon` in `make_textures.py` is a single picture for the [sky](shaders.md#graveyardnight-sky), not a tile, and has no normal map. Import it with Wrap Mode on Clamp.
 - Ageing helpers in `make_textures.py`: `aged` (any brickwork), `cracks`, `streaks` (damp).
 - One-off marks are separate `Mark_<name>.png` files with transparency, made by `mark`, `drips`, `brush` and `write`.
   For new writing, add a `write('Name', ['LINE 1', 'LINE 2'], seed)` call. `FONT` only has the letters listed there.
@@ -219,6 +229,7 @@ Scene links and code rely on these, so keep them the same:
 - `TornStubs`, `PageTorn` and `PageLetter` (letters kept in the Handbook) are for the reading screen: copy them to `Assets/UI`. They are not used from `Textures`.
 - A new mark needs a material: duplicate an existing `Mark_...` material and swap its Base Map.
 
+- `write` takes colours too: `Mark_HeIsBelow_Lime` is `Mark_HeIsBelow` in white lime, for black boards.
 - `Mark_ChalkX` is the chalk cross where the skull goes. Its material has render queue 2980, below the blood's 2990, so the blood covers it.
 - A mark made without a colour is dried blood: `DRIED` and `DRIED_D` set its browns, `OLD` its cracks and flaking.
 - `Mark_Sigil`, the pentagram, isn't used in the scene but is kept for later. See

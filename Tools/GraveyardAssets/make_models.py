@@ -8,7 +8,7 @@ from mathutils.geometry import tessellate_polygon
 OUT = sys.argv[sys.argv.index('--')+1]; TEX = OUT+'/Textures'; HERE = os.path.dirname(os.path.abspath(__file__))
 ONLY = [n for n in os.environ.get('ONLY', '').split(',') if n]
 TILE = dict(Stone=2, StoneBrick=2, RoofSlate=2, Wood=1.5, Iron=1, Gold=1, Bark=1, Grass=5, Gravel=1.5, Pavement=2, StainedGlass=1, Asphalt=4, CarPaintRed=2, CarPaintBlue=2, CarPaintGreen=2, CarPaintCream=2, CarGlass=1.5, Rubber=.5, Needles=1.2, Feather=.4, LinePaint=1.5, LampGlass=1, CarPaintCleanRed=2, CarPaintCleanBlue=2, CarPaintCleanSilver=2, CarPaintCleanBlack=2, CarGlassClean=1.5, Chrome=1, Cloth=1.2,
-            PetalDead=.2, PetalPale=.2, StemDead=.2, Plush=.4, ToyRed=.4, ToyBlue=.4, ToyYellow=.4, Porcelain=.4, Paper=.3, Leather=.3, BottleGlass=.4, ChurchBrick=4, Bone=.4, Embers=.45, Eyes=1, Dirt=2, Skin=.25, Leaf=.3, BrickRed=2, Fieldstone=3, Limestone=2, PlasterGreen=5, PlasterCream=4, Wallpaper=2.4, FloorTiles=2, WallTiles=1.2, FloorBoards=2.4, FloorSlabs=3, SkinDead=1.1, PageText=.3, PageEdge=.12, BookRed=.3, BookBlue=.3, BookGreen=.3, CoatWool=.35, Ticking=.3, RatFur=.12,
+            PetalDead=.2, PetalPale=.2, StemDead=.2, Plush=.4, ToyRed=.4, ToyBlue=.4, ToyYellow=.4, Porcelain=.4, Paper=.3, Leather=.3, BottleGlass=.4, ChurchBrick=4, Bone=.4, Embers=.45, Eyes=1, Dirt=2, Skin=.25, Leaf=.3, BrickRed=2, Fieldstone=3, Limestone=2, PlasterGreen=5, PlasterCream=4, WoodTar=1.5, WoodBlood=1.5, Copper=1.2, Wallpaper=2.4, FloorTiles=2, WallTiles=1.2, FloorBoards=2.4, FloorSlabs=3, SkinDead=1.1, PageText=.3, PageEdge=.12, BookRed=.3, BookBlue=.3, BookGreen=.3, CoatWool=.35, Ticking=.3, RatFur=.12,
             SeatVinyl=.42, DashPlastic=.32, Headliner=.5, Carpet=.4, BurialSuit=.35, SkinDried=.5, CarWindow=1.2)  # metres per repeat
 bpy.ops.wm.read_factory_settings(use_empty=True)
 MATS = {}
@@ -1304,25 +1304,6 @@ def names():                                    # Name_<headstone>_<number>
             O.append(obj(m.mesh(f'Name_{kind}_{k+1:02}')))
     export('Grave_Names', O)
 
-# ---------------------------------------------------------------- burial store: supplied model, rebuilt with this project's textures (pivot: ground, centre; door faces -Y)
-def burial_room(src=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Source', 'BurialRoom.glb')):
-    old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=src); new = [o for o in bpy.data.objects if o not in old]; bpy.context.view_layer.update()
-    body, props, lamps = M(), M(), []
-    for o in new:
-        if o.type != 'MESH': continue
-        mat = o.data.materials[0].name.split('.')[0].replace('_Lit', '')
-        if mat.startswith('Mark_'): continue                    # blood and writing are flat marks in the scene, as in the other buildings
-        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.verts.index_update(); vs = [o.matrix_world@v.co for v in bm.verts]; fs = [[v.index for v in f.verts] for f in bm.faces]; bm.free()
-        if o.name.startswith('Gable boarding'): vs = [V((max(-w, min(w, v.x)), v.y, v.z)) for v in vs for w in [max(.05, 4.45+(4.93-v.z)/.327)]]     # keep the board ends under the slates
-        if o.name.startswith('Foundation'): vs = [V((v.x, v.y, .015 if v.z > -.01 else v.z)) for v in vs]             # its top was exactly level with the grass, and the two flickered
-        if o.name.startswith('Lamp glass'): m = M(); lamps.append((o.matrix_world.translation.copy(), m))
-        else: m = body if o.parent and o.parent.name.startswith('01') else props
-        mat = {'StoneBrick': 'Limestone', 'Pavement': 'FloorSlabs'}.get(mat, mat) if o.name.startswith(('Limestone', 'Uneven', 'Stone buttress', 'Foundation')) else mat
-        m.add(vs, fs, mat, mat == 'Wood' and o.dimensions.z < max(o.dimensions.x, o.dimensions.y))
-    for o in new: bpy.data.objects.remove(o)
-    lamps.sort(key=lambda l: (round(l[0].y, 1), l[0].x))
-    export('BurialRoom', [obj(body.mesh('BurialRoom_Body')), obj(props.mesh('BurialRoom_Props'))]+[obj(m.mesh(f'BurialRoom_Lamp_{i+1}')) for i, (_, m) in enumerate(lamps)])
-
 # ---------------------------------------------------------------- vegetation (pivot: ground centre). No colliders in Unity, so it never blocks anyone
 def leaf(m, p, u, w, L, mat):                   # folded leaf from p along u; a thin closed solid
     u = u.normalized(); s = u.cross(V((0, 0, 1))); s = s.normalized() if s.length > .05 else V((1, 0, 0)); n = s.cross(u); c = p+u*L*.42
@@ -1492,23 +1473,6 @@ def reach():                                    # the free hand in the poses it 
     P.append(obj(me)); export('FirstPerson_Reach', P)
 
 # ---------------------------------------------------------------- loose furniture and things to read (pivot: floor, middle of the front edge / centre of the book)
-def furniture():
-    m = M(); xf = Matrix(); shell(m, xf, -.55, .55, 0, .5, .08, 1.98, 'Wood', (), (.50, 1.0, 1.45)); m.box(-.6, .6, -.05, .52, 1.98, 2.05, 'Wood', True); m.box(-.58, .58, -.03, .5, 0, .09, 'Wood', True)
-    m.prism([(-.6, 2.05), (.6, 2.05), (.42, 2.14), (0, 2.24), (-.42, 2.14)], -.03, .01, 'Y', 'Wood', swap=True)
-    for i, a in enumerate((-.53, .005)): drawer(xf, f'Cupboard_{i+1}', a, a+.525, .11, .485, 0, .44, fill=loose); cdoor(xf, f'Cupboard_{i+1}', a, a+.525, .52, 1.955, 0, i == 0)
-    for i, (x, z, r, h) in enumerate(((-.38, 1.461, .05, .2), (-.22, 1.461, .06, .15), (.3, 1.461, .045, .24), (.1, 1.011, .06, .17))): m.lathe([(r, z), (r, z+h*.7), (r*.45, z+h*.82), (r*.5, z+h)], 8, 'BottleGlass' if i % 2 else 'Porcelain', (x, .28))
-    m.box(-.4, -.05, .15, .42, 1.012, 1.10, 'Cloth'); export('Furn_Cupboard', take()+[obj(m.mesh('Cupboard_Body'))])
-    m = M(); shell(m, xf, -.48, .48, 0, .48, .1, .95, 'Wood', (), (.385, .665)); m.box(-.52, .52, -.04, .5, .95, .99, 'Wood', True)
-    for x in (-.48, .42):
-        for y in (0, .42): m.box(x, x+.06, y, y+.06, 0, .1, 'Wood')
-    for q, (a, b) in enumerate(((.125, .372), (.398, .652))): drawer(xf, f'Chest_{q+1}', -.455, .455, a, b, 0, .42, fill=loose)
-    m.box(-.011, .011, 0, .46, .676, .93, 'Wood')
-    for i, a in enumerate((-.455, .015)): drawer(xf, f'Chest_{i+3}', a, a+.44, .678, .925, 0, .42, fill=loose)
-    export('Furn_Chest', take()+[obj(m.mesh('Chest_Body'))])
-    m = M(); shell(m, xf, -.24, .24, 0, .38, .06, .62, 'Wood', (), (.44,)); m.box(-.27, .27, -.03, .4, .62, .65, 'Wood', True)
-    for x in (-.24, .2):
-        for y in (0, .34): m.box(x, x+.04, y, y+.04, 0, .06, 'Wood')
-    drawer(xf, 'Bedside_1', -.22, .22, .455, .60, 0, .33, fill=loose); cdoor(xf, 'Bedside_1', -.22, .22, .085, .43, 0, True); export('Furn_Bedside', take()+[obj(m.mesh('Bedside_Body'))])
 def poster():                                   # a sheet 0.27 x 0.36 m pinned to a board: pivot in the middle of its back, front faces -Y. Its picture is set in Unity, and it is flat where the date goes
     nx, ny, w, h = 10, 14, .135, .18; m = M(); P = lambda i, j: (lambda x, z: (x, -.003-.09*max(0, -z/h-.82)**1.6*(1.2+x/w)-.006*max(0, abs(x)/w-.6)*(.5-z/h*.5), z))(w*(2*i/nx-1), h*(2*j/ny-1))
     m.add([P(i, j) for j in range(ny+1) for i in range(nx+1)], [[j*(nx+1)+i, j*(nx+1)+i+1, (j+1)*(nx+1)+i+1, (j+1)*(nx+1)+i] for j in range(ny) for i in range(nx)], 'Paper'); s_ = obj(m.mesh('Poster', recalc=False)); L_ = s_.data.uv_layers[0].data
@@ -1844,7 +1808,7 @@ def desk_bell():                                # the bell on the reception desk
 def ghost():                                    # she is in a file of her own, and runs in a place of her own
     f = os.path.join(HERE, 'ghost_woman.py'); own = dict(globals()); exec(compile(open(f, encoding='utf-8').read(), f, 'exec'), own); own['build']()
 
-for f in ('ending_models.py', 'ending_credits.py', 'ending_stranger.py', 'ending_road.py', 'scene8_rooms.py', 'scene8_figures.py', 'scene0_house.py', 'scene3_things.py', 'scene4_things.py'):     # the car, the stranger, the road and what lies about in the credits; the rooms and the figures of the devil's skull; the house of Scene 0; the vessels of Scene 3
+for f in ('ending_models.py', 'ending_credits.py', 'ending_stranger.py', 'ending_road.py', 'scene8_rooms.py', 'scene8_figures.py', 'scene0_house.py', 'scene3_things.py', 'scene4_things.py', 'storage_room.py', 'insides.py'):     # the car, the stranger, the road and what lies about in the credits; the rooms and the figures of the devil's skull; the house of Scene 0; the vessels of Scene 3
     f = os.path.join(HERE, f)
     if os.path.exists(f): exec(compile(open(f, encoding='utf-8').read(), f, 'exec'))
 
@@ -1859,8 +1823,8 @@ else:
     church_props(); crypt(); study(); study_map(); false_wall(); shrine(); skull_stake()
     ruins(); ruin_walls(); broken_paths(); basement(); cell_bars()
     SC = (1.15, 1.15, 1.4); names(); SC = (1, 1, 1)     # same scale as the headstones
-    burial_room()
-    vegetation(); ivy(); hands(); reach(); furniture(); readables(); bodies(); spider(); rat(); cot_hand(); waking_body(); lenora(); key(); lock_plate(); padlock(); lights(); desk_bell(); ghost()
+    storage_room(); skeletons(); masks()
+    vegetation(); ivy(); hands(); reach(); furniture(); insides(); readables(); bodies(); spider(); rat(); cot_hand(); waking_body(); lenora(); key(); lock_plate(); padlock(); lights(); desk_bell(); ghost()
     getaway_car(); getaway_wreck(); driver(); new_grave(); stranger(); road(); ending_props()
     devil(); devil_skull(); shovel()
     house(); house_things(); house_remote(); intruder()

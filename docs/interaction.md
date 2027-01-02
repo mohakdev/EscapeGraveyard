@@ -36,6 +36,20 @@ real story is written: edit them there and every book using them changes.
 
 **Something inside a drawer.** Make it a child of the drawer object, so it moves with it.
 
+**What a piece of furniture holds.** Each drawer, and the body of a cupboard, has a child `Inside` that only shows a mesh from `Furn_Insides.fbx`. It has no
+collider and can't be used. To fill a piece differently, change the mesh and materials of its `Inside` objects to another set's, in the scene. Without a change a cupboard has the
+`Undertaker` set, a chest `Home` and a bedside cabinet `Guard`.
+
+| Set | Where | What it is |
+|---|---|---|
+| `Dead` | Chest in the storage room's boiling room | What was taken off the dead: clothes and shoes with tags, a child's among them, letters, spectacles, wedding rings, stopped watches, cut-off hair with names |
+| `Undertaker` | Cupboard with the coffins | Bottles and jars, linen, lining cloth, coffin handles, plates and screws, thread, scissors |
+| `Digger` | Cupboard with the tools | Rope, tins, nails, chisels, boots, candles |
+| `Church` | Cupboard in the church | Chalices, wine, candles, hymn books, rosaries. The Hymn Book lies on its pile of cloth, whose top has to stay 1.10 m up |
+| `Vestry` | Chest in the church | Altar cloths, a stole, cassocks, letters |
+| `Guard` | Bedside cabinet in the guard room | Blankets, empty bottles, papers, keys |
+| `Home` | Chest in the player's home (Scene 0) | Ordinary clothes and small things |
+
 **A door or gate.** Place it shut, add a `HandDoor` and a `MeshCollider`, and set Turn, Handle, Push Area and Half Thickness. The
 pivot must be on the hinge line. Copy the settings from a similar door.
 
@@ -340,6 +354,36 @@ On `Guardroom/Under The Cot`, on the floor at the middle of the cot's edge, z po
 - `Pose(t, eye, way, away)` puts her where she is at one moment, for trying things out. It also moves Glow and keeps her face as bright however near she is, so Glow's Intensity is only the brightness from 37 cm.
 - It is remembered by this object's name, `Scared: Behind You`, which the [objective](scripts.md#storykeeper) waits for too. A save that already has the letter skips it.
 
+## PassageScare
+
+`Interaction/PassageScare.cs`, on `Scene 8 - The Devil's Skull/Somebody In The Passage`. Once per game, in the [storage room](scene.md#storage-room), from the church scare on. It is quiet on purpose: no bang, no scream, and the player can move all the time.
+
+1. She stands at the far end of the passage, in front of the skeleton in chains, under the lantern there. She doesn't move; only her face follows the player.
+2. Whenever the torch is on her it stutters and goes out. It comes back Dead Time after it was last on her. The F key still works.
+3. The player opens the front door. As soon as it is open far enough to see her, the wind stops, and after Wait Time she walks into the preparation room, and only then is the skeleton behind her seen.
+4. Inside she turns the corner behind the wall. She is gone in the first moment in which nothing of her can be seen from the player's eyes, whichever way they look, and her footsteps stop with her.
+
+| Setting | In scene | Meaning |
+|---|---|---|
+| After, Until | `Scared: Ghost From Above`, Release | From when on she stands there, and the chapter that ends it |
+| Area | 4.4 x 3 x 15 | Where the player can set her off from, with this object in the middle: the passage, and 4.5 m in front of its door. They must also have her in view, more of her than shows through the crack between the two leaves |
+| View Angle, Too Near | 36, 9 | Degrees from the middle of their view. Nearer than Too Near, in metres, they needn't be looking |
+| Way | 4 points | Her way. The last has to be out of sight from outside the room |
+| Doorway, Inside | 1, 2 | Numbers of the points in the doorway and just inside it, counted from 0 |
+| Wait Time | 0.7 | Seconds. Less if they have come 2.5 m nearer |
+| Speed, Lead | 1.8 to 9.5, 3 | Metres per second. She walks, or goes just fast enough to be out of sight while they are still Lead metres from the doorway |
+| Stride | 0.72 | Metres from step to step |
+| Lean, Bow | 14, 17 | Degrees: at her fastest, and under the top of the doorway, which is lower than she is |
+| Ghost | `Ghost` | **Where it stands in the scene is where she stands** |
+| Dying Time, Dead Time | 0.45, 1.1 | Seconds the torch stutters, and stays out after it was last on her |
+| Lamps | The passage's and the preparation room's | They don't fail while she is there. They go out for a third of a second only if the player can still see her at the end of her way, for example because they stand in the room already |
+| Dies, Footsteps | `Lamp_Fail`, `Bare_Foot_1` to `_4` | |
+| Footstep Reach | 6 | Metres within which they are at their loudest, so that they are heard from the front door |
+
+- To try it: **Unholy Grave > Play the devil's skull from the storage room's door**.
+- The side door is locked until then ([DoorInStory](scripts.md#doorinstory)). It opens next to the shovel, and whoever came in there would never look down the passage.
+- It is remembered as `Scared: Somebody In The Passage`, by this object's name.
+
 ## CeilingScare
 
 On `Scene 3 - The Church/Ghost From Above`, in the church's porch. Once per game, only in chapter 5 and only once the player carries the broken mirror, and with no warning on purpose: opening the door does nothing. On their first visit, with the necklace, nothing happens at all, so that they trust the place.
@@ -410,7 +454,7 @@ The font is IM Fell English, free to use under the licence beside it in `Assets/
 | Outdoors | Inner gate, two leaves. The main gate is locked: `Fences/Main Gate Lock`, a `KeyDoor` with no key |
 | Mortuary | Front doors (with the key), 15 morgue hatches with trays, 9 filing drawers, 6 desk drawers, 3 drawers and 3 doors at reception, 4 doors under the sink. 5 light switches: office, chapel, autopsy, coffin store, crematorium. The [bell](#deskbell) at reception |
 | Guard room | Front door, 3 desk drawers, bedside cabinet, 2 lockers: one with a [number lock](#codelock-and-knocking) |
-| Burial store | 2 cupboards, 1 chest |
+| Storage room | Front doors (the two leaves open together), side door, 2 cupboards, 1 chest |
 | Church | Front door (locked until chapter 5, see [DoorInStory](scripts.md#doorinstory)), 1 cupboard, 1 chest, the secret panel. Five [vessels](scripts.md#offering-and-vessel), with the necklace and the mirror |
 | Tombs | Seven locked doors that can be tried: `Tomb Door` under each `Mausoleum`, a `KeyDoor` with no key. The [last tomb](scene.md#the-last-tomb)'s two gate leaves, locked until the page on the altar has been read |
 
@@ -434,6 +478,6 @@ The font is IM Fell English, free to use under the licence beside it in `Assets/
 | Page - The Looking-Glass | Church altar, once the necklace is laid. Goes into the Handbook. Unlocks the last tomb |
 | Doctor Marsh's Letter | [Last tomb](scene.md#the-last-tomb), on the lid beside the mirror. Goes into the Handbook, like Lenora's |
 | Pulpit Bible, Hymn Book | Church altar, and inside the cupboard |
-| Burial Book | Chest in the burial store's preparation room |
+| Burial Book | Chest in the storage room's preparation room |
 | Diary Under the Grave | Shelves in the cult basement |
 | Damp Book of Prayers | Two graves (the old book piles) |

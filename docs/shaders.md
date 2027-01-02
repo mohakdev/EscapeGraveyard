@@ -38,6 +38,29 @@ buildings, and looks the same outdoors.
   `Assets/Settings/GraveyardFog.mat`. It needs the depth texture. A new renderer needs both this feature and Ground Mist, in that order.
 - It costs about 0.5 ms at 1080p on the Mac it was measured on, and 1 ms in the thick mist of the wood.
 
+## Graveyard/Night Sky
+
+`NightSky.shader`, on `Assets/Settings/GraveyardSky.mat`, the sky of `Graveyard.unity`. It is Unity's six-sided skybox with a moon behind the clouds. `Ending.unity` still uses `HorrorSky`, which has the same clouds and no moon.
+
+| Property | Meaning |
+|---|---|
+| Colour, Exposure, Rotation, six sides | As in Unity's own six-sided skybox |
+| Its face | `Textures/Moon.png`: grey, and the disc in alpha |
+| Moon: Colour, Glow in the clouds | The pale moon, and its light in the clouds round it |
+| Clouds drifting over it | How much the thin cloud that crosses it hides |
+| Blood: Colour, Glow in the clouds, Clouds | The same once it has turned. Clouds is multiplied with their own colour |
+
+[BloodMoon](scripts.md#bloodmoon) sets two global values:
+
+| Global | Contents |
+|---|---|
+| `_GraveyardMoon` | xyz: the way to the moon; w: the sine of half its width. 0 is no moon, which is what a scene without the script gets |
+| `_GraveyardBlood` | 0 pale, 1 red. Ground Mist reads it too |
+
+- The moon is worked out per pixel from the direction, so it is always round and never crosses a seam of the sky.
+- The red comes in from one side, over the bright and dark parts of its face at different times, with a dark edge.
+- It needs all six passes, in that order: Unity draws one side of the sky with each.
+
 ## Graveyard/Ground Mist
 
 `GroundMist.shader`, for the `Atmosphere/Ground Mist` particles.
@@ -48,7 +71,7 @@ buildings, and looks the same outdoors.
 
 - Each particle is a soft round puff worked out in the shader, so it needs no texture.
 - Puffs fade out between 5 m and 1 m from the camera, so mist never pops in the player's face.
-- It is unlit: lamps and the flashlight don't brighten it.
+- It is unlit: lamps and the flashlight don't brighten it. `_GraveyardBlood` turns it red, as [BloodMoon](scripts.md#bloodmoon) says.
 - It thins out within 0.6 m of a building and never shows inside one.
 - Its pass has its own name, `GroundMist`, so only the renderer feature **Ground Mist** draws it, after the fog. Without that feature
   there is no mist.

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 79d6ed1b58dd8432aaa512435c6f37ce
+guid: 4b2235fd531c74881abff92fe878a8e5
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -7,8 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Bone
-    second: {fileID: 2100000, guid: 6483ccc6556d54fdda9931807d942ad1, type: 2}
+      name: BurialSuit
+    second: {fileID: 2100000, guid: ca4764841f7764656add5bf64e8f11d9, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -17,13 +17,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Dirt
-    second: {fileID: 2100000, guid: 36442c60ab613469f81284e80b7f2096, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: FloorSlabs
-    second: {fileID: 2100000, guid: 6af157a99b741455e947ddfeffa6de44, type: 2}
+      name: CoatWool
+    second: {fileID: 2100000, guid: 0cef648826b204997b11db1c0fab4e7b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -32,48 +27,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: LampGlass
-    second: {fileID: 2100000, guid: 77f38d143208240699ef4b84259ac043, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: Leather
     second: {fileID: 2100000, guid: 2ccd1a73b5c4d46a886304ab4fafb4ab, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Limestone
-    second: {fileID: 2100000, guid: 6cca7bd9c782f4f72bd4ca756566df45, type: 2}
+      name: SkeletonBone
+    second: {fileID: 2100000, guid: 4317bf35f8c434f7e98a8b7173a719a8, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Paper
-    second: {fileID: 2100000, guid: a8666fd9ea6cb4ca3a3a7d1c0a2b8283, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Pavement
-    second: {fileID: 2100000, guid: e16450061d6d64259a972626552cd70e, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: RoofSlate
-    second: {fileID: 2100000, guid: aa96c833919144f938805305ae3997e4, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Stone
-    second: {fileID: 2100000, guid: 00bb3463ef28f4e92b1dd94b780a5dd9, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: StoneBrick
-    second: {fileID: 2100000, guid: 9ae7d1f47d256451d8c30fca80f293e4, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Wood
-    second: {fileID: 2100000, guid: 6cbd0f12ee81746d1a732416189d80af, type: 2}
+      name: SkinDried
+    second: {fileID: 2100000, guid: 48c360ce9f2e44035a7d4079a9aeea8a, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -113,7 +78,7 @@ ModelImporter:
     preBakeTriangleCollisionMesh: 0
     importPhysicalCameras: 1
     importVisibility: 1
-    importBlendShapes: 1
+    importBlendShapes: 0
     importCameras: 0
     importLights: 0
     nodeNameCollisionStrategy: 1

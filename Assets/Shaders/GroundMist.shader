@@ -20,6 +20,7 @@ Shader "Graveyard/Ground Mist"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
             CBUFFER_END
+            float _GraveyardBlood; // set by BloodMoon: 1 is a red night
             struct A { float4 positionOS : POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; };
             struct V { float4 positionCS : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; float dist : TEXCOORD1; float4 positionWS : TEXCOORD2; };
             V vert(A v)
@@ -37,7 +38,7 @@ Shader "Graveyard/Ground Mist"
                 // corners are further away than this can't reach a building.
                 if (i.positionWS.w < 15)
                     a *= saturate(DistanceToIndoors(i.positionWS.xyz) / 0.6);
-                return half4(_Color.rgb * i.color.rgb, a * i.color.a);
+                return half4(_Color.rgb * i.color.rgb * lerp(1, half3(1.15, 0.14, 0.09), _GraveyardBlood), a * i.color.a);
             }
             ENDHLSL
         }

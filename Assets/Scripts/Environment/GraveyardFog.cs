@@ -23,6 +23,9 @@ public class GraveyardFog : MonoBehaviour
     readonly Vector4[] mins = new Vector4[MaxBoxes];
     readonly Vector4[] maxs = new Vector4[MaxBoxes];
 
+    public Color Colour => colour;
+    public float Density => density;
+
     void OnEnable() => Apply();
 
     /// <summary>Changes the fog, for scenes in which the hour or the weather moves on.</summary>

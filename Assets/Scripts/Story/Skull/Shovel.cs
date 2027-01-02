@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>The shovel in the burial store. The player has no use for it until they have read whose grave to dig up; from then on it is an
+/// <summary>The shovel in the storage room. The player has no use for it until they have read whose grave to dig up; from then on it is an
 /// ordinary PickUp. Goes on an object named Shovel.</summary>
 public class Shovel : PickUp
 {

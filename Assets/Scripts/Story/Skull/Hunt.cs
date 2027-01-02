@@ -110,6 +110,9 @@ public class Hunt : MonoBehaviour
     bool[] lampsOut = {};
     bool torchOut, found, whole, hushing, reading, spares;
 
+    /// <summary>True from the moment he stands outside the church, waiting for them.</summary>
+    public bool HasShownHimself => state > State.Lurking;
+
     /// <summary>For the editor: what to leave out of his ways.</summary>
     public GameObject[] GoneByThen => goneByThen;
 

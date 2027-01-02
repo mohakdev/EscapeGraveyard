@@ -29,7 +29,7 @@ move it into Story to keep it, or delete it.
 | [3. The necklace](#scene-3-the-necklace) | Lenora Vane's grave, church | Built |
 | [4. The broken mirror](#scene-4-the-broken-mirror) | Church, last tomb | Built |
 | [5 to 7](#scenes-5-to-7-to-be-decided) | | To be decided |
-| [8. The devil's skull](#scene-8-the-devils-skull) | Church, burial store, the devil's grave, the run to the gate | Built |
+| [8. The devil's skull](#scene-8-the-devils-skull) | Church, storage room, the devil's grave, the run to the gate | Built |
 | [9. The escape and the drive](#scene-9-the-escape-and-the-drive) | Main gate, parking lot, road, credits | Built |
 
 **The story is built in order, one scene at a time** (decided 2026-12-30), so scene 5 is next. Until 5 to 7 are there, scene 8 and the ending can't be reached by playing: start them from the editor's [Unholy Grave menu](scripts.md#the-unholy-grave-menu).
@@ -399,18 +399,19 @@ From the hidden room in the church opening until the player reaches the main gat
 
 - The hidden room behind the altar opens by itself. It looks completely normal: a caretaker's room, with a puzzle in it.
 - Solving the puzzle gives a note that asks for the devil's skull, from the grave of no one. The note's words are a placeholder until Mohak gives the real ones.
-- The player takes a shovel from the burial store, digs up the grave stroke by stroke and finds the way down to the cult basement.
+- The player takes a shovel from the storage room, digs up the grave stroke by stroke and finds the way down to the cult basement.
 - They bring the skull back to the middle of the hidden room. A star of blood draws itself, the wall bursts, and the statue of Satan stands behind it. They have freed the devil instead of themselves.
 - He comes after them, a hooded figure with nothing in the hood. He can catch them, and then they die.
+- The moon turns red as he starts to chase them (decided on 2027-01-02).
 
 **How it plays**
 
 1. The church shakes and the panel behind the altar sinks. "Look behind the altar".
 2. The caretaker's room: five name tags to pin on a map of the graveyard. The register on the desk says where each belongs. The last one makes a star of red thread, and the drawer with the note slides open.
-3. "Find something to dig with": the shovel is in the burial store. Then "Dig up the grave of no one", in the wood to the west.
+3. "Find something to dig with": the shovel is in the storage room. At the far end of its passage [the ghost](interaction.md#passagescare) stands waiting, and walks into the preparation room as soon as the front door is open. The side door is locked until then (2027-01-02). Then "Dig up the grave of no one", in the wood to the west.
 4. The skull is on the altar in the basement. As it is taken the candles go out, and he is at the bars, reaching for it.
 5. Setting it down starts [cutscene 4](#cutscenes), the release.
-6. "Escape the graveyard". A player who sprints straight for the gate just gets there. One who is caught sees YOU DIED, and starts again in the hidden room.
+6. "Escape the graveyard". As they step out of the church he is standing there, and blood runs over the moon until the whole night is [red](scripts.md#bloodmoon). A player who sprints straight for the gate just gets there. One who is caught sees YOU DIED, and starts again in the hidden room.
 7. At the main gate [scene 9](#scene-9-the-escape-and-the-drive) takes over.
 
 The scripts, what the story remembers on the way, and every setting: [scripts.md](scripts.md#the-devils-skull-its-scripts).
@@ -602,6 +603,7 @@ The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. The endi
 | 6 | Hatch 5-3 | 5 to 7 | Medium | Only an idea: its item isn't confirmed |
 | - | The ghost behind them | 3 | Big | Built, see [BehindScare](interaction.md#behindscare) |
 | 7 | The ghost from above | 4 | **Biggest** | Built, see [CeilingScare](interaction.md#ceilingscare) |
+| - | The ghost in the passage | 8 | Unease | Built, see [PassageScare](interaction.md#passagescare) |
 | 8 | At the bars | 8 | Big | Built, see [CellScare](scripts.md#cellscare) |
 | 9 | The back seat | 9 | Last | Built, see cutscene 7 |
 
@@ -615,7 +617,7 @@ The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. The endi
 - Each happens once per game.
 - Not where the player expects one. The doctor sitting up in his tomb was taken out for that (2027-01-02).
 
-- Used up so far: something leaping at the face, something at the feet, a hand from below, a figure that comes closer in the dark, somebody standing right behind them, and the ghost dropping from above.
+- Used up so far: something leaping at the face, something at the feet, a hand from below, a figure that comes closer in the dark, somebody standing right behind them, the ghost dropping from above, and a figure that walks away from them.
 
 **In detail**
 
@@ -645,7 +647,7 @@ The clips are in `Assets/Audio/Dialogues`. Each is heard once per game. The endi
 - With each item lies a letter from the person who left it. It tells one part of what happened in 1874 and leads to the next item, so the player is
   uncovering an old crime, not ticking off a list.
 - The Handbook tells them not to read the letters.
-- They explore the burial store during this part.
+- They explore the storage room during this part.
 
 **What the player believes, step by step**
 
@@ -666,7 +668,7 @@ The places are suggestions, one for each part of the map. The letters are first 
 
 | Item | Where | What makes it hard | Their letter |
 |---|---|---|---|
-| 3. Dagger | Burial store: in one of the coffins in the coffin store. Josiah lies in the one he made for himself | Working out which coffin | "One blow. I have buried two hundred men and I know dead. He was dead. I measured him for his box. When I came back with the lid he asked me what wood it was." |
+| 3. Dagger | Storage room: in one of the coffins in the coffin store. Josiah lies in the one he made for himself | Working out which coffin | "One blow. I have buried two hundred men and I know dead. He was dead. I measured him for his box. When I came back with the lid he asked me what wood it was." |
 | 4. Raven | The wood: nailed to a dead tree near the devil's grave | Finding the way. The low drone from under the grave can be heard here | "Twice now somebody has come for them. Both had a little book with half the pages gone. Both said a friend was helping. / I sent them home. I don't know that they got there. / The fifth of us asked for no stone and no name. Look where they keep the ones nobody has claimed." |
 | 5. Hair | Mortuary: `Hatch_5_3`, the locked morgue drawer. The label has today's date | Its key is in the crematorium, and the building is dark now | "It will tell you the hair is not one of yours. It is mine, and so it is yours. It had to be somebody's. / I cut our name off everything I could reach, so that it would never find you. If you are reading this" |
 
